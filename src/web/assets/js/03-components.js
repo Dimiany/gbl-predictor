@@ -22,7 +22,7 @@ function infoDot(key) {
   if (!m) return null;
   const btn = h('button', {class: 'info', type: 'button', 'aria-label': T(`Τι σημαίνει: ${m.title}`, `What it means: ${m.title}`),
     onclick: e => { e.preventDefault(); e.stopPropagation(); state.flashMetric = key; go(url('model', 'metrics')); }}, 'i');
-  return hover(btn, () => [{text: m.title}, {text: m.short}, {text: T('Κλικ για αναλυτική εξήγηση', 'Click for the full explanation'), cls: 't-sub'}]);
+  return hover(btn, () => [{text: m.title}, {text: m.short}, {text: T('Κάντε κλικ για αναλυτική εξήγηση.', 'Click for the full explanation'), cls: 't-sub'}]);
 }
 
 /** KPI tile. opts: {info, count:{to, dec, fmt}, gold} */
@@ -333,7 +333,7 @@ function hero(p) {
   if (p) {
     const homeFav = p.p >= 0.5, hp = Math.round(p.p * 100);
     inner.append(tilt(h('div', {class: 'feature'},
-      h('div', {class: 'feature-when'}, h('b', null, isFocus(p.home, p.away) ? T('★ Η ομάδα σου', '★ Your team') : T('Πρώτος αγώνας', 'First game')), h('span', null, `${dayLabel(p.d)} · ${p.t || ''}`)),
+      h('div', {class: 'feature-when'}, h('b', null, isFocus(p.home, p.away) ? T('★ Η ομάδα σας', '★ Your team') : T('Πρώτος αγώνας', 'First game')), h('span', null, `${dayLabel(p.d)} · ${p.t || ''}`)),
       h('div', {class: 'feature-match'},
         h('a', {class: 'feature-team' + (homeFav ? ' fav' : ''), href: teamHref(p.home)}, crest(p.home, 56), h('span', null, tn(p.home))),
         h('div', {class: 'feature-pred'},

@@ -239,8 +239,8 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         page(
             page_path("predictions"),
             "Προβλέψεις αγώνων Basket League",
-            "Προβλεπόμενο σκορ και πιθανότητα νίκης για κάθε αγώνα της επόμενης "
-            f"αγωνιστικής της {league}, καταγεγραμμένα πριν από το τζάμπολ.",
+            "Πρόβλεψη σκορ και πιθανότητας νίκης για κάθε αγώνα της επόμενης "
+            f"αγωνιστικής της {league}, καταγεγραμμένη πριν από το τζάμπολ.",
         ),
         page(
             page_path("predictions", "history"),
@@ -280,7 +280,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         page(
             page_path("model"),
             "Πόσο εύστοχο είναι το μοντέλο",
-            "Η απόδοση του μοντέλου, αξιολογημένη σε αγώνες που δεν είχε δει: "
+            "Η απόδοση του μοντέλου σε αγώνες που δεν χρησιμοποιήθηκαν για την εκπαίδευσή του: "
             "ποσοστό σωστών προβλέψεων, log-loss, Brier και βαθμονόμηση.",
         ),
         page(
@@ -303,12 +303,12 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         page(
             page_path("contact"),
             "Επικοινωνία",
-            f"Γράψε μας για προτάσεις, λάθη ή συνεργασίες με το {name}.",
+            f"Στείλτε μας μήνυμα για προτάσεις, διορθώσεις ή συνεργασίες με το {name}.",
         ),
         page(
             page_path("help"),
             "Οδηγίες",
-            f"Πώς διαβάζεις το {name}: σελίδες, καρτέλες, δείκτες και σύμβολα.",
+            f"Πώς χρησιμοποιείτε το {name}: σελίδες, καρτέλες, δείκτες και σύμβολα.",
         ),
     ]
     for team in teams:
@@ -397,7 +397,7 @@ def english_pages(data: dict) -> list[Page]:
         page(
             path("model"),
             "Model Performance",
-            "Model performance assessed on games it had not seen: prediction accuracy, log loss, Brier score and calibration.",
+            "Model performance evaluated on games it had not been trained on: prediction accuracy, log loss, Brier score and calibration.",
         ),
         page(
             path("model", "metrics"),
@@ -624,7 +624,7 @@ def render_page(
     <nav id="nav" aria-label="{t("Κύρια πλοήγηση", "Main navigation")}">{static_nav(page.path, lang)}</nav>
     <div class="head-tools">
       <a class="lang-switch" href="{language_url}" hreflang="{other}" lang="{other}" aria-label="{t("English", "Ελληνικά")}" title="{t("English", "Ελληνικά")}"><img class="flag" src="/flag-{t("gb", "gr")}.svg" alt="" width="21" height="14">{t("EN", "ΕΛ")}</a>
-      <button id="refresh" class="btn btn-primary" type="button" title="{t("Φέρνει νέα αποτελέσματα και ξαναβγάζει τις προβλέψεις", "Fetches new results and makes the predictions again")}"><span class="spin" aria-hidden="true">⟳</span> {t("Ανανέωση", "Refresh")}</button>
+      <button id="refresh" class="btn btn-primary" type="button" title="{t("Φέρνει τα πιο πρόσφατα αποτελέσματα και ενημερώνει τις προβλέψεις", "Gets the latest results and updates the predictions")}"><span class="spin" aria-hidden="true">⟳</span> {t("Ανανέωση", "Refresh")}</button>
       <label class="focus-pick"><span>{t("Η ομάδα μου", "My team")}</span><select id="focus" aria-label="{t("Η ομάδα μου", "My team")}"></select></label>
       <a class="icon-btn" href="{page_path("help", lang=lang)}" aria-label="{t("Οδηγίες", "Help")}" title="{t("Οδηγίες", "Help")}">?</a>
       <button id="theme" class="icon-btn" type="button" aria-label="{t("Αλλαγή θέματος", "Change theme")}" title="{t("Σκοτεινό / φωτεινό", "Dark / light")}">◐</button>

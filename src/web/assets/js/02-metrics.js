@@ -3,15 +3,15 @@
 
 const M = D.model;
 
-/** key -> {icon, title, short (tooltip), long (guide), good (how to read it), now()} */
+/** key -> {icon, title, short (tooltip), long (guide), good? (how to read it), now()} */
 const METRICS = {
   acc: {
     icon: '🎯', title: T('Ακρίβεια νικητή', 'Winner accuracy'),
-    short: T('Σε πόσους αγώνες το μοντέλο βρήκε τον νικητή.', 'How many games the model called the winner of.'),
-    long: T('Το ποσοστό των αγώνων όπου κέρδισε η ομάδα με την υψηλότερη πιθανότητα νίκης. Η αξιολόγηση γίνεται με παλιότερους αγώνες: κάθε αγώνας προβλέπεται μόνο με βάση όσα είχαν γίνει πριν από αυτόν.',
-      'The share of games won by the team the model gave the higher chance of winning. It is measured on past games: each game is predicted only from what had happened before it.'),
-    good: T(`Σημεία αναφοράς: 50% = κορόνα-γράμματα, ${pct(M.home_rate)} = το ποσοστό νικών της ομάδας που παίζει εντός έδρας. Σε ~120 αγώνες, διαφορές 3–4 μονάδων μπορεί να οφείλονται στην τύχη.`,
-      `Benchmarks: 50% = a coin flip, ${pct(M.home_rate)} = how often the home team wins. Over ~120 games, differences of 3–4 points can be down to luck.`),
+    short: T('Πόσες φορές κέρδισε η ομάδα που το μοντέλο θεωρούσε πιθανότερη νικήτρια.', 'How often the team the model favoured actually won.'),
+    long: T('Σε κάθε αγώνα, το μοντέλο δίνει πιθανότητα νίκης και στις δύο ομάδες. Μετράμε πόσες φορές κέρδισε εκείνη με τη μεγαλύτερη πιθανότητα. Η πρόβλεψη κάθε αγώνα βασίζεται μόνο σε αποτελέσματα προηγούμενων αγώνων.',
+      'For each game, the model gives both teams a chance of winning. This measures how often the team with the higher chance actually won. Each prediction uses only results from earlier games.'),
+    good: T(`Το 50% είναι σαν να διαλέγουμε νικητή στην τύχη. Για σύγκριση, η γηπεδούχος κερδίζει το ${pct(M.home_rate)} των αγώνων. Σε περίπου 120 αγώνες, μικρές διαφορές μπορεί να είναι τυχαίες.`,
+      `A random pick gets about 50% right. For comparison, the home team wins ${pct(M.home_rate)} of games. Across about 120 games, small differences can be down to chance.`),
     now: () => pct(M.acc),
   },
   hit: {
@@ -19,15 +19,14 @@ const METRICS = {
     short: T(`Προβλέψεις όπου το φαβορί είχε πιθανότητα νίκης ≥ ${HIT_THRESHOLD * 100}% και κέρδισε.`, `Predictions where the favourite had a ≥ ${HIT_THRESHOLD * 100}% chance of winning and won.`),
     long: T(`Πόσο συχνά κερδίζει το φαβορί όταν το μοντέλο τού δίνει πιθανότητα νίκης ≥ ${HIT_THRESHOLD * 100}%; Αυτές οι επιτυχίες σημειώνονται με τη φλόγα 🔥 στο site. Αν το μοντέλο υπολογίζει σωστά τις πιθανότητες, περίπου 8–9 από τις 10 τέτοιες προβλέψεις πρέπει να είναι σωστές.`,
       `How often does the favourite win when the model gives it a ≥ ${HIT_THRESHOLD * 100}% chance? These hits carry the flame 🔥 across the site. If the model's probabilities are right, about 8–9 in 10 of these predictions should come true.`),
-    good: T('Αν είναι σωστές λιγότερες από 8 στις 10, το μοντέλο πιθανόν υπερεκτιμά τις πιθανότητες νίκης.', 'If fewer than 8 in 10 are right, the model is probably overconfident.'),
     now: () => { const c = confidentPicks(); return c.length ? `${c.filter(g => outcome(g).ok).length}/${c.length}` : '–'; },
   },
   record: {
-    icon: '📒', title: T('Ρεκόρ καταγεγραμμένων προβλέψεων', 'Recorded prediction record'),
-    short: T('Προβλέψεις που αποθηκεύτηκαν πριν από τον αγώνα και βαθμολογήθηκαν μετά.', 'Predictions saved before the game and graded after it.'),
-    long: T('Η πιο αυστηρή μέτρηση: πριν από κάθε αγωνιστική, οι προβλέψεις καταγράφονται με ημερομηνία. Μετά τον αγώνα συγκρίνονται με το αποτέλεσμα. Δεν γίνεται να «διορθωθούν» εκ των υστέρων.',
-      'The strictest test: before every round, the predictions are recorded with a date. After the game they are compared with the result. They cannot be "fixed" afterwards.'),
-    good: T('Μεγαλώνει με κάθε αγωνιστική. Μετά από ~50 αγώνες γίνεται αξιόπιστο μέτρο.', 'It grows with every round. After ~50 games it becomes a reliable measure.'),
+    icon: '📒', title: T('Προβλέψεις πριν από τους αγώνες', 'Pre-game prediction record'),
+    short: T('Το μοντέλο καταγράφει κάθε πρόβλεψη πριν από τον αγώνα και την ελέγχουμε μετά.', 'The model records each prediction before the game, then we check it against the result.'),
+    long: T('Πριν από κάθε αγώνα, αποθηκεύουμε την πρόβλεψη και την ημερομηνία της. Μετά τη λήξη, τη συγκρίνουμε με το τελικό αποτέλεσμα. Η πρόβλεψη μένει όπως ήταν πριν από το τζάμπολ.',
+      'Before each game, we save the prediction and its date. After the game, we compare it with the final score. The prediction stays as it was before tip-off.'),
+    good: T('Όσο προστίθενται αγώνες, έχουμε καλύτερη εικόνα για το πόσο συχνά βρίσκει το μοντέλο τον νικητή. Με λίγους αγώνες, κάθε αποτέλεσμα επηρεάζει περισσότερο το ποσοστό.', 'As more games are added, the record gives a clearer picture of how often the model gets the winner right. With only a few games, each result can move the percentage more.'),
     now: () => { const g = preGameLog.filter(r => r.ok !== null); return g.length ? `${g.filter(r => r.ok).length}/${g.length}` : '–'; },
   },
   season: {
@@ -47,7 +46,7 @@ const METRICS = {
     now: () => T(`${M.total_mae} πόντοι`, `${M.total_mae} points`),
   },
   mae: {
-    icon: '📏', title: T('Σφάλμα διαφοράς (MAE)', 'Margin error (MAE)'),
+    icon: '📏', title: T('Μέσο σφάλμα διαφοράς (MAE)', 'Average margin error (MAE)'),
     short: T('Πόσους πόντους απέχει κατά μέσο όρο η προβλεπόμενη διαφορά από την πραγματική.', 'How many points, on average, the predicted margin is from the real one.'),
     long: T('Αν το μοντέλο λέει «γηπεδούχος +6» και τελειώνει +10, το σφάλμα είναι 4. Ο μέσος όρος αυτών των σφαλμάτων είναι το MAE. Ακόμα και τα στοιχηματικά γραφεία έχουν ~10 πόντους στο μπάσκετ.',
       'If the model says "home +6" and the game ends +10, the error is 4. The average of these errors is the MAE. Even bookmakers are ~10 points off in basketball.'),
@@ -57,8 +56,8 @@ const METRICS = {
   logloss: {
     icon: '⚖️', title: 'Log-loss',
     short: T('Μετρά πόσο καλές είναι οι πιθανότητες και επιβαρύνει περισσότερο τις λανθασμένες προβλέψεις με υψηλή πιθανότητα.', 'Measures how good the probabilities are, and punishes confident wrong calls the most.'),
-    long: T('Αν το μοντέλο πει 90% και χάσει, χάνει πολλούς βαθμούς. Αν πει 55% και χάσει, ελάχιστους. Έτσι ανταμείβονται οι ειλικρινείς πιθανότητες, όχι μόνο το σωστό φαβορί.',
-      'If the model says 90% and loses, it loses a lot. If it says 55% and loses, very little. So honest probabilities are rewarded, not just picking the right favourite.'),
+    long: T('Αν το μοντέλο δώσει 90% πιθανότητα σε μια ομάδα που τελικά χάνει, το log-loss θεωρεί το λάθος πολύ μεγαλύτερο απ’ ό,τι αν είχε δώσει 55%. Έτσι βλέπουμε αν οι πιθανότητες ήταν σωστά υπολογισμένες, όχι μόνο αν το μοντέλο βρήκε τον νικητή.',
+      'If the model gives a team a 90% chance and it loses, log-loss treats that as a much bigger mistake than a 55% prediction. This shows whether the probabilities were well judged, not just whether the model picked the winner.'),
     good: T(`0.693 = πάντα 50/50. Κάτω από 0.60 = χρήσιμες πιθανότητες. Κάτω από 0.50 = πολύ καλές. Elo μόνο: ${fx(M.elo_ll)}.`, `0.693 = always 50/50. Under 0.60 = useful probabilities. Under 0.50 = very good. Elo alone: ${fx(M.elo_ll)}.`),
     now: () => fx(M.ll),
   },
@@ -71,11 +70,13 @@ const METRICS = {
     now: () => fx(M.brier),
   },
   r2: {
-    icon: '📈', title: T('R² διαφοράς', 'Margin R²'),
-    short: T('Τι ποσοστό της διακύμανσης στη διαφορά πόντων εξηγεί το μοντέλο.', 'How much of the variation in point margins the model explains.'),
-    long: T('Το 1.0 θα σήμαινε τέλεια πρόβλεψη κάθε διαφοράς, το 0 ότι το μοντέλο δεν είναι καλύτερο από το να λέει πάντα τη μέση διαφορά. Στο μπάσκετ, με τόση τύχη, και το 0.3 είναι αξιοπρεπές.',
-      '1.0 would mean every margin predicted perfectly, 0 that the model is no better than always guessing the average margin. With so much luck in basketball, even 0.3 is respectable.'),
-    good: T('0.15 είναι περίπου το όριο των στοιχηματικών. Πάνω από 0.25 = πολύ καλό.', 'About 0.15 is the bookmakers\' level. Over 0.25 = very good.'),
+    icon: '📈', title: T('R² διαφοράς πόντων', 'Point-margin R²'),
+    short: T('Δείχνει αν το μοντέλο προβλέπει τη διαφορά πόντων καλύτερα από μια πρόβλεψη που δίνει πάντα τη μέση διαφορά.', 'Shows whether the model predicts point margins better than a baseline that always predicts the average margin.'),
+    long: T('Το R² συγκρίνει τις προβλεπόμενες διαφορές πόντων με τις πραγματικές. Το 1 σημαίνει τέλειες προβλέψεις. Το 0 σημαίνει ότι το μοντέλο δεν είναι καλύτερο από το να προέβλεπε κάθε φορά τη μέση διαφορά. Τιμή κάτω από 0 σημαίνει ότι τα πάει χειρότερα από αυτή τη βασική πρόβλεψη.',
+      'R² compares predicted point margins with the actual margins. A score of 1 means perfect predictions. A score of 0 means the model is no better than always predicting the average margin. Below 0 means it performs worse than that baseline.'),
+    good: M.margin_r2 >= 0
+      ? T(`Στο app, το R² υπολογίζεται με walk-forward, σε αγώνες που δεν χρησιμοποιήθηκαν για την εκπαίδευση του μοντέλου. Η τρέχουσα τιμή (${fx(M.margin_r2, 2)}) σημαίνει ότι το μοντέλο εξηγεί περίπου το ${Math.round(M.margin_r2 * 100)}% της διακύμανσης στις πραγματικές διαφορές πόντων. Δεν είναι ποσοστό σωστών προβλέψεων. Δείτε το μαζί με το MAE, που δείχνει το μέσο λάθος σε πόντους.`, `In the app, R² is calculated with walk-forward testing on games not used to train the model. The current value (${fx(M.margin_r2, 2)}) means the model explains about ${Math.round(M.margin_r2 * 100)}% of the variation in actual point margins. It is not a percentage of correct predictions. Read it alongside MAE, which shows the average error in points.`)
+      : T(`Στο app, το R² υπολογίζεται με walk-forward, σε αγώνες που δεν χρησιμοποιήθηκαν για την εκπαίδευση του μοντέλου. Η τρέχουσα τιμή (${fx(M.margin_r2, 2)}) σημαίνει ότι το μοντέλο τα πήγε χειρότερα από το να προέβλεπε πάντα τη μέση διαφορά. Δεν είναι ποσοστό σωστών προβλέψεων. Δείτε το μαζί με το MAE, που δείχνει το μέσο λάθος σε πόντους.`, `In the app, R² is calculated with walk-forward testing on games not used to train the model. The current value (${fx(M.margin_r2, 2)}) means the model did worse than always predicting the average margin. It is not a percentage of correct predictions. Read it alongside MAE, which shows the average error in points.`),
     now: () => fx(M.margin_r2, 2),
   },
   elo: {
@@ -83,7 +84,7 @@ const METRICS = {
     short: T('Βαθμός δύναμης κάθε ομάδας. Μέσος όρος 1500.', 'A strength rating for each team. The average is 1500.'),
     long: T('Το Elo κάθε ομάδας αλλάζει μετά από κάθε αγώνα, ανάλογα με το αποτέλεσμα και την απόδοσή της.', 'Each team\'s Elo changes after every game, depending on the result and how it played.'),
     good: T('Διαφορά 100 πόντων ≈ 64% πιθανότητα νίκης για τον ισχυρότερο σε ουδέτερο γήπεδο.', 'A 100-point gap ≈ a 64% chance of winning for the stronger team on a neutral court.'),
-    now: () => T(`${Math.max(...D.standings.map(r => r.elo))} κορυφή`, `${Math.max(...D.standings.map(r => r.elo))} top`),
+    now: () => T(`${Math.max(...D.standings.map(r => r.elo))} · υψηλότερο Elo`, `${Math.max(...D.standings.map(r => r.elo))} · highest Elo`),
   },
   prob: {
     icon: '🎲', title: T('Πιθανότητα νίκης', 'Win probability'),
@@ -123,7 +124,7 @@ const METRICS = {
     short: T('Μέση διαφορά πόντων στους 5 τελευταίους αγώνες.', 'Average point margin over the last 5 games.'),
     long: T('Δείχνει ποιος «ανεβαίνει» και ποιος «πέφτει» πέρα από το Elo. Χρειάζονται τουλάχιστον 3 αγώνες της σεζόν για να μετρήσει, γι\' αυτό στις πρώτες αγωνιστικές το μοντέλο στηρίζεται περισσότερο στο Elo.',
       'It shows who is rising and who is slipping, beyond Elo. It needs at least 3 games of the season to count, so in the first rounds the model leans more on Elo.'),
-    good: T('Στη βαθμολογία: Ν = νίκη, Η = ήττα, από τον παλαιότερο στον πιο πρόσφατο.', 'In the standings: W = win, L = loss, from oldest to most recent.'),
+    good: T('Στη βαθμολογία: Ν = νίκη, Η = ήττα, από τον παλαιότερο στον νεότερο αγώνα.', 'In the standings: W = win, L = loss, from oldest to most recent.'),
     now: () => T(`${M.coef[1]} π. ανά πόντο φόρμας`, `${M.coef[1]} pts per point of form`),
   },
 };

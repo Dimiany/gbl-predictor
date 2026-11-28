@@ -9,13 +9,13 @@ function setFocus(team) {
 
 /** Teams ordered by Elo (the user's call, 12/10/2026): strength, not the league table. */
 pages.teams = () => [
-  pageBanner(T('Ομάδες', 'Teams'), T(`${TEAMS.length} ομάδες, με σειρά δύναμης (Elo) · κλικ σε μια ομάδα για τη σελίδα της`, `${TEAMS.length} teams, in order of strength (Elo) · click a team for its page`)),
+  pageBanner(T('Ομάδες', 'Teams'), T(`${TEAMS.length} ομάδες, με σειρά δύναμης (Elo) · Κάντε κλικ σε μια ομάδα για να δείτε τη σελίδα της`, `${TEAMS.length} teams, in order of strength (Elo) · click a team for its page`)),
   h('section', {class: 'panel howto elo-note'},
     sectionHead(T('Τι είναι το Elo;', 'What is Elo?'), null, infoDot('elo')),
     h('p', null, T('Ένας βαθμός δύναμης για κάθε ομάδα. Όλες ξεκινούν κοντά στο 1500. Μετά από κάθε αγώνα, η νικήτρια παίρνει πόντους από την ηττημένη: περισσότερους όταν κερδίζει μια ισχυρότερη ομάδα, λιγότερους όταν κερδίζει ένα αναμενόμενο παιχνίδι. Έτσι το Elo δείχνει ποια ομάδα είναι πραγματικά δυνατή, όχι μόνο ποια έχει τις περισσότερες νίκες.',
       'A strength rating for every team. All start near 1500. After each game the winner takes points from the loser: more for beating a stronger team, fewer for winning an expected game. So Elo shows which team is actually strong, not just which has the most wins.')),
     h('p', {class: 'foot-note'}, T('Οι ομάδες εδώ είναι ταξινομημένες κατά Elo. Δεν είναι η θέση τους στη βαθμολογία: αυτή φαίνεται με μικρά γράμματα σε κάθε κάρτα και στη σελίδα Βαθμολογία.',
-      'The teams here are ranked by Elo. This is not their league position: that is shown in small print on each card and on the Standings page.'))),
+      'Teams are ranked by Elo here. Their league positions appear on each card and on the Standings page.'))),
   h('div', {class: 'team-grid'}, [...D.standings].sort((a, b) => b.elo - a.elo).map((r, i) => {
     const tile = h('a', {class: 'team-tile' + (r.team === state.focus ? ' is-focus' : ''), href: teamHref(r.team)},
       h('div', {class: 'tile-top'}, h('span', {class: 'tile-elo'}, h('small', null, `#${i + 1} Elo`), ' ', String(r.elo)),
@@ -53,7 +53,7 @@ function compareTeamPanel(name, tab) {
         h('p', null, T(`Elo ${row.elo} · φόρμα ${row.form.map(streakGr).join(' ') || '—'}`, `Elo ${row.elo} · form ${row.form.join(' ') || '—'}`))))),
       h('p', {class: 'foot-note'}, meetings.length ? T('Πρόσφατες μεταξύ τους αναμετρήσεις: ', 'Recent head-to-head games: ') + meetings.map(g => `${tn(g.home)} ${g.hs}–${g.as} ${tn(g.away)}`).join(' · ') : T('Δεν υπάρχουν μεταξύ τους αποτελέσματα στο διαθέσιμο ιστορικό.', 'No head-to-head results in the available history.')));
   };
-  const select = selectEl([['', T('Διάλεξε αντίπαλο', 'Choose an opponent')], ...teamOptions(TEAMS.filter(t => t !== name))], '', draw, T('Σύγκριση με ομάδα', 'Compare with team'));
+  const select = selectEl([['', T('Επιλέξτε αντίπαλο', 'Choose an opponent')], ...teamOptions(TEAMS.filter(t => t !== name))], '', draw, T('Σύγκριση με ομάδα', 'Compare with team'));
   draw('');
   return h('section', {class: 'panel'}, sectionHead(T('Σύγκριση ομάδων', 'Compare teams'), T('Σύγκρινε θέση, πόντους, Elo, φόρμα και πρόσφατα μεταξύ τους αποτελέσματα.', 'Compare position, points, Elo, form and recent head-to-head results.')),
     h('div', {class: 'team-compare-select'}, select), box);
