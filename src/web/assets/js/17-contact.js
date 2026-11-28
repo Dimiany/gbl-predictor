@@ -8,12 +8,12 @@ const TOPIC_EN = {'Πρόταση': 'Suggestion', 'Πρόβλημα': 'Problem',
 
 const FAQ = [
   [T('Πόσο συχνά ενημερώνεται;', 'How often is it updated?'), PUBLIC
-    ? T('Το site ελέγχει καθημερινά για νέα αποτελέσματα και προγραμματισμένους αγώνες. Όταν χρειάζεται, ενημερώνει τα αποτελέσματα και καταγράφει προβλέψεις πριν από τους αγώνες.', 'The site checks every day for new results and scheduled games. When needed, it updates the results and records predictions before the games.')
+    ? T('Κάθε μέρα ελέγχει για νέα αποτελέσματα και αγώνες. Όταν χρειάζεται, ενημερώνει τα αποτελέσματα και καταγράφει προβλέψεις πριν από το τζάμπολ.', 'The site checks daily for new results and fixtures, then records predictions for upcoming games.')
     : T('Όποτε πατάς «⟳ Ανανέωση», και αυτόματα όταν ανοίγεις την εφαρμογή αν έχουν περάσει πάνω από 6 ώρες.', 'Whenever you press "⟳ Refresh", and automatically when you open the app if more than 6 hours have passed.')],
   [T('Γιατί μια ομάδα που κέρδισε έχει ακόμα χαμηλό Elo;', 'Why does a team that won still have a low Elo?'), T('Το Elo ανανεώνεται μετά από κάθε αγώνα. Μια νίκη απέναντι σε ισχυρότερη ομάδα ανεβάζει περισσότερο το Elo από μια νίκη που αναμενόταν. Η βαθμολογία διαμορφώνεται σταδιακά, μέσα από τα αποτελέσματα πολλών αγώνων.', 'Elo is updated after every game. A win against a stronger team lifts Elo more than an expected win. The rating builds up gradually, over the results of many games.')],
   [T('Λαμβάνονται υπόψη οι τραυματισμοί;', 'Are injuries taken into account?'), T('Όχι προς το παρόν. Οι τραυματισμοί και οι απουσίες παικτών δεν συνυπολογίζονται στις προβλέψεις.', 'Not at the moment. Injuries and missing players are not part of the predictions.')],
   [T('Τι σημαίνει η φλόγα 🔥;', 'What does the flame 🔥 mean?'), T(`Το φαβορί είχε πιθανότητα νίκης ≥ ${HIT_THRESHOLD * 100}% και κέρδισε. Το 🎯 σημαίνει ότι η προβλεπόμενη διαφορά απείχε έως ${SHARP_POINTS} πόντους από την πραγματική.`, `The favourite had a ≥ ${HIT_THRESHOLD * 100}% chance of winning and won. 🎯 means the predicted margin was within ${SHARP_POINTS} points of the real one.`)],
-  [T('Μπορώ να το χρησιμοποιήσω για στοίχημα;', 'Can I use it for betting?'), T('Δεν το προτείνουμε. Οι προβλέψεις είναι στατιστικές εκτιμήσεις, όχι συμβουλή στοιχηματισμού. Ακόμα και οι «μεγαλύτερες» πιθανότητες μπορεί να πέσουν έξω.', 'We don\'t recommend it. The predictions are statistical estimates, not betting advice. Even the "biggest" probabilities can miss.')],
+  [T('Μπορώ να το χρησιμοποιήσω για στοίχημα;', 'Can I use it for betting?'), T('Δεν το προτείνουμε. Οι προβλέψεις είναι στατιστικές εκτιμήσεις, όχι συμβουλή στοιχηματισμού. Ακόμη και το φαβορί μπορεί να χάσει.', 'We don\'t recommend it. The predictions are statistical estimates, not betting advice. Even the favourite can lose.')],
   [T('Τι γίνεται με τα στοιχεία μου;', 'What happens to my details?'), T('Κρατάμε μόνο όσα γράφεις στη φόρμα, για να διαβάσουμε το μήνυμα και να σου απαντήσουμε στο email σου.', 'We keep only what you write in the form, to read your message and reply to your email.')],
 ];
 
@@ -60,7 +60,7 @@ pages.contact = () => {
   const submit = h('button', {class: 'btn btn-primary', type: 'submit', style: 'padding:11px 22px'}, T('Αποστολή →', 'Send →'));
 
   const thanks = () => formBox.replaceChildren(h('div', {class: 'sent'}, h('div', {class: 'check'}, '✓'), h('h2', null, T(`Ευχαριστούμε που επικοινώνησες με την ομάδα του ${BRAND.name}!`, `Thanks for contacting the ${BRAND.name} team!`)),
-    h('p', {class: 'sub'}, T('Σύντομα θα λάβεις απάντηση στο αίτημά σου :)', 'You\'ll hear back from us soon :)')),
+    h('p', {class: 'sub'}, T('Σύντομα θα σου απαντήσουμε.', 'We\'ll get back to you soon.')),
     h('button', {class: 'btn', type: 'button', style: 'margin-top:14px', onclick: () => route(false)}, T('Νέο μήνυμα', 'New message'))));
 
   const form = h('form', {novalidate: true, onsubmit: async e => {

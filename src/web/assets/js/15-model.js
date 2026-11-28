@@ -31,7 +31,7 @@ function metricsTab() {
     h('div', {class: 'grid-3'}, Object.entries(METRICS).map(([key, m]) => h('article', {class: 'metric-card', id: `metric-${key}`},
       h('div', {class: 'm-icon', 'aria-hidden': 'true'}, m.icon), h('h3', null, m.title), h('p', null, m.long),
       h('div', {class: 'm-good'}, m.good),
-      h('div', {class: 'm-now'}, h('span', null, T('Τώρα', 'Now')), h('b', null, m.now()))))),
+      h('div', {class: 'm-now'}, h('span', null, T('Τρέχουσα τιμή', 'Current')), h('b', null, m.now()))))),
   ];
 }
 
@@ -55,7 +55,7 @@ function howTab() {
 }
 
 pages.model = ({tab}) => [
-  pageBanner(T('Το μοντέλο', 'The model'), T(`Έκδοση ${M.version} · πόσο καλά προβλέπει, τι σημαίνει κάθε δείκτης και πώς δουλεύει`, `Version ${M.version} · how well it predicts, what each metric means and how it works`)),
+  pageBanner(T('Το μοντέλο', 'The model'), T(`Έκδοση ${M.version} · πόσο εύστοχο είναι, τι σημαίνουν οι δείκτες και πώς γίνονται οι προβλέψεις`, `Version ${M.version} · how accurate it is, what the metrics mean, and how predictions are made`)),
   tabs('model', [
     {key: 'performance', label: T('Απόδοση', 'Performance'), render: performanceTab},
     {key: 'metrics', label: T('Οδηγός δεικτών', 'Metrics guide'), count: Object.keys(METRICS).length, render: metricsTab},

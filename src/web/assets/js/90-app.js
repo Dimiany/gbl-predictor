@@ -156,7 +156,7 @@ refreshBtn.addEventListener('click', async () => {
     if (body.ok) { showToast(T('Έτοιμο!\n', 'Done!\n') + body.message, 'good'); setTimeout(() => location.reload(), 1500); }
     else { showToast(T('Κάτι δεν πήγε καλά:\n', 'Something went wrong:\n') + body.message + T('\n\nΔες τις «Οδηγίες».', '\n\nSee "Help".'), 'bad'); resetRefresh(); }
   } catch {
-    showToast(T(`Δεν βρέθηκε το πρόγραμμα. Μήπως έκλεισε το μαύρο παράθυρο; Άνοιξε ξανά το «${BRAND.name}».`, `The program wasn't found. Was the black window closed? Open "${BRAND.name}" again.`), 'bad');
+    showToast(T(`Η εφαρμογή δεν μπορεί να συνδεθεί. Άνοιξε ξανά το «${BRAND.name}» και δοκίμασε πάλι.`, `The app couldn't connect to the local server. Reopen ${BRAND.name} and try again.`), 'bad');
     resetRefresh();
   }
 });

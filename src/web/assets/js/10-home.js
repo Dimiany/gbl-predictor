@@ -48,7 +48,7 @@ pages.home = () => {
     played.length ? h('section', null,
       sectionHead(T('Αποτέλεσμα και πρόβλεψη', 'Result and prediction'), null, h('a', {href: url('predictions', 'all')}, T('Όλοι οι αγώνες →', 'All games →'))),
       resultsTicker(played.slice(0, 14))) : null,
-    h('section', null, sectionHead(T('Πώς τα πάει το μοντέλο', 'How the model is doing'), null, h('a', {href: url('model')}, T('Λεπτομέρειες →', 'Details →'))),
+    h('section', null, sectionHead(T('Πόσο εύστοχο είναι το μοντέλο', 'Model performance'), null, h('a', {href: url('model')}, T('Λεπτομέρειες →', 'Details →'))),
       h('div', {class: 'kpis'},
       kpi(T('Ακρίβεια μοντέλου', 'Model accuracy'), pct(M.acc), T(`σε ${M.n_test} αγώνες που δεν είχε δει · Elo μόνο ${pct(M.elo_acc)}`, `over ${M.n_test} games it hadn't seen · Elo alone ${pct(M.elo_acc)}`), {info: 'acc', count: {to: Math.round(M.acc * 100), fmt: 'pct'}}),
       kpi(T('🔥 Υψηλή πιθανότητα', '🔥 High confidence'), conf.length ? `${confOk}/${conf.length}` : '–', conf.length ? T(`${pct(confOk / conf.length)} σωστές προβλέψεις με πιθανότητα ≥ ${HIT_THRESHOLD * 100}%`, `${pct(confOk / conf.length)} correct at ≥ ${HIT_THRESHOLD * 100}% probability`) : T('καμία ακόμα', 'none yet'), {info: 'hit', gold: true}),

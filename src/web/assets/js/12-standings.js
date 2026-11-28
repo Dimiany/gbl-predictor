@@ -19,11 +19,11 @@ function eloTable() {
     const segs = D.elo_history[team] || [], vals = (segs[segs.length - 1] || []).map(p => p[1]);
     return vals.length ? {team, start: vals[0], hi: Math.max(...vals), lo: Math.min(...vals), now: vals[vals.length - 1]} : null;
   }).filter(Boolean);
-  return h('details', null, h('summary', null, T('Πίνακας Elo σεζόν', 'Season Elo table')), table([
+  return h('details', null, h('summary', null, T('Elo ανά σεζόν', 'Season Elo table')), table([
     {label: T('Ομάδα', 'Team'), sticky: 1, sort: r => r.team, render: r => tlink(r.team)},
-    {label: T('Αρχή', 'Start'), num: true, sort: r => r.start, render: r => Math.round(r.start)},
-    {label: T('Υψηλό', 'High'), num: true, sort: r => r.hi, render: r => Math.round(r.hi)},
-    {label: T('Χαμηλό', 'Low'), num: true, sort: r => r.lo, render: r => Math.round(r.lo)},
-    {label: T('Τώρα', 'Now'), num: true, sort: r => r.now, render: r => Math.round(r.now)},
+    {label: T('Αρχικό', 'Start'), title: T('Elo στην αρχή της σεζόν', 'Elo at the start of the season'), num: true, sort: r => r.start, render: r => Math.round(r.start)},
+    {label: T('Μέγιστο', 'Peak'), title: T('Υψηλότερο Elo στη σεζόν', 'Highest Elo this season'), num: true, sort: r => r.hi, render: r => Math.round(r.hi)},
+    {label: T('Ελάχιστο', 'Low'), title: T('Χαμηλότερο Elo στη σεζόν', 'Lowest Elo this season'), num: true, sort: r => r.lo, render: r => Math.round(r.lo)},
+    {label: T('Τρέχον', 'Current'), title: T('Τρέχον Elo', 'Current Elo'), num: true, sort: r => r.now, render: r => Math.round(r.now)},
   ], rows, {sortIdx: 4, dir: -1}));
 }

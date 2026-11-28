@@ -51,7 +51,7 @@ function historyTab() {
     box.replaceChildren(
       h('p', {class: 'summary-line'}, graded.length
         ? T(`${ok}/${graded.length} αγώνες με σωστή πρόβλεψη νικητή (${pct(ok / graded.length)}) · μέσο σφάλμα διαφοράς ${mae} πόντοι · ${rows.length - graded.length} σε αναμονή`,
-          `${ok}/${graded.length} games with the winner called correctly (${pct(ok / graded.length)}) · average margin error ${mae} points · ${rows.length - graded.length} pending`)
+          `${ok}/${graded.length} correctly predicted winners (${pct(ok / graded.length)}) · average margin error ${mae} points · ${rows.length - graded.length} pending`)
         : T(`${rows.length} προβλέψεις σε αναμονή`, `${rows.length} predictions pending`)),
       h('p', {class: 'summary-line'}, totalMae == null ? '' : T(`Μέσο σφάλμα συνολικού σκορ: ${totalMae} πόντοι.`, `Average total-score error: ${totalMae} points.`)),
       table([

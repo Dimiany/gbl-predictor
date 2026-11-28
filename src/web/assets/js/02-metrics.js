@@ -23,7 +23,7 @@ const METRICS = {
     now: () => { const c = confidentPicks(); return c.length ? `${c.filter(g => outcome(g).ok).length}/${c.length}` : '–'; },
   },
   record: {
-    icon: '📒', title: T('Ρεκόρ καταγεγραμμένων προβλέψεων', 'Recorded prediction record'),
+    icon: '📒', title: T('Ιστορικό προβλέψεων πριν από τους αγώνες', 'Pre-game prediction record'),
     short: T('Προβλέψεις που αποθηκεύτηκαν πριν από τον αγώνα και βαθμολογήθηκαν μετά.', 'Predictions saved before the game and graded after it.'),
     long: T('Η πιο αυστηρή μέτρηση: πριν από κάθε αγωνιστική, οι προβλέψεις καταγράφονται με ημερομηνία. Μετά τον αγώνα συγκρίνονται με το αποτέλεσμα. Δεν γίνεται να «διορθωθούν» εκ των υστέρων.',
       'The strictest test: before every round, the predictions are recorded with a date. After the game they are compared with the result. They cannot be "fixed" afterwards.'),
@@ -47,7 +47,7 @@ const METRICS = {
     now: () => T(`${M.total_mae} πόντοι`, `${M.total_mae} points`),
   },
   mae: {
-    icon: '📏', title: T('Σφάλμα διαφοράς (MAE)', 'Margin error (MAE)'),
+    icon: '📏', title: T('Μέσο σφάλμα διαφοράς (MAE)', 'Average margin error (MAE)'),
     short: T('Πόσους πόντους απέχει κατά μέσο όρο η προβλεπόμενη διαφορά από την πραγματική.', 'How many points, on average, the predicted margin is from the real one.'),
     long: T('Αν το μοντέλο λέει «γηπεδούχος +6» και τελειώνει +10, το σφάλμα είναι 4. Ο μέσος όρος αυτών των σφαλμάτων είναι το MAE. Ακόμα και τα στοιχηματικά γραφεία έχουν ~10 πόντους στο μπάσκετ.',
       'If the model says "home +6" and the game ends +10, the error is 4. The average of these errors is the MAE. Even bookmakers are ~10 points off in basketball.'),
@@ -57,7 +57,7 @@ const METRICS = {
   logloss: {
     icon: '⚖️', title: 'Log-loss',
     short: T('Μετρά πόσο καλές είναι οι πιθανότητες και επιβαρύνει περισσότερο τις λανθασμένες προβλέψεις με υψηλή πιθανότητα.', 'Measures how good the probabilities are, and punishes confident wrong calls the most.'),
-    long: T('Αν το μοντέλο πει 90% και χάσει, χάνει πολλούς βαθμούς. Αν πει 55% και χάσει, ελάχιστους. Έτσι ανταμείβονται οι ειλικρινείς πιθανότητες, όχι μόνο το σωστό φαβορί.',
+    long: T('Αν το μοντέλο δώσει 90% και χάσει, η ποινή είναι μεγάλη. Αν δώσει 55% και χάσει, είναι μικρότερη. Έτσι μετράμε αν οι πιθανότητες είναι ρεαλιστικές, όχι μόνο αν βρήκαμε το φαβορί.',
       'If the model says 90% and loses, it loses a lot. If it says 55% and loses, very little. So honest probabilities are rewarded, not just picking the right favourite.'),
     good: T(`0.693 = πάντα 50/50. Κάτω από 0.60 = χρήσιμες πιθανότητες. Κάτω από 0.50 = πολύ καλές. Elo μόνο: ${fx(M.elo_ll)}.`, `0.693 = always 50/50. Under 0.60 = useful probabilities. Under 0.50 = very good. Elo alone: ${fx(M.elo_ll)}.`),
     now: () => fx(M.ll),
@@ -123,7 +123,7 @@ const METRICS = {
     short: T('Μέση διαφορά πόντων στους 5 τελευταίους αγώνες.', 'Average point margin over the last 5 games.'),
     long: T('Δείχνει ποιος «ανεβαίνει» και ποιος «πέφτει» πέρα από το Elo. Χρειάζονται τουλάχιστον 3 αγώνες της σεζόν για να μετρήσει, γι\' αυτό στις πρώτες αγωνιστικές το μοντέλο στηρίζεται περισσότερο στο Elo.',
       'It shows who is rising and who is slipping, beyond Elo. It needs at least 3 games of the season to count, so in the first rounds the model leans more on Elo.'),
-    good: T('Στη βαθμολογία: Ν = νίκη, Η = ήττα, από τον παλαιότερο στον πιο πρόσφατο.', 'In the standings: W = win, L = loss, from oldest to most recent.'),
+    good: T('Στη βαθμολογία: Ν = νίκη, Η = ήττα, από τον παλαιότερο στον νεότερο αγώνα.', 'In the standings: W = win, L = loss, from oldest to most recent.'),
     now: () => T(`${M.coef[1]} π. ανά πόντο φόρμας`, `${M.coef[1]} pts per point of form`),
   },
 };
