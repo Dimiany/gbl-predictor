@@ -89,13 +89,14 @@ function tabs(id, items, initial, urlFor) {
  * opts.paged = true: pages of 20 / 40 / 60 rows with a pager below (the size is remembered).
  * opts.group = {col, of(row) -> {key, label, note?}}: while sorted by column `col`, a full-width
  *   separator row (label left, note right) goes above each new key (rounds in the history).
+ * opts.repeatHeader = true: show the column labels inside every group (desktop only).
  */
 const PAGE_SIZES = [20, 40, 60];
 function table(cols, rows, opts = {}) {
   let sortIdx = opts.sortIdx ?? -1, dir = opts.dir ?? 1, page = 0;
   let size = PAGE_SIZES.includes(+localStorage.getItem('gbl-page-size')) ? +localStorage.getItem('gbl-page-size') : PAGE_SIZES[0];
   const paged = opts.paged && rows.length > PAGE_SIZES[0];
-  const wrap = h('div', {class: 'table-wrap' + (opts.cards ? ` cards-sm cards-${opts.cards}` : '') + (opts.center ? ' t-center' : '')});
+  const wrap = h('div', {class: 'table-wrap' + (opts.cards ? ` cards-sm cards-${opts.cards}` : '') + (opts.center ? ' t-center' : '') + (opts.repeatHeader ? ' repeat-header-table' : '')});
   const pager = h('div', {class: 'pager', role: 'navigation', 'aria-label': T('Σελίδες πίνακα', 'Table pages')});
   const cellClass = (c, base) => [base, c.sticky ? `sticky-${c.sticky}` : '', c.hideSm ? 'hide-sm' : '', c.area ? `c-${c.area}` : ''].filter(Boolean).join(' ') || null;
   // A fade on the right edge says "there is more, swipe" while the table can still scroll.
@@ -135,19 +136,33 @@ function table(cols, rows, opts = {}) {
       data.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
     }
     if (paged) drawPager(data.length);
+    const bindSort = (th, i) => {
+      const c = cols[i];
+      if (!c.sort) return;
+      const act = () => { if (sortIdx === i) dir = -dir; else { sortIdx = i; dir = c.num ? -1 : 1; } page = 0; draw(); };
+      th.addEventListener('click', act);
+      th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+    };
     const head = h('tr', null, cols.map((c, i) => {
       const th = h('th', {class: cellClass(c, (c.num ? 'num ' : '') + (c.sort ? 'sortable' : '')), title: c.title || null, scope: 'col',
         'aria-sort': i === sortIdx ? (dir > 0 ? 'ascending' : 'descending') : null, tabindex: c.sort ? 0 : null},
         c.label, c.info ? infoDot(c.info) : null, c.sort ? h('span', {class: 'arrow'}, i === sortIdx ? (dir > 0 ? '▲' : '▼') : ' ') : null);
-      if (c.sort) {
-        const act = () => { if (sortIdx === i) dir = -dir; else { sortIdx = i; dir = c.num ? -1 : 1; } page = 0; draw(); };
-        th.addEventListener('click', act);
-        th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
-      }
+      bindSort(th, i);
       return th;
     }));
+    const repeatedHead = () => {
+      const copy = head.cloneNode(true);
+      copy.classList.add('repeat-head');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('th').forEach((cell, i) => {
+        if (cell.hasAttribute('tabindex')) cell.tabIndex = -1;
+        bindSort(cell, i);
+      });
+      return copy;
+    };
     const visible = paged ? data.slice(page * size, (page + 1) * size) : data;
     const grouped = opts.group && sortIdx === opts.group.col;
+    const groupedHeader = Boolean(opts.repeatHeader && grouped);
     let lastKey = null;
     const body = data.length
       ? visible.flatMap(r => {
@@ -157,11 +172,13 @@ function table(cols, rows, opts = {}) {
         const g = opts.group.of(r);
         if (g.key === lastKey) return [row];
         lastKey = g.key;
-        return [h('tr', {class: 'group-row'}, h('td', {colspan: cols.length}, h('div', {class: 'g-inner'},
-          h('span', {class: 'g-label'}, g.label), h('span', {class: 'g-line', 'aria-hidden': 'true'}), g.note || null))), row];
+        const groupRow = h('tr', {class: 'group-row'}, h('td', {colspan: cols.length}, h('div', {class: 'g-inner'},
+          h('span', {class: 'g-label'}, g.label), h('span', {class: 'g-line', 'aria-hidden': 'true'}), g.note || null)));
+        return groupedHeader ? [groupRow, repeatedHead(), row] : [groupRow, row];
       })
       : [h('tr', null, h('td', {colspan: cols.length, class: 'empty'}, opts.empty || T('Δεν υπάρχουν δεδομένα.', 'No data.')))];
-    wrap.replaceChildren(h('table', null, h('thead', null, head), h('tbody', null, body)));
+    const colgroup = opts.cards === 'log' ? h('colgroup', null, cols.map(() => h('col'))) : null;
+    wrap.replaceChildren(h('table', null, colgroup, groupedHeader ? null : h('thead', null, head), h('tbody', null, body)));
     requestAnimationFrame(edge);
   }
   draw();
