@@ -30,7 +30,7 @@ function metricsTab() {
     h('p', {class: 'lede'}, T('Τι σημαίνει κάθε νούμερο του site, με απλά λόγια, και πού βρίσκεται τώρα το μοντέλο. Σε όλο το site, το κουμπί ⓘ σε φέρνει εδώ.', 'What every number on the site means, in plain words, and where the model stands now. Anywhere on the site, the ⓘ button brings you here.')),
     h('div', {class: 'grid-3'}, Object.entries(METRICS).map(([key, m]) => h('article', {class: 'metric-card', id: `metric-${key}`},
       h('div', {class: 'm-icon', 'aria-hidden': 'true'}, m.icon), h('h3', null, m.title), h('p', null, m.long),
-      h('div', {class: 'm-good'}, m.good),
+      m.good ? h('div', {class: 'm-good'}, m.good) : null,
       h('div', {class: 'm-now'}, h('span', null, T('Τρέχουσα τιμή', 'Current')), h('b', null, m.now()))))),
   ];
 }

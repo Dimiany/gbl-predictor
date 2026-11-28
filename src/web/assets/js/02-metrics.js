@@ -3,15 +3,15 @@
 
 const M = D.model;
 
-/** key -> {icon, title, short (tooltip), long (guide), good (how to read it), now()} */
+/** key -> {icon, title, short (tooltip), long (guide), good? (how to read it), now()} */
 const METRICS = {
   acc: {
     icon: '🎯', title: T('Ακρίβεια νικητή', 'Winner accuracy'),
-    short: T('Σε πόσους αγώνες το μοντέλο βρήκε τον νικητή.', 'How many games the model called the winner of.'),
-    long: T('Το ποσοστό των αγώνων όπου κέρδισε η ομάδα με την υψηλότερη πιθανότητα νίκης. Η αξιολόγηση γίνεται με παλιότερους αγώνες: κάθε αγώνας προβλέπεται μόνο με βάση όσα είχαν γίνει πριν από αυτόν.',
-      'The share of games won by the team the model gave the higher chance of winning. It is measured on past games: each game is predicted only from what had happened before it.'),
-    good: T(`Σημεία αναφοράς: 50% = κορόνα-γράμματα, ${pct(M.home_rate)} = το ποσοστό νικών της ομάδας που παίζει εντός έδρας. Σε ~120 αγώνες, διαφορές 3–4 μονάδων μπορεί να οφείλονται στην τύχη.`,
-      `Benchmarks: 50% = a coin flip, ${pct(M.home_rate)} = how often the home team wins. Over ~120 games, differences of 3–4 points can be down to luck.`),
+    short: T('Πόσες φορές κέρδισε η ομάδα που το μοντέλο θεωρούσε πιθανότερη νικήτρια.', 'How often the team the model favoured actually won.'),
+    long: T('Σε κάθε αγώνα, το μοντέλο δίνει πιθανότητα νίκης και στις δύο ομάδες. Μετράμε πόσες φορές κέρδισε εκείνη με τη μεγαλύτερη πιθανότητα. Η πρόβλεψη κάθε αγώνα βασίζεται μόνο σε αποτελέσματα προηγούμενων αγώνων.',
+      'For each game, the model gives both teams a chance of winning. This measures how often the team with the higher chance actually won. Each prediction uses only results from earlier games.'),
+    good: T(`Το 50% είναι σαν να διαλέγουμε νικητή στην τύχη. Για σύγκριση, η γηπεδούχος κερδίζει το ${pct(M.home_rate)} των αγώνων. Σε περίπου 120 αγώνες, μικρές διαφορές μπορεί να είναι τυχαίες.`,
+      `A random pick gets about 50% right. For comparison, the home team wins ${pct(M.home_rate)} of games. Across about 120 games, small differences can be down to chance.`),
     now: () => pct(M.acc),
   },
   hit: {
@@ -19,15 +19,14 @@ const METRICS = {
     short: T(`Προβλέψεις όπου το φαβορί είχε πιθανότητα νίκης ≥ ${HIT_THRESHOLD * 100}% και κέρδισε.`, `Predictions where the favourite had a ≥ ${HIT_THRESHOLD * 100}% chance of winning and won.`),
     long: T(`Πόσο συχνά κερδίζει το φαβορί όταν το μοντέλο τού δίνει πιθανότητα νίκης ≥ ${HIT_THRESHOLD * 100}%; Αυτές οι επιτυχίες σημειώνονται με τη φλόγα 🔥 στο site. Αν το μοντέλο υπολογίζει σωστά τις πιθανότητες, περίπου 8–9 από τις 10 τέτοιες προβλέψεις πρέπει να είναι σωστές.`,
       `How often does the favourite win when the model gives it a ≥ ${HIT_THRESHOLD * 100}% chance? These hits carry the flame 🔥 across the site. If the model's probabilities are right, about 8–9 in 10 of these predictions should come true.`),
-    good: T('Αν είναι σωστές λιγότερες από 8 στις 10, το μοντέλο πιθανόν υπερεκτιμά τις πιθανότητες νίκης.', 'If fewer than 8 in 10 are right, the model is probably overconfident.'),
     now: () => { const c = confidentPicks(); return c.length ? `${c.filter(g => outcome(g).ok).length}/${c.length}` : '–'; },
   },
   record: {
-    icon: '📒', title: T('Ιστορικό προβλέψεων πριν από τους αγώνες', 'Pre-game prediction record'),
-    short: T('Προβλέψεις που αποθηκεύτηκαν πριν από τον αγώνα και βαθμολογήθηκαν μετά.', 'Predictions saved before the game and graded after it.'),
-    long: T('Η πιο αυστηρή μέτρηση: πριν από κάθε αγωνιστική, οι προβλέψεις καταγράφονται με ημερομηνία. Μετά τον αγώνα συγκρίνονται με το αποτέλεσμα. Δεν γίνεται να «διορθωθούν» εκ των υστέρων.',
-      'The strictest test: before every round, the predictions are recorded with a date. After the game they are compared with the result. They cannot be "fixed" afterwards.'),
-    good: T('Μεγαλώνει με κάθε αγωνιστική. Μετά από ~50 αγώνες γίνεται αξιόπιστο μέτρο.', 'It grows with every round. After ~50 games it becomes a reliable measure.'),
+    icon: '📒', title: T('Προβλέψεις πριν από τους αγώνες', 'Pre-game prediction record'),
+    short: T('Το μοντέλο καταγράφει κάθε πρόβλεψη πριν από τον αγώνα και την ελέγχουμε μετά.', 'The model records each prediction before the game, then we check it against the result.'),
+    long: T('Πριν από κάθε αγώνα, αποθηκεύουμε την πρόβλεψη και την ημερομηνία της. Μετά τη λήξη, τη συγκρίνουμε με το τελικό αποτέλεσμα. Η πρόβλεψη μένει όπως ήταν πριν από το τζάμπολ.',
+      'Before each game, we save the prediction and its date. After the game, we compare it with the final score. The prediction stays as it was before tip-off.'),
+    good: T('Όσο προστίθενται αγώνες, έχουμε καλύτερη εικόνα για το πόσο συχνά βρίσκει το μοντέλο τον νικητή. Με λίγους αγώνες, κάθε αποτέλεσμα επηρεάζει περισσότερο το ποσοστό.', 'As more games are added, the record gives a clearer picture of how often the model gets the winner right. With only a few games, each result can move the percentage more.'),
     now: () => { const g = preGameLog.filter(r => r.ok !== null); return g.length ? `${g.filter(r => r.ok).length}/${g.length}` : '–'; },
   },
   season: {
