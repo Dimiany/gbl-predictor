@@ -83,7 +83,7 @@ const METRICS = {
     short: T('Βαθμός δύναμης κάθε ομάδας. Μέσος όρος 1500.', 'A strength rating for each team. The average is 1500.'),
     long: T('Το Elo κάθε ομάδας αλλάζει μετά από κάθε αγώνα, ανάλογα με το αποτέλεσμα και την απόδοσή της.', 'Each team\'s Elo changes after every game, depending on the result and how it played.'),
     good: T('Διαφορά 100 πόντων ≈ 64% πιθανότητα νίκης για τον ισχυρότερο σε ουδέτερο γήπεδο.', 'A 100-point gap ≈ a 64% chance of winning for the stronger team on a neutral court.'),
-    now: () => T(`${Math.max(...D.standings.map(r => r.elo))} κορυφή`, `${Math.max(...D.standings.map(r => r.elo))} top`),
+    now: () => T(`${Math.max(...D.standings.map(r => r.elo))} · υψηλότερο Elo`, `${Math.max(...D.standings.map(r => r.elo))} · highest Elo`),
   },
   prob: {
     icon: '🎲', title: T('Πιθανότητα νίκης', 'Win probability'),
