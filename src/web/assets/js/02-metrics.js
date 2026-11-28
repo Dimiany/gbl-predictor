@@ -71,11 +71,11 @@ const METRICS = {
     now: () => fx(M.brier),
   },
   r2: {
-    icon: '📈', title: T('R² διαφοράς', 'Margin R²'),
-    short: T('Τι ποσοστό της διακύμανσης στη διαφορά πόντων εξηγεί το μοντέλο.', 'How much of the variation in point margins the model explains.'),
-    long: T('Το 1.0 θα σήμαινε τέλεια πρόβλεψη κάθε διαφοράς, το 0 ότι το μοντέλο δεν είναι καλύτερο από το να λέει πάντα τη μέση διαφορά. Στο μπάσκετ, με τόση τύχη, και το 0.3 είναι αξιοπρεπές.',
-      '1.0 would mean every margin predicted perfectly, 0 that the model is no better than always guessing the average margin. With so much luck in basketball, even 0.3 is respectable.'),
-    good: T('0.15 είναι περίπου το όριο των στοιχηματικών. Πάνω από 0.25 = πολύ καλό.', 'About 0.15 is the bookmakers\' level. Over 0.25 = very good.'),
+    icon: '📈', title: T('R² διαφοράς πόντων', 'Point-margin R²'),
+    short: T('Δείχνει αν το μοντέλο προβλέπει τη διαφορά πόντων καλύτερα από μια πρόβλεψη που δίνει πάντα τη μέση διαφορά.', 'Shows whether the model predicts point margins better than a baseline that always predicts the average margin.'),
+    long: T('Το R² συγκρίνει τις προβλεπόμενες διαφορές πόντων με τις πραγματικές. Το 1 σημαίνει τέλειες προβλέψεις. Το 0 σημαίνει ότι το μοντέλο δεν είναι καλύτερο από το να προέβλεπε κάθε φορά τη μέση διαφορά. Τιμή κάτω από 0 σημαίνει ότι τα πάει χειρότερα από αυτή τη βασική πρόβλεψη.',
+      'R² compares predicted point margins with the actual margins. A score of 1 means perfect predictions. A score of 0 means the model is no better than always predicting the average margin. Below 0 means it performs worse than that baseline.'),
+    good: T(`Στο app, το R² υπολογίζεται με walk-forward, σε αγώνες που δεν χρησιμοποιήθηκαν για την εκπαίδευση του μοντέλου. Η τρέχουσα τιμή (${fx(M.margin_r2, 2)}) είναι βαθμός αξιολόγησης, όχι ποσοστό σωστών προβλέψεων. Δείτε το μαζί με το MAE, που δείχνει το μέσο λάθος σε πόντους.`, `In the app, R² is calculated with walk-forward testing on games not used to train the model. The current value (${fx(M.margin_r2, 2)}) is a performance score, not a percentage of correct predictions. Read it alongside MAE, which shows the average error in points.`),
     now: () => fx(M.margin_r2, 2),
   },
   elo: {
