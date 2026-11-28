@@ -312,7 +312,7 @@ tr.group-row td{padding:26px 34px 8px 6px;border-bottom:0;background:none!import
 /* Keep the predictions history inside its panel on desktop. */
 @media (min-width:901px){
 .cards-log table{table-layout:fixed}
-.cards-log th{text-align:center;white-space:normal;padding-left:5px;padding-right:5px}
+.cards-log th{position:sticky;top:64px;z-index:5;text-align:center;white-space:normal;padding-left:5px;padding-right:5px;background:var(--surface-1);box-shadow:0 1px 0 var(--axis)}
 .cards-log th:nth-child(1),.cards-log td:nth-child(1){width:7%}
 .cards-log th:nth-child(2),.cards-log td:nth-child(2){width:39%}
 .cards-log th:nth-child(3),.cards-log td:nth-child(3){width:13%}
