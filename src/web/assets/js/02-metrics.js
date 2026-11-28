@@ -57,8 +57,8 @@ const METRICS = {
   logloss: {
     icon: '⚖️', title: 'Log-loss',
     short: T('Μετρά πόσο καλές είναι οι πιθανότητες και επιβαρύνει περισσότερο τις λανθασμένες προβλέψεις με υψηλή πιθανότητα.', 'Measures how good the probabilities are, and punishes confident wrong calls the most.'),
-    long: T('Αν το μοντέλο δώσει 90% και χάσει, η ποινή είναι μεγάλη. Αν δώσει 55% και χάσει, είναι μικρότερη. Έτσι μετράμε αν οι πιθανότητες είναι ρεαλιστικές, όχι μόνο αν βρήκαμε το φαβορί.',
-      'If the model says 90% and loses, it loses a lot. If it says 55% and loses, very little. So honest probabilities are rewarded, not just picking the right favourite.'),
+    long: T('Αν το μοντέλο δώσει 90% πιθανότητα σε μια ομάδα που τελικά χάνει, το log-loss θεωρεί το λάθος πολύ μεγαλύτερο απ’ ό,τι αν είχε δώσει 55%. Έτσι βλέπουμε αν οι πιθανότητες ήταν σωστά υπολογισμένες, όχι μόνο αν το μοντέλο βρήκε τον νικητή.',
+      'If the model gives a team a 90% chance and it loses, log-loss treats that as a much bigger mistake than a 55% prediction. This shows whether the probabilities were well judged, not just whether the model picked the winner.'),
     good: T(`0.693 = πάντα 50/50. Κάτω από 0.60 = χρήσιμες πιθανότητες. Κάτω από 0.50 = πολύ καλές. Elo μόνο: ${fx(M.elo_ll)}.`, `0.693 = always 50/50. Under 0.60 = useful probabilities. Under 0.50 = very good. Elo alone: ${fx(M.elo_ll)}.`),
     now: () => fx(M.ll),
   },
