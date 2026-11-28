@@ -62,7 +62,7 @@ function historyTab() {
         {label: h('span', {class: 'total-heading'}, h('span', null, T('Πρόβλεψη συνολικών πόντων', 'Total-points prediction')), h('small', null, T('πρόβλεψη → τελικό', 'predicted → final'))), area: 'total', cap: T('Πρόβλεψη συνολικών πόντων · πρόβλεψη → τελικό', 'Total-points prediction · predicted → final'), sort: r => r.ahs == null || r.phs == null ? 999 : Math.abs((r.phs + r.pas) - (r.ahs + r.aas)), render: r => {
           if (r.ahs == null || r.phs == null) return '';
           const predicted = r.phs + r.pas, actual = r.ahs + r.aas, error = Math.abs(predicted - actual);
-          return h('span', {class: 'total-points'}, h('span', null, h('small', null, T('Πρόβλεψη', 'Predicted')), predicted), h('span', null, h('small', null, T('Τελικό', 'Final')), actual), h('small', null, T(`Διαφορά ${error} π.`, `Off by ${error} pts`)));
+          return h('span', {class: 'total-points'}, h('span', null, h('small', null, T('Πρόβλεψη: ', 'Predicted: ')), predicted), h('span', null, h('small', null, T('Τελικό: ', 'Final: ')), actual), h('small', null, T(`Διαφορά ${error} π.`, `Off by ${error} pts`)));
         }},
         {label: T('Κατάσταση', 'Status'), area: 'out', cap: true, render: r => h('span', {class: 'history-status'}, verdict(r.ok), isHit(r) ? hitBadge(Math.max(r.p, 1 - r.p)) : null,
           r.ok && r.ahs != null && marginErr(r, r.ahs, r.aas) <= SHARP_POINTS ? sharpBadge(marginErr(r, r.ahs, r.aas)) : null)},
