@@ -154,7 +154,7 @@ refreshBtn.addEventListener('click', async () => {
     const res = await fetch('/api/refresh', {method: 'POST', headers: {'X-GBL-Refresh': '1'}});
     const body = await res.json();
     if (body.ok) { showToast(T('Έτοιμο!\n', 'Done!\n') + body.message, 'good'); setTimeout(() => location.reload(), 1500); }
-    else { showToast(T('Κάτι δεν πήγε καλά:\n', 'Something went wrong:\n') + body.message + T('\n\nΔες τις «Οδηγίες».', '\n\nSee "Help".'), 'bad'); resetRefresh(); }
+    else { showToast(T('Κάτι δεν πήγε καλά:\n', 'Something went wrong:\n') + body.message + T('\n\nΔείτε τις «Οδηγίες».', '\n\nSee "Help".'), 'bad'); resetRefresh(); }
   } catch {
     showToast(T(`Η εφαρμογή δεν μπορεί να συνδεθεί. Ανοίξτε ξανά το «${BRAND.name}» και δοκιμάστε πάλι.`, `The app couldn't connect to the local server. Reopen ${BRAND.name} and try again.`), 'bad');
     resetRefresh();

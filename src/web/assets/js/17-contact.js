@@ -102,7 +102,7 @@ pages.contact = () => {
   return [
     pageBanner(T('Επικοινωνία', 'Contact'), T('Έχετε κάποια ιδέα, εντοπίσατε πρόβλημα ή έχετε απορία; Στείλτε μας μήνυμα — διαβάζουμε κάθε μήνυμα.', 'Got an idea, found a problem or have a question? Write to us — we read every message.')),
     h('div', {class: 'grid-2'},
-      h('section', {class: 'panel'}, sectionHead(T('Στείλε μήνυμα', 'Send a message')), formBox),
+      h('section', {class: 'panel'}, sectionHead(T('Στείλτε μήνυμα', 'Send a message')), formBox),
       h('section', {class: 'panel faq'}, sectionHead(T('Συχνές ερωτήσεις', 'Frequently asked questions')),
         FAQ.map(([q, a]) => h('details', null, h('summary', null, q), h('p', null, a))))),
   ];

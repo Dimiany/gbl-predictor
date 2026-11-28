@@ -308,7 +308,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         page(
             page_path("help"),
             "Οδηγίες",
-            f"Πώς χρησιμοποιείς το {name}: σελίδες, καρτέλες, δείκτες και σύμβολα.",
+            f"Πώς χρησιμοποιείτε το {name}: σελίδες, καρτέλες, δείκτες και σύμβολα.",
         ),
     ]
     for team in teams:
