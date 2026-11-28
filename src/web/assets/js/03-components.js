@@ -164,10 +164,11 @@ function table(cols, rows, opts = {}) {
         if (!grouped) return [row];
         const g = opts.group.of(r);
         if (g.key === lastKey) return [row];
+        const firstGroup = lastKey === null;
         lastKey = g.key;
         const groupRow = h('tr', {class: 'group-row'}, h('td', {colspan: cols.length}, h('div', {class: 'g-inner'},
           h('span', {class: 'g-label'}, g.label), h('span', {class: 'g-line', 'aria-hidden': 'true'}), g.note || null)));
-        return opts.repeatHeader ? [repeatedHead(), groupRow, row] : [groupRow, row];
+        return opts.repeatHeader && !firstGroup ? [groupRow, repeatedHead(), row] : [groupRow, row];
       })
       : [h('tr', null, h('td', {colspan: cols.length, class: 'empty'}, opts.empty || T('Δεν υπάρχουν δεδομένα.', 'No data.')))];
     wrap.replaceChildren(h('table', null, h('thead', null, head), h('tbody', null, body)));
