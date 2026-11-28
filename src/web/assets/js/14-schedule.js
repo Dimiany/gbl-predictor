@@ -14,7 +14,9 @@ pages.schedule = () => {
         const p = u.pi >= 0 ? D.next[u.pi] : null;
         return h('div', {class: 'sched-game' + (isFocus(u.home, u.away) ? ' is-focus' : '')}, h('span', {class: 'muted'}, u.t || ''),
           h('span', {class: 'vs'}, tlink(u.home), h('span', {class: 'muted'}, '–'), tlink(u.away)),
-          p ? h('span', {class: 'pchip', title: T(`Το μοντέλο εκτιμά ότι η ομάδα ${tn(p.w)} έχει περίπου ${Math.round(Math.max(p.p, 1 - p.p) * 10)} στις 10 πιθανότητες να κερδίσει.`, `The model gives ${tn(p.w)} about a ${Math.round(Math.max(p.p, 1 - p.p) * 10)} in 10 chance of winning.`)}, h('span', {class: 'dot'}), `${p.phs}–${p.pas} · ${tn(p.w)} ${pct(Math.max(p.p, 1 - p.p))}`) : h('span', {class: 'pchip'}));
+          p ? h('span', {class: 'pchip schedule-pchip', title: T(`Το μοντέλο εκτιμά ότι η ομάδα ${tn(p.w)} έχει περίπου ${Math.round(Math.max(p.p, 1 - p.p) * 10)} στις 10 πιθανότητες να κερδίσει.`, `The model gives ${tn(p.w)} about a ${Math.round(Math.max(p.p, 1 - p.p) * 10)} in 10 chance of winning.`)},
+            h('span', {class: 'schedule-pchip-label'}, T('Πρόγνωση μοντέλου TipOff', 'TipOff model forecast')),
+            h('span', {class: 'schedule-pchip-result'}, h('span', {class: 'dot'}), `${p.phs}–${p.pas} · ${tn(p.w)} ${pct(Math.max(p.p, 1 - p.p))}`)) : h('span', {class: 'pchip'}));
       }))) : [h('p', {class: 'empty'}, T('Δεν υπάρχουν αγώνες.', 'No games.'))]));
   };
   const monthCtrl = segCtrl(months.map(mo => [mo, `${MONTHS[+mo.slice(5) - 1]} '${mo.slice(2, 4)}`]), st.month, v => { st.month = v; draw(); });

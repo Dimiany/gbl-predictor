@@ -394,6 +394,9 @@ tr.is-focus td:first-child{box-shadow:inset 3px 0 0 var(--brand-cyan)}
 .pchip{font-size:11.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:2px 9px}
 .pchip:empty{display:none}
 .pchip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:1px}
+.schedule-pchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:10px}
+.schedule-pchip-label{font-size:10px;line-height:1.2;color:var(--muted)}
+.schedule-pchip-result{display:inline-flex;align-items:center}
 
 /* ---------------------------------------------------------------- charts */
 .chart{width:100%;position:relative}
