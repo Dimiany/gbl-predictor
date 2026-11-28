@@ -313,8 +313,15 @@ tr.group-row td{padding:26px 34px 8px 6px;border-bottom:0;background:none!import
 @media (min-width:901px){
 .cards-log table{table-layout:fixed}
 .cards-log th{text-align:center;white-space:normal;padding-left:5px;padding-right:5px}
-.repeat-header-table tr.group-row td{padding-top:20px;padding-bottom:0}
-.repeat-header-table .repeat-head th{padding-top:7px;padding-bottom:8px}
+.repeat-header-table tr.group-row td{padding-top:14px;padding-bottom:0}
+.repeat-header-table .repeat-head th{padding-top:4px;padding-bottom:6px}
+.cards-log col:nth-child(1){width:7%}
+.cards-log col:nth-child(2){width:39%}
+.cards-log col:nth-child(3){width:13%}
+.cards-log col:nth-child(4){width:14%}
+.cards-log col:nth-child(5){width:11%}
+.cards-log col:nth-child(6){width:9%}
+.cards-log col:nth-child(7){width:7%}
 .cards-log th:nth-child(1),.cards-log td:nth-child(1){width:7%}
 .cards-log th:nth-child(2),.cards-log td:nth-child(2){width:39%}
 .cards-log th:nth-child(3),.cards-log td:nth-child(3){width:13%}

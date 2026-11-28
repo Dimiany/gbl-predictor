@@ -177,7 +177,8 @@ function table(cols, rows, opts = {}) {
         return groupedHeader ? [groupRow, repeatedHead(), row] : [groupRow, row];
       })
       : [h('tr', null, h('td', {colspan: cols.length, class: 'empty'}, opts.empty || T('Δεν υπάρχουν δεδομένα.', 'No data.')))];
-    wrap.replaceChildren(h('table', null, groupedHeader ? null : h('thead', null, head), h('tbody', null, body)));
+    const colgroup = opts.cards === 'log' ? h('colgroup', null, cols.map(() => h('col'))) : null;
+    wrap.replaceChildren(h('table', null, colgroup, groupedHeader ? null : h('thead', null, head), h('tbody', null, body)));
     requestAnimationFrame(edge);
   }
   draw();
