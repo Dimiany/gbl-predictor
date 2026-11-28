@@ -25,7 +25,7 @@ pages.schedule = () => {
     monthCtrl,
     selectEl([['all', T('Όλοι οι αγώνες', 'All games')], ['predicted', T('Μόνο αγώνες με πρόβλεψη', 'Predicted games only')]], st.predictedOnly ? 'predicted' : 'all', v => { st.predictedOnly = v === 'predicted'; draw(); }, T('Προβλέψεις', 'Predictions')));
   draw();
-  return [pageBanner(T('Πρόγραμμα', 'Schedule'), T(`${D.upcoming.length} αγώνες απομένουν στην κανονική περίοδο`, `${D.upcoming.length} games remaining in the regular season`)),
+  return [pageBanner(T('Πρόγραμμα Αγώνων', 'Game Schedule')),
     h('section', {class: 'panel'}, sectionHead(T('Αγώνες ανά ημέρα', 'Games by day'), T('δεξιά: η πρόβλεψη του μοντέλου (σκορ · φαβορί και πιθανότητα), μόνο για την επόμενη αγωνιστική', 'on the right: the model\'s prediction (score · favourite and probability), for the next round only'), infoDot('prob')),
       filters, box,
       h('p', {class: 'foot-note'}, T('Το μοντέλο προβλέπει μόνο την επόμενη αγωνιστική. Για τους μελλοντικούς αγώνες δεν εμφανίζουμε ακόμη πρόβλεψη, επειδή τα δεδομένα των ομάδων μπορεί να αλλάξουν.', 'The model predicts only the next round. Later games get no prediction yet, because the teams\' numbers can still change.')))];
