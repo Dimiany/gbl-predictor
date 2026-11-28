@@ -61,7 +61,7 @@ pages.home = () => {
     h('div', {class: 'grid-2'},
       h('section', {class: 'panel'}, sectionHead(T('Βαθμολογία', 'Standings'), season, h('a', {href: url('standings')}, T('Πλήρης →', 'Full table →'))), standingsTable(true)),
       h('div', {class: 'stack'},
-        fs ? h('section', {class: 'panel'}, sectionHead(h('span', {style: 'display:inline-flex;gap:10px;align-items:center'}, crest(state.focus, 24), tn(state.focus)), T(`η ομάδα σου · ${fs.pos}ος · ${fs.w}-${fs.l}`, `your team · ${ordinal(fs.pos)} · ${fs.w}-${fs.l}`), h('a', {href: teamHref(state.focus)}, T('Σελίδα ομάδας →', 'Team page →'))),
+        fs ? h('section', {class: 'panel'}, sectionHead(h('span', {style: 'display:inline-flex;gap:10px;align-items:center'}, crest(state.focus, 24), tn(state.focus)), T(`η ομάδα σας · ${fs.pos}ος · ${fs.w}-${fs.l}`, `your team · ${ordinal(fs.pos)} · ${fs.w}-${fs.l}`), h('a', {href: teamHref(state.focus)}, T('Σελίδα ομάδας →', 'Team page →'))),
           h('div', {class: 'tile-row'}, h('span', null, T('Φόρμα', 'Form')), formChips(fs.form)),
           h('div', {class: 'tile-row'}, h('span', null, 'Elo'), h('b', null, fs.elo)),
           h('div', {class: 'tile-row'}, h('span', null, T('Πόντοι / αγώνα', 'Points / game')), h('span', null, T(`${(fs.pf / fs.gp).toFixed(1)} υπέρ · ${(fs.pa / fs.gp).toFixed(1)} κατά`, `${(fs.pf / fs.gp).toFixed(1)} for · ${(fs.pa / fs.gp).toFixed(1)} against`))),

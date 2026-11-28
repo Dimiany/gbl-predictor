@@ -27,7 +27,7 @@ function eloBars(host) {
     s('path', {d: path, class: d >= 0 ? 'bar-pos' : 'bar-neg', style: `--d:${i * 40}ms`}, g);
     stext(g, d >= 0 ? mid + w + 6 : mid - w - 6, y + barH - 3, String(r.elo), {'text-anchor': d >= 0 ? 'start' : 'end'});
     const hit = s('rect', {x: 0, y: y - 4, width: W, height: rowH, class: 'bar-hit', tabindex: 0, role: 'link', 'aria-label': `${tn(r.team)}, Elo ${r.elo}`}, g);
-    hover(hit, () => [{text: `Elo ${r.elo}`}, {text: T(`${tn(r.team)} · ${signed(d)} από τον μέσο όρο`, `${tn(r.team)} · ${signed(d)} from the average`)}, {text: T(`${r.pos}ος · ${r.w}-${r.l} · κλικ για τη σελίδα της`, `${ordinal(r.pos)} · ${r.w}-${r.l} · click for the team page`)}]);
+    hover(hit, () => [{text: `Elo ${r.elo}`}, {text: T(`${tn(r.team)} · ${signed(d)} από τον μέσο όρο`, `${tn(r.team)} · ${signed(d)} from the average`)}, {text: T(`${r.pos}η θέση · ${r.w}-${r.l} · Κάντε κλικ για τη σελίδα της ομάδας`, `${ordinal(r.pos)} · ${r.w}-${r.l} · click for the team page`)}]);
     hit.addEventListener('click', () => go(teamHref(r.team)));
     hit.addEventListener('keydown', e => { if (e.key === 'Enter') go(teamHref(r.team)); });
   });

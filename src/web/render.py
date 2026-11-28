@@ -303,7 +303,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         page(
             page_path("contact"),
             "Επικοινωνία",
-            f"Γράψε μας για προτάσεις, λάθη ή συνεργασίες με το {name}.",
+            f"Στείλτε μας μήνυμα για προτάσεις, διορθώσεις ή συνεργασίες με το {name}.",
         ),
         page(
             page_path("help"),

@@ -143,7 +143,7 @@ refreshBtn.hidden = PUBLIC;
 const resetRefresh = () => { refreshBtn.disabled = false; refreshBtn.classList.remove('busy'); };
 refreshBtn.addEventListener('click', async () => {
   if (!SERVED) {
-    showToast(T(`Για να δουλέψει η Ανανέωση, άνοιξε τη σελίδα από το εικονίδιο «${BRAND.name}» στην επιφάνεια εργασίας.`, `For Refresh to work, open the page from the "${BRAND.name}" icon on the desktop.`), 'bad', 9000);
+    showToast(T(`Για να λειτουργήσει η Ανανέωση, ανοίξτε τη σελίδα από το εικονίδιο «${BRAND.name}» στην επιφάνεια εργασίας.`, `For Refresh to work, open the page from the "${BRAND.name}" icon on the desktop.`), 'bad', 9000);
     return;
   }
   refreshBtn.disabled = true; refreshBtn.classList.add('busy');
@@ -156,7 +156,7 @@ refreshBtn.addEventListener('click', async () => {
     if (body.ok) { showToast(T('Έτοιμο!\n', 'Done!\n') + body.message, 'good'); setTimeout(() => location.reload(), 1500); }
     else { showToast(T('Κάτι δεν πήγε καλά:\n', 'Something went wrong:\n') + body.message + T('\n\nΔες τις «Οδηγίες».', '\n\nSee "Help".'), 'bad'); resetRefresh(); }
   } catch {
-    showToast(T(`Η εφαρμογή δεν μπορεί να συνδεθεί. Άνοιξε ξανά το «${BRAND.name}» και δοκίμασε πάλι.`, `The app couldn't connect to the local server. Reopen ${BRAND.name} and try again.`), 'bad');
+    showToast(T(`Η εφαρμογή δεν μπορεί να συνδεθεί. Ανοίξτε ξανά το «${BRAND.name}» και δοκιμάστε πάλι.`, `The app couldn't connect to the local server. Reopen ${BRAND.name} and try again.`), 'bad');
     resetRefresh();
   }
 });
