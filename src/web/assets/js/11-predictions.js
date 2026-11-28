@@ -68,7 +68,7 @@ function historyTab() {
           r.ok && r.ahs != null && marginErr(r, r.ahs, r.aas) <= SHARP_POINTS ? sharpBadge(marginErr(r, r.ahs, r.aas)) : null)},
         {label: T('Μοντέλο', 'Model'), hideSm: true, render: r => h('span', {class: 'badge', style: 'margin:0', title: T(`καταγράφηκε ${r.at}`, `recorded ${r.at}`)}, r.v)},
       ], rows, {sortIdx: 0, dir: -1, empty: T('Καμία πρόβλεψη με αυτά τα φίλτρα.', 'No predictions match these filters.'), cards: 'log', paged: true,
-        group: {col: 0, of: roundGroup},
+        group: {col: 0, of: roundGroup}, repeatHeader: true,
         rowClass: r => [isFocus(r.home, r.away) ? 'is-focus' : '', isHit(r) ? 'hit' : ''].join(' ').trim() || null}));
   };
   const filters = h('div', {class: 'filters'},

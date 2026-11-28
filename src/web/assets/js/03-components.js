@@ -89,6 +89,7 @@ function tabs(id, items, initial, urlFor) {
  * opts.paged = true: pages of 20 / 40 / 60 rows with a pager below (the size is remembered).
  * opts.group = {col, of(row) -> {key, label, note?}}: while sorted by column `col`, a full-width
  *   separator row (label left, note right) goes above each new key (rounds in the history).
+ * opts.repeatHeader = true: repeat the column labels above every group (desktop only).
  */
 const PAGE_SIZES = [20, 40, 60];
 function table(cols, rows, opts = {}) {
@@ -146,6 +147,13 @@ function table(cols, rows, opts = {}) {
       }
       return th;
     }));
+    const repeatedHead = () => {
+      const copy = head.cloneNode(true);
+      copy.classList.add('repeat-head');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('[tabindex]').forEach(cell => { cell.tabIndex = -1; });
+      return copy;
+    };
     const visible = paged ? data.slice(page * size, (page + 1) * size) : data;
     const grouped = opts.group && sortIdx === opts.group.col;
     let lastKey = null;
@@ -157,8 +165,9 @@ function table(cols, rows, opts = {}) {
         const g = opts.group.of(r);
         if (g.key === lastKey) return [row];
         lastKey = g.key;
-        return [h('tr', {class: 'group-row'}, h('td', {colspan: cols.length}, h('div', {class: 'g-inner'},
-          h('span', {class: 'g-label'}, g.label), h('span', {class: 'g-line', 'aria-hidden': 'true'}), g.note || null))), row];
+        const groupRow = h('tr', {class: 'group-row'}, h('td', {colspan: cols.length}, h('div', {class: 'g-inner'},
+          h('span', {class: 'g-label'}, g.label), h('span', {class: 'g-line', 'aria-hidden': 'true'}), g.note || null)));
+        return opts.repeatHeader ? [repeatedHead(), groupRow, row] : [groupRow, row];
       })
       : [h('tr', null, h('td', {colspan: cols.length, class: 'empty'}, opts.empty || T('Δεν υπάρχουν δεδομένα.', 'No data.')))];
     wrap.replaceChildren(h('table', null, h('thead', null, head), h('tbody', null, body)));
