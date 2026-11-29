@@ -174,6 +174,10 @@ def test_every_page_has_crawlable_menu_heading_and_structured_data():
         return json.loads(block.replace("<\\/", "</"))
 
     assert {g["@type"] for g in ld(home)["@graph"]} == {"WebSite", "Organization"}
+    en_home = ld(files["en.html"])["@graph"]
+    assert {g["@type"] for g in en_home} == {"WebSite", "Organization"}
+    assert en_home[0]["inLanguage"] == "en" and en_home[0]["url"] == f"{cfg.SITE_URL}/en"
+    assert ' id="refresh"' in home and 'type="button" hidden title=' in home  # live: no flash
     trail = ld(team)["itemListElement"]
     assert [i["name"] for i in trail] == ["Αρχική", "Ομάδες", "ΠΑΟΚ", "Αποτελέσματα"]
     assert trail[-1]["item"] == f"{cfg.SITE_URL}/teams/paok/results"
@@ -202,9 +206,16 @@ def test_js_slug_matches_python_slug():
 
 
 def test_not_found_page_is_never_indexed():
-    page = render_site({**SITE_DATA, "site": {"mode": "live"}})["404.html"]
-    assert 'name="robots" content="noindex' in page
-    assert 'rel="canonical"' not in page
+    files = render_site({**SITE_DATA, "site": {"mode": "live"}})
+    for name in ("404.html", "en/404.html"):
+        assert 'name="robots" content="noindex' in files[name]
+        assert 'rel="canonical"' not in files[name]
+    assert '<html lang="en"' in files["en/404.html"] and "/data-en.js" in files["en/404.html"]
+    # Firebase sends unknown /en addresses to the English page (rewrites only apply
+    # when no file matches), on the live and the test site alike.
+    hosting = json.loads((ROOT / "firebase.json").read_text(encoding="utf-8"))["hosting"]
+    for site in hosting:
+        assert {"source": "/en/**", "destination": "/en/404.html"} in site["rewrites"]
 
 
 def test_write_pages_drops_pages_from_an_earlier_build(tmp_path):
@@ -229,6 +240,8 @@ def test_local_server_serves_clean_addresses_like_firebase(tmp_path, monkeypatch
     (tmp_path / "teams").mkdir()
     (tmp_path / "teams" / "paok.html").write_text("paok", encoding="utf-8")
     (tmp_path / "404.html").write_text("lost", encoding="utf-8")
+    (tmp_path / "en").mkdir()
+    (tmp_path / "en" / "404.html").write_text("lost-en", encoding="utf-8")
     monkeypatch.setattr(cfg, "DASHBOARD_FILE", tmp_path / "index.html")
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -239,6 +252,9 @@ def test_local_server_serves_clean_addresses_like_firebase(tmp_path, monkeypatch
         with pytest.raises(urllib.error.HTTPError) as err:
             urllib.request.urlopen(base + "/teams/nobody")
         assert err.value.code == 404 and err.value.read() == b"lost"
+        with pytest.raises(urllib.error.HTTPError) as err:
+            urllib.request.urlopen(base + "/en/teams/nobody")
+        assert err.value.code == 404 and err.value.read() == b"lost-en"
     finally:
         server.shutdown()
         server.server_close()
@@ -548,3 +564,26 @@ def test_overdue_fixtures_flags_games_whose_result_never_arrived(tmp_path):
     today = pd.Timestamp("2026-11-29")
     assert build.overdue_fixtures(today, csv) == ["20/11/2026 PAOK - AEK"]
     assert build.overdue_fixtures(pd.Timestamp("2026-11-22"), csv) == []
+
+
+def test_bundle_touches_storage_only_through_the_safe_wrapper():
+    # Blocked storage must never leave the page empty (bug hunt #12).
+    assert bundle_js().count("localStorage.") == 2
+
+
+def test_update_site_renders_the_log_it_just_wrote(tmp_path, monkeypatch):
+    # Bug hunt #2: the history must include the round logged in the same run.
+    log: list[str] = []
+    rendered: dict = {}
+    model = tmp_path / "model.joblib"
+    model.write_bytes(b"x")
+    monkeypatch.setattr(cfg, "MODEL_FILE", model)
+    monkeypatch.setattr(cfg, "DASHBOARD_FILE", tmp_path / "site" / "index.html")
+    monkeypatch.setattr(build.PredictorBundle, "load", staticmethod(lambda: object()))
+    monkeypatch.setattr(build, "build_dashboard", lambda bundle: ({"log": list(log)}, ["next"]))
+    monkeypatch.setattr(build, "append_predictions", lambda preds: log.extend(preds))
+    monkeypatch.setattr(build, "render_site", lambda data: rendered.update(data) or {})
+    monkeypatch.setattr(build, "site_pages", lambda data, lang="el": [])
+    monkeypatch.setattr(build, "write_site_files", lambda *a, **k: None)
+    build.update_site(sync=False, log=True)
+    assert rendered["log"] == ["next"]

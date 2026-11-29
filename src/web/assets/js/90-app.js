@@ -83,6 +83,7 @@ const nav = document.getElementById('nav');
 function otherLanguagePath() {
   const path = location.pathname;
   if (ENGLISH) return path.replace(/^\/en(?=\/|$)/, '') || '/';
+  if (/^\/en(\/|$)/.test(path)) return path.replace(/^\/en/, '') || '/';  // never /en/en/...
   return path === '/' ? '/en' : '/en' + path;
 }
 nav.replaceChildren(...NAV.map(([k, label]) => h('a', {href: url(k), 'data-k': k}, label)));
@@ -129,10 +130,10 @@ focusSel.replaceChildren(...teamOptions().map(([t, label]) => h('option', {value
 focusSel.addEventListener('change', e => setFocus(e.target.value));
 
 // Theme: dark by default; the toggle wins and is remembered.
-root.dataset.theme = localStorage.getItem('gbl-theme') || 'dark';
+root.dataset.theme = store.get('gbl-theme') || 'dark';
 document.getElementById('theme').addEventListener('click', () => {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('gbl-theme', root.dataset.theme);
+  store.set('gbl-theme', root.dataset.theme);
   drawCharts(app);
 });
 
@@ -224,6 +225,12 @@ if (location.hash.startsWith('#/')) {
 }
 
 // ---------------------------------------------------------------- boot
-let resizeTimer;
-addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => drawCharts(app), 150); });
+// Phones fire 'resize' when the address bar hides or shows while scrolling: redraw (and
+// replay the animations) only when the width really changed.
+let resizeTimer, drawnWidth = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === drawnWidth) return;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { drawnWidth = innerWidth; drawCharts(app); }, 150);
+});
 route(false);

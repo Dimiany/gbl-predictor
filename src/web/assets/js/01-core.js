@@ -123,7 +123,9 @@ const TEAM_NAMES = D.team_names || {};
 /** A team's name as shown on the page. */
 const tn = t => TEAM_NAMES[t] || t;
 /** [team, shown name] for team pickers, sorted by the shown name. */
-const teamOptions = (teams = TEAMS) => teams.map(t => [t, tn(t)]).sort((a, b) => a[1].localeCompare(b[1]));
+/** Dictionary order for the page's language: ignores case and accents (Άρης ~ Αρης). */
+const collate = (a, b) => a.localeCompare(b, ENGLISH ? 'en' : 'el', {sensitivity: 'base'});
+const teamOptions = (teams = TEAMS) => teams.map(t => [t, tn(t)]).sort((a, b) => collate(a[1], b[1]));
 /** "1ος" / "1st". */
 /** "1 αγώνας" / "3 αγώνες", "1 game" / "3 games". */
 const nGames = n => ENGLISH ? `${n} game${n === 1 ? '' : 's'}` : `${n} ${n === 1 ? 'αγώνας' : 'αγώνες'}`;
@@ -139,8 +141,17 @@ function applyMeta(fallbackTitle) {
   if (canonical) canonical.href = BRAND.url + (location.pathname === '/' ? '/' : location.pathname);
 }
 
+/** localStorage that never throws: blocked storage (privacy settings, sandboxed embeds) must
+ *  not leave the page empty. Falls back to memory for this visit. */
+const store = (() => {
+  const mem = {};
+  return {
+    get: k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+    set: (k, v) => { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch { /* memory only */ } },
+  };
+})();
 const state = {
-  focus: STANDING[localStorage.getItem('gbl-focus')] ? localStorage.getItem('gbl-focus') : D.focus,
+  focus: STANDING[store.get('gbl-focus')] ? store.get('gbl-focus') : D.focus,
   tabs: {},            // last selected tab per tab group
   flashMetric: null,   // metric card to highlight after navigating to the guide
 };
@@ -186,6 +197,9 @@ const isFocus = (...teams) => teams.includes(state.focus);
 const record = t => STANDING[t] ? `${STANDING[t].w}-${STANDING[t].l}` : '';
 const winnerOf = g => g.hs > g.as ? g.home : g.away;
 const favProb = pk => Math.max(pk.p, 1 - pk.p);
+/** [home %, away %] as whole numbers that add up to 100. The favourite's share is rounded
+ *  first, so it matches pct(favProb(...)) everywhere else (p = 0.125 is 88%, never 87%). */
+const splitPct = p => { const fav = Math.round(Math.max(p, 1 - p) * 100); return p >= 0.5 ? [fav, 100 - fav] : [100 - fav, fav]; };
 const marginErr = (pk, hs, as) => Math.abs((pk.phs - pk.pas) - (hs - as));
 
 /** Grade a played game's pick: correct? confident hit? sharp margin? */

@@ -119,6 +119,10 @@ TAB_SLUGS: dict[str, dict[str, str]] = {
 }
 NOT_FOUND_FILE = "404.html"  # Firebase Hosting serves it for any unknown address
 NOT_FOUND_PATH = "/404"
+# English visitors on a missing /en address get an English page: firebase.json rewrites
+# /en/** (only when no file matches) to it, and the local server does the same.
+EN_NOT_FOUND_FILE = "en/404.html"
+EN_NOT_FOUND_PATH = "/en/404"
 
 #: The main menu, in order. Rendered into every page's HTML (crawlable links) and
 #: reused by the JS (header menu, phone menu sheet).
@@ -489,16 +493,17 @@ def structured_data(page: Page, labels: dict[str, str], lang: str = "el") -> str
     breadcrumb trail (every other page). Data only: browsers never execute it,
     so the CSP doesn't need to allow it."""
     url = cfg.SITE_URL
-    if page.path == "/":
+    if page.path in ("/", "/en"):  # each language's home names the site
+        home = f"{url}/" if page.path == "/" else f"{url}/en"
         data = {
             "@context": "https://schema.org",
             "@graph": [
                 {
                     "@type": "WebSite",
-                    "@id": f"{url}/#website",
+                    "@id": f"{home}#website",
                     "name": cfg.SITE_NAME,
                     "alternateName": f"{cfg.SITE_NAME} · {cfg.SITE_TAGLINE}",
-                    "url": f"{url}/",
+                    "url": home,
                     "inLanguage": lang,
                     "description": page.description,
                     "publisher": {"@id": f"{url}/#organization"},
@@ -587,11 +592,13 @@ def render_page(
     mode = data.get("site", {}).get("mode")
     # Preview links are for checking a change, not for search engines.
     noindex = noindex or mode == "preview"
+    # Refresh only works through the desktop app; elsewhere it must not flash before app.js runs.
+    refresh_hidden = "" if mode in (None, "local") else " hidden"
     robots = '\n<meta name="robots" content="noindex, nofollow">' if noindex else ""
     name, tagline = cfg.SITE_NAME, cfg.SITE_TAGLINE
     if labels is None:
         labels = address_labels([r["team"] for r in data.get("standings", [])], lang)
-    found = page.path != NOT_FOUND_PATH
+    found = page.path not in (NOT_FOUND_PATH, EN_NOT_FOUND_PATH)
     heading = html.escape(page.title.removesuffix(f" · {name}"))
     intro = f'<div class="ssr"><h1>{heading}</h1><p>{html.escape(page.description)}</p></div>'
     language_url = other_language_path(page.path, lang)
@@ -624,7 +631,7 @@ def render_page(
     <nav id="nav" aria-label="{t("Κύρια πλοήγηση", "Main navigation")}">{static_nav(page.path, lang)}</nav>
     <div class="head-tools">
       <a class="lang-switch" href="{language_url}" hreflang="{other}" lang="{other}" aria-label="{t("English", "Ελληνικά")}" title="{t("English", "Ελληνικά")}"><img class="flag" src="/flag-{t("gb", "gr")}.svg" alt="" width="21" height="14">{t("EN", "ΕΛ")}</a>
-      <button id="refresh" class="btn btn-primary" type="button" title="{t("Φέρνει τα πιο πρόσφατα αποτελέσματα και ενημερώνει τις προβλέψεις", "Gets the latest results and updates the predictions")}"><span class="spin" aria-hidden="true">⟳</span> {t("Ανανέωση", "Refresh")}</button>
+      <button id="refresh" class="btn btn-primary" type="button"{refresh_hidden} title="{t("Φέρνει τα πιο πρόσφατα αποτελέσματα και ενημερώνει τις προβλέψεις", "Gets the latest results and updates the predictions")}"><span class="spin" aria-hidden="true">⟳</span> {t("Ανανέωση", "Refresh")}</button>
       <label class="focus-pick"><span>{t("Η ομάδα σας", "Your team")}</span><select id="focus" aria-label="{t("Η ομάδα σας", "Your team")}"></select></label>
       <a class="icon-btn" href="{page_path("help", lang=lang)}" aria-label="{t("Οδηγίες", "Help")}" title="{t("Οδηγίες", "Help")}">?</a>
       <button id="theme" class="icon-btn" type="button" aria-label="{t("Αλλαγή θέματος", "Change theme")}" title="{t("Σκοτεινό / φωτεινό", "Dark / light")}">◐</button>
@@ -678,6 +685,13 @@ def render_site(data: dict) -> dict[str, str]:
         "data.js": f"window.TIPOFF_DATA = {payload};\n",
         "data-en.js": f"window.TIPOFF_DATA = {en_payload};\n",
         NOT_FOUND_FILE: render_page(data, not_found, noindex=True, labels=labels),
+        EN_NOT_FOUND_FILE: render_page(
+            data,
+            Page(EN_NOT_FOUND_PATH, f"Page not found · {cfg.SITE_NAME}", ""),
+            noindex=True,
+            labels=en_labels,
+            lang="en",
+        ),
     }
     files.update({page_file(p.path): render_page(data, p, labels=labels) for p in pages})
     files.update(

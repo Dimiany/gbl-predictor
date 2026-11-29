@@ -41,6 +41,9 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     data, preds = build_dashboard(bundle)
     if log:
         append_predictions(preds)
+        # The site shows the log (Ιστορικό): rebuild so it includes what was just logged,
+        # or the history would trail the next-round card by a day.
+        data, preds = build_dashboard(bundle)
     out_dir = cfg.DASHBOARD_FILE.parent
     pages = write_pages(out_dir, render_site(data))
     addresses = [p.path for p in site_pages(data) + site_pages(data, lang="en")]

@@ -43,7 +43,10 @@ function historyTab() {
       && (!st.model || r.v === st.model)
       && (st.status === 'all' || (st.status === 'ok' && r.ok === true) || (st.status === 'bad' && r.ok === false)
         || (st.status === 'pending' && r.ok === null) || (st.status === 'hit' && isHit(r))));
-    const graded = rows.filter(r => r.ok !== null), ok = graded.filter(r => r.ok).length;
+    // The record counts only predictions made before the game (the heading says so); retroactive
+    // rows stay in the table but out of the numbers, like preGameLog in the metrics guide.
+    const graded = rows.filter(r => r.ok !== null && !r.retro), ok = graded.filter(r => r.ok).length;
+    const pending = rows.filter(r => r.ok === null).length, retroN = rows.filter(r => r.ok !== null && r.retro).length;
     const errs = graded.map(r => marginErr(r, r.ahs, r.aas));
     const totalErrs = graded.filter(r => r.phs != null && r.pas != null && r.ahs != null && r.aas != null)
       .map(r => Math.abs((r.phs + r.pas) - (r.ahs + r.aas)));
@@ -51,8 +54,8 @@ function historyTab() {
     const totalMae = totalErrs.length ? (totalErrs.reduce((a, b) => a + b, 0) / totalErrs.length).toFixed(1) : null;
     box.replaceChildren(
       h('p', {class: 'summary-line'}, graded.length
-        ? T(`${ok}/${graded.length} αγώνες με σωστή πρόβλεψη νικητή (${pct(ok / graded.length)}) · μέση απόκλιση διαφοράς ${mae} πόντοι · ${rows.length - graded.length} σε αναμονή`,
-          `${ok}/${graded.length} correctly predicted winners (${pct(ok / graded.length)}) · average margin error ${mae} points · ${rows.length - graded.length} pending`)
+        ? T(`${ok}/${graded.length} αγώνες με σωστή πρόβλεψη νικητή (${pct(ok / graded.length)}) · μέση απόκλιση διαφοράς ${mae} πόντοι · ${pending} σε αναμονή` + (retroN ? ` · ${retroN} αναδρομικές δεν μετράνε` : ''),
+          `${ok}/${graded.length} correctly predicted winners (${pct(ok / graded.length)}) · average margin error ${mae} points · ${pending} pending` + (retroN ? ` · ${retroN} retroactive not counted` : ''))
         : T(`${rows.length} προβλέψεις σε αναμονή`, `${rows.length} predictions pending`)),
       h('p', {class: 'summary-line'}, totalMae == null ? '' : T(`Μέσο σφάλμα συνολικού σκορ: ${totalMae} πόντοι.`, `Average total-score error: ${totalMae} points.`)),
       table([
@@ -61,8 +64,10 @@ function historyTab() {
         {label: h('span', {class: 'history-heading'}, T('Πρόβλεψη', 'Prediction'), h('small', null, T('σκορ · νικητής', 'score · winner'))), area: 'pred', cap: T('Πρόβλεψη · σκορ και νικητής', 'Prediction · score and winner'), sort: r => Math.max(r.p, 1 - r.p), render: r => h('span', {class: 'history-detail'}, h('b', null, `${r.phs}–${r.pas}`), h('small', {title: tn(r.w)}, `${winnerShort(r.w)} · ${pctProb(r.w === r.home ? r.p : 1 - r.p)}`))},
         {label: h('span', {class: 'history-heading'}, T('Αποτέλεσμα', 'Result'), h('small', null, T('τελικό σκορ · απόκλιση διαφοράς', 'final score · margin error'))), area: 'result', cap: T('Αποτέλεσμα · τελικό σκορ και απόκλιση διαφοράς', 'Result · final score and margin error'), sort: r => r.ahs == null ? 999 : marginErr(r, r.ahs, r.aas), render: r => r.ahs == null ? h('span', {class: 'muted'}, '–') : h('span', {class: 'history-detail'}, h('b', null, `${r.ahs}–${r.aas}`), h('small', null, T(`Απόκλιση διαφοράς ${marginErr(r, r.ahs, r.aas)} π.`, `Off by ${marginErr(r, r.ahs, r.aas)} pts`)))},
         {label: h('span', {class: 'total-heading'}, h('span', null, T('Πρόβλεψη συνολικών πόντων', 'Total-points prediction')), h('small', null, T('πρόβλεψη → τελικό', 'predicted → final'))), area: 'total', cap: T('Πρόβλεψη συνολικών πόντων · πρόβλεψη → τελικό', 'Total-points prediction · predicted → final'), sort: r => r.ahs == null || r.phs == null ? 999 : Math.abs((r.phs + r.pas) - (r.ahs + r.aas)), render: r => {
-          if (r.ahs == null || r.phs == null) return '';
-          const predicted = r.phs + r.pas, actual = r.ahs + r.aas, error = Math.abs(predicted - actual);
+          if (r.phs == null) return '';
+          const predicted = r.phs + r.pas;
+          if (r.ahs == null) return h('span', {class: 'total-points'}, h('span', null, h('small', null, T('Πρόβλεψη: ', 'Predicted: ')), predicted), h('span', null, h('small', null, T('Τελικό: ', 'Final: ')), '–'));
+          const actual = r.ahs + r.aas, error = Math.abs(predicted - actual);
           return h('span', {class: 'total-points'}, h('span', null, h('small', null, T('Πρόβλεψη: ', 'Predicted: ')), predicted), h('span', null, h('small', null, T('Τελικό: ', 'Final: ')), actual), h('small', null, T(`Διαφορά ${error} π.`, `Off by ${error} pts`)));
         }},
         {label: T('Κατάσταση', 'Status'), area: 'out', cap: true, render: r => h('span', {class: 'history-status'}, verdict(r.ok), isHit(r) ? hitBadge(Math.max(r.p, 1 - r.p)) : null,

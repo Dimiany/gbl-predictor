@@ -26,7 +26,7 @@ from pathlib import Path, PurePosixPath
 from src import config as cfg
 from src.web.build import hours_since_last_sync, local_refresh_kwargs, update_site
 from src.web.contact import ContactError, save_contact_message
-from src.web.render import NOT_FOUND_FILE
+from src.web.render import EN_NOT_FOUND_FILE, NOT_FOUND_FILE
 
 URL = f"http://127.0.0.1:{cfg.SERVE_PORT}/"
 GUARD_HEADER = "X-GBL-Refresh"
@@ -48,12 +48,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path != "/" and not PurePosixPath(path).suffix:
             self.path = path.rstrip("/") + ".html"  # clean address -> page file
         if path != "/" and not Path(self.translate_path(self.path)).is_file():
-            self._not_found()
+            self._not_found(english=path.startswith("/en/"))
             return
         super().do_GET()
 
-    def _not_found(self) -> None:
-        page = cfg.DASHBOARD_FILE.parent / NOT_FOUND_FILE
+    def _not_found(self, english: bool = False) -> None:
+        page = cfg.DASHBOARD_FILE.parent / (EN_NOT_FOUND_FILE if english else NOT_FOUND_FILE)
         body = page.read_bytes() if page.exists() else b"Not found"
         self.send_response(404)
         self.send_header("Content-Type", "text/html; charset=utf-8")

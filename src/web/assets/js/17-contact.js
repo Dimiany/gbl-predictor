@@ -72,7 +72,7 @@ pages.contact = () => {
     if ((message.value.match(/https?:\/\/|www\./gi) || []).length > MAX_LINKS) {
       showToast(T(`Το μήνυμα έχει πάρα πολλούς συνδέσμους (επιτρέπονται έως ${MAX_LINKS}).`, `The message has too many links (at most ${MAX_LINKS}).`), 'bad', 5000); return;
     }
-    const last = +(localStorage.getItem(SENT_KEY) || 0);
+    const last = +(store.get(SENT_KEY) || 0);
     if (Date.now() - last < COOLDOWN_MS) { showToast(T('Μόλις στείλατε μήνυμα. Δοκιμάστε ξανά σε ένα λεπτό.', 'You just sent a message. Try again in a minute.'), 'bad', 5000); return; }
     if (!canSend) {
       if (D.contact_email) {
@@ -85,7 +85,7 @@ pages.contact = () => {
     submit.disabled = true; submit.textContent = T('Αποστολή…', 'Sending…');
     try {
       await sendMessage({name: name.value.trim(), email: email.value.trim(), topic: topic.value, message: message.value.trim()});
-      try { localStorage.setItem(SENT_KEY, String(Date.now())); } catch { /* private mode */ }
+      store.set(SENT_KEY, Date.now());
       thanks();
     } catch (err) {
       showToast(T('Δεν στάλθηκε: ', 'Not sent: ') + err.message, 'bad', 6000);

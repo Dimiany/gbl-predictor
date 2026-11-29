@@ -117,6 +117,12 @@
             }
           ]
         }
+      ],
+      "rewrites": [
+        {
+          "source": "/en/**",
+          "destination": "/en/404.html"
+        }
       ]
     },
     {
@@ -239,6 +245,12 @@
               "value": "noindex, nofollow"
             }
           ]
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "/en/**",
+          "destination": "/en/404.html"
         }
       ]
     }
