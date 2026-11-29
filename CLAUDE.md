@@ -323,6 +323,12 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   reads (offsetLeft, scrollLeft) inside requestAnimationFrame loops (`autoScroll`); top-level
   sections use `content-visibility:auto`. The header measures itself (`fitHeader`,
   `.fit-1..3`) instead of trusting fixed breakpoints.
+- Team colours (experiment, 30/11/2026, branch `experiment/team-colours`): `data.team_colour`
+  reads the main hue of each official crest (`config.TEAM_COLOUR_OVERRIDES` fixes Panathinaikos:
+  green, to be confirmed by the user); `D.colours` → `tintStyle()` tints team/match banners
+  (`.banner.tinted`, black-and-white crests glow silver), team tiles get a coloured top edge.
+  `morph(el, team)` gives a crest a view-transition name so it glides between /teams and the
+  team page. Plans for AI news/absences, a chatbot and a donate button: `docs/PLAN.md`.
 - Home "story" paragraphs (user's request, 30/11/2026): five short blocks between the home
   sections (who we are, what TipOff does, transparency, numbers not betting, open method),
   alternating left/right and sliding in from their side (`STORIES` / `story(i)` in
