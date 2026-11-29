@@ -40,7 +40,7 @@ function hitsSorted() {
  * Each slides in from its own side as it scrolls into view (revealIn + .story CSS).
  */
 const STORIES = [
-  {icon: '🏀', title: () => T('Ποιοι είμαστε', 'Who we are'),
+  {icon: '🏀', title: () => T('Η ιδέα', 'The idea'),
     text: () => T('Το TipOff το έφτιαξε κάποιος που αγαπά το μπάσκετ και την τεχνολογία, και ήθελε να δει αν, και πόσο καλά, μπορούν τα μοντέλα στατιστικής πρόγνωσης να προβλέψουν το τελικό αποτέλεσμα ενός αγώνα. Είναι ανεξάρτητο εγχείρημα, χωρίς καμία σχέση με την ΕΣΑΚΕ, τη Stoiximan ή τις ομάδες.',
       'TipOff was built by someone who loves basketball and technology, and wanted to find out whether, and how well, statistical forecasting models can predict the final score of a game. It is an independent project with no connection to ESAKE, Stoiximan or the clubs.')},
   {icon: '📊', title: () => T('Τι κάνει το TipOff', 'What TipOff does'),
