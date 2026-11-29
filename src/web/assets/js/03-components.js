@@ -244,7 +244,7 @@ function probBar(p, cls = 'prob') {
 }
 
 // ---------------------------------------------------------------- prediction card (upcoming)
-function predCard(p) {
+function predCard(p, link = true) {
   const homeFav = p.p >= 0.5, [hp, ap] = splitPct(p.p);
   const bar = hover(probBar(p), () => [
     {text: `${tn(p.w)} ${Math.max(hp, ap)}%`},
@@ -261,7 +261,8 @@ function predCard(p) {
       h('div', {class: 'board-row' + (homeFav ? '' : ' fav')}, tlink(p.away), h('span', {class: 'elo'}, record(p.away)), h('span', {class: 'pts'}, p.pas))),
     bar,
     h('div', {class: 'prob-labels'}, h('span', null, hp + '%'), h('span', {class: 'muted', title: `Elo ${p.home_elo} – ${p.away_elo}`}, T(`πιθανότητα νίκης · ±${p.band} π.`, `win probability · ±${p.band} pts`)), h('span', null, ap + '%')),
-    (p.notes || []).map(n => h('div', {class: 'card-note'}, n))));
+    (p.notes || []).map(n => h('div', {class: 'card-note'}, n)),
+    link !== false && matchHref(p) ? h('a', {class: 'card-more', href: matchHref(p)}, T('Ανάλυση αγώνα →', 'Game details →')) : null));
 }
 
 // ---------------------------------------------------------------- played games
@@ -289,7 +290,7 @@ function resultsTable(games, opts = {}) {
   return table([
     {label: T('Ημέρα', 'Date'), area: 'date', sort: g => g.d, render: g => dayLabel(g.d)},
     {label: T('Γηπεδούχος', 'Home'), area: 'home', sort: g => tn(g.home), render: g => h('span', {class: g.hs > g.as ? 'strong' : null}, tlink(g.home))},
-    {label: T('Σκορ', 'Score'), area: 'score', num: true, render: g => h('span', {class: 'score-cell'}, h('span', null, g.hs), h('i', null, ' – '), h('span', null, g.as))},
+    {label: T('Σκορ', 'Score'), area: 'score', num: true, render: g => h(matchHref(g) ? 'a' : 'span', {class: 'score-cell', href: matchHref(g), title: matchHref(g) ? T('Σελίδα αγώνα', 'Game page') : null}, h('span', null, g.hs), h('i', null, ' – '), h('span', null, g.as))},
     {label: T('Φιλοξενούμενος', 'Away'), area: 'away', sort: g => tn(g.away), render: g => h('span', {class: g.as > g.hs ? 'strong' : null}, tlink(g.away))},
     {label: T('Πρόβλεψη μοντέλου', 'Model prediction'), area: 'pred', cap: T('Πρόβλεψη', 'Prediction'), render: g => predCell(g.pick, g.home)},
     {label: T('Απόκλιση διαφοράς', 'Margin error'), area: 'err', cap: true, num: true, info: 'mae', sort: g => g.pick ? marginErr(g.pick, g.hs, g.as) : 999, render: g => g.pick ? marginErr(g.pick, g.hs, g.as) + T(' π.', ' pts') : ''},
@@ -302,7 +303,7 @@ function resultsTable(games, opts = {}) {
 function tickerItem(g) {
   const hw = g.hs > g.as, o = outcome(g), pk = g.pick;
   const pickWinnerProb = pk ? (pk.w === g.home ? pk.p : 1 - pk.p) : null;
-  return h('a', {class: 'tick' + (o?.hit ? ' hit' : ''), href: teamHref(isFocus(g.away) ? g.away : g.home), draggable: 'false',
+  return h('a', {class: 'tick' + (o?.hit ? ' hit' : ''), href: matchHref(g) || teamHref(isFocus(g.away) ? g.away : g.home), draggable: 'false',
     title: `${tn(g.home)} ${g.hs}–${g.as} ${tn(g.away)}` + (pk ? T(` · πρόβλεψη ${pk.phs}–${pk.pas}`, ` · prediction ${pk.phs}–${pk.pas}`) : '')},
     h('span', {class: 't-date'}, h('span', null, dayLabel(g.d)), o ? (o.hit ? hitBadge(o.prob) : verdict(o.ok)) : h('span')),
     h('span', {class: 't-team' + (hw ? '' : ' lost')}, crest(g.home, 18), h('span', null, tn(g.home))),
@@ -323,7 +324,7 @@ function resultsTicker(games) {
 /** Gold "hall of fame" card for a confident, correct call. */
 function hofCard(g) {
   const o = outcome(g), hw = g.hs > g.as;
-  return h('a', {class: 'hof-card', href: teamHref(winnerOf(g))},
+  return h('a', {class: 'hof-card', href: matchHref(g) || teamHref(winnerOf(g))},
     h('div', {class: 'hof-top'}, h('span', null, `${dayLabel(g.d)} · ${g.s}`), hitBadge(o.prob)),
     h('div', {class: 'hof-match'},
       h('div', {class: 'hof-row' + (hw ? ' won' : '')}, h('span', {style: 'display:flex;gap:8px;align-items:center'}, crest(g.home, 22), tn(g.home)), h('b', null, g.hs)),

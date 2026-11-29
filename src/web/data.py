@@ -239,25 +239,47 @@ def _games(history: pd.DataFrame, log_rows: list[dict], walk_forward: pd.DataFra
                 "v": cfg.MODEL_VERSION,
             }
 
+    games = history.sort_values(cfg.COL_DATE, kind="stable").reset_index(drop=True)
+    picks: dict[int, dict] = {}
+    used: set[int] = set()  # id() of log rows already given to a game
+
+    def take(i: int, r: dict) -> None:
+        picks[i] = {k: r[k] for k in ("phs", "pas", "p", "w", "v")} | {
+            "src": "retro" if r["retro"] else "log"
+        }
+        used.add(id(r))
+
+    # 1. Same day, or rescheduled a few days either way: the closest logged row.
+    for i, g in games.iterrows():
+        rows = [
+            r
+            for r in logged.get((g[cfg.COL_HOME], g[cfg.COL_AWAY]), [])
+            if id(r) not in used
+            and abs((g[cfg.COL_DATE] - pd.Timestamp(r["d"])).days) <= RESCHEDULE_TOLERANCE_DAYS
+        ]
+        if rows:
+            take(i, min(rows, key=lambda r: abs((g[cfg.COL_DATE] - pd.Timestamp(r["d"])).days)))
+    # 2. Postponed by weeks (bug hunt #31): a row still unmatched goes to the FIRST game of
+    #    that pairing played after its date, never to a later one (playoff series repeat a
+    #    pairing within days; each game keeps its own prediction).
+    for r in log_rows:
+        if id(r) in used:
+            continue
+        logged_on = pd.Timestamp(r["d"])
+        later = games[
+            (games[cfg.COL_HOME] == r["home"])
+            & (games[cfg.COL_AWAY] == r["away"])
+            & (games[cfg.COL_DATE] > logged_on)
+            & (games[cfg.COL_DATE] <= logged_on + pd.Timedelta(days=POSTPONE_MAX_DAYS))
+        ]
+        if not later.empty and later.index[0] not in picks:
+            take(later.index[0], r)
+
     out = []
-    for _, g in history.sort_values(cfg.COL_DATE, ascending=False, kind="stable").iterrows():
-        date = g[cfg.COL_DATE]
-        iso = date.strftime("%Y-%m-%d")
+    for i in reversed(games.index):  # newest first
+        g = games.loc[i]
+        iso = g[cfg.COL_DATE].strftime("%Y-%m-%d")
         home, away = g[cfg.COL_HOME], g[cfg.COL_AWAY]
-        pick = None
-        best_gap = POSTPONE_MAX_DAYS + 1
-        for r in logged.get((home, away), []):
-            later = (date - pd.Timestamp(r["d"])).days  # > 0: played after the logged date
-            gap = abs(later)
-            # Rescheduled a few days either way, or postponed by weeks (bug hunt #31).
-            if gap > RESCHEDULE_TOLERANCE_DAYS and not 0 < later <= POSTPONE_MAX_DAYS:
-                continue
-            if gap < best_gap:
-                best_gap = gap
-                src = "retro" if r["retro"] else "log"
-                pick = {k: r[k] for k in ("phs", "pas", "p", "w", "v")} | {"src": src}
-        if pick is None:
-            pick = wf.get((iso, home, away))
         out.append(
             {
                 "d": iso,
@@ -266,7 +288,7 @@ def _games(history: pd.DataFrame, log_rows: list[dict], walk_forward: pd.DataFra
                 "away": away,
                 "hs": int(g[cfg.COL_HOME_SCORE]),
                 "as": int(g[cfg.COL_AWAY_SCORE]),
-                "pick": pick,
+                "pick": picks.get(i) or wf.get((iso, home, away)),
             }
         )
     return out

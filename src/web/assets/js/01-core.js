@@ -114,6 +114,13 @@ const joinPath = (...parts) => '/' + [ROUTES.prefix, ...parts].filter(Boolean).j
 const url = (page, tab) => joinPath(ROUTES.pages[page || 'home'], tab && ROUTES.tabs[page]?.[tab]);
 /** Address of a team page (and tab). */
 const teamHref = (t, tab) => joinPath(ROUTES.pages.teams, slugOf(t), tab && ROUTES.tabs.team?.[tab]);
+/** Same rule as render.match_slug(): "2026-12-05-paok-promitheas-vikos-cola". */
+const matchSlug = g => `${g.d}-${slugOf(g.home)}-${slugOf(g.away)}`;
+/** Games with their own page (same rule as render.season_matches): this season's played
+ *  games and the next round. slug -> {g: played game} or {p: next-round prediction}. */
+const MATCHES = new Map([...seasonGames.map(g => [matchSlug(g), {g}]), ...D.next.map(p => [matchSlug(p), {p}])]);
+/** Address of a game's page, or null when it has none (older seasons, later rounds). */
+const matchHref = g => (MATCHES.has(matchSlug(g)) ? joinPath(ROUTES.pages.matches, matchSlug(g)) : null);
 /** Tab key for an address part ('' = the first tab, which lives at the page's own address). */
 const tabFromSlug = (group, part) => Object.keys(ROUTES.tabs[group] || {}).find(k => ROUTES.tabs[group][k] === (part || ''));
 

@@ -633,3 +633,38 @@ def test_update_site_renders_the_log_it_just_wrote(tmp_path, monkeypatch):
     monkeypatch.setattr(build, "write_site_files", lambda *a, **k: None)
     build.update_site(sync=False, log=True)
     assert rendered["log"] == [upcoming]
+
+
+def test_match_pages_have_their_own_address_title_and_sports_event():
+    from src.web.render import match_path
+
+    played = {
+        "d": "2026-11-22",
+        "s": "2026/27",
+        "home": "PAOK",
+        "away": "AEK",
+        "hs": 85,
+        "as": 80,
+        "pick": {"phs": 82, "pas": 75, "p": 0.7, "w": "PAOK", "v": "t", "src": "log"},
+    }
+    older = {**played, "d": "2025-11-22", "s": "2025/26"}
+    nxt = {
+        "d": "2026-12-05",
+        "t": "16:00",
+        "home": "AEK",
+        "away": "PAOK",
+        "phs": 80,
+        "pas": 84,
+        "p": 0.125,
+        "w": "PAOK",
+    }
+    data = {**SITE_DATA, "site": {"mode": "live"}, "games": [played, older], "next": [nxt]}
+    files = render_site(data)
+    page = files["matches/2026-12-05-aek-paok.html"]
+    assert "<title>ΑΕΚ – ΠΑΟΚ: πρόβλεψη 05/12/2026 · TipOff</title>" in page
+    assert "φαβορί ΠΑΟΚ με 88%" in page  # same rounding as the cards (never 87%)
+    assert '"@type": "SportsEvent"' in page and '"startDate": "2026-12-05T16:00:00+02:00"' in page
+    assert "ΠΑΟΚ – ΑΕΚ 85–80" in files["matches/2026-11-22-paok-aek.html"]
+    assert "en/matches/2026-12-05-aek-paok.html" in files
+    assert "matches/2025-11-22-paok-aek.html" not in files  # older seasons: no page
+    assert match_path("2026-12-05", "AEK", "PAOK", "en") == "/en/matches/2026-12-05-aek-paok"

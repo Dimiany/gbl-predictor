@@ -21,6 +21,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import pandas as pd
+
 from src import config as cfg
 
 ASSETS_DIR = Path(__file__).with_name("assets")
@@ -123,6 +125,8 @@ PAGE_SLUGS: dict[str, str] = {
     "about": "about",
     "contact": "contact",
     "help": "help",
+    # One page per game: /matches/2026-12-05-paok-promitheas-vikos-cola (no index page).
+    "matches": "matches",
 }
 #: Tab key -> address per tab group. The first tab lives at the page's own address.
 TAB_SLUGS: dict[str, dict[str, str]] = {
@@ -195,6 +199,111 @@ def page_path(page: str, tab: str | None = None, team: str | None = None, lang: 
     return "/" + "/".join(p for p in parts if p)
 
 
+def match_slug(date: str, home: str, away: str) -> str:
+    """ISO date + both teams: "2026-12-05-paok-promitheas-vikos-cola" (JS: matchSlug)."""
+    return f"{date}-{slug(home)}-{slug(away)}"
+
+
+def match_path(date: str, home: str, away: str, lang: str = "el") -> str:
+    address = f"/{PAGE_SLUGS['matches']}/{match_slug(date, home, away)}"
+    return "/en" + address if lang == "en" else address
+
+
+def season_matches(data: dict) -> list[dict]:
+    """The games that get their own page: this season's played games and the next round.
+
+    Same rule as MATCHES in 01-core.js. Each item: d, home, away, t, played, and the
+    score (hs/as) and the model's pick when there is one.
+    """
+    season = data.get("season")
+    out = [{**g, "t": "", "played": True} for g in data.get("games", []) if g.get("s") == season]
+    out += [
+        {
+            "d": p["d"],
+            "t": p.get("t") or "",
+            "home": p["home"],
+            "away": p["away"],
+            "pick": p,
+            "played": False,
+        }
+        for p in data.get("next", [])
+    ]
+    return out
+
+
+def _fav_pct(p: float) -> int:
+    """The favourite's whole percentage, rounded half up and never 100 (JS: pctProb)."""
+    return max(1, min(99, int(max(p, 1 - p) * 100 + 0.5)))
+
+
+def match_page(m: dict, league: str, lang: str = "el") -> Page:
+    """Title, description and SportsEvent data of one match page."""
+    home, away = cfg.team_name(m["home"], lang), cfg.team_name(m["away"], lang)
+    day = f"{m['d'][8:10]}/{m['d'][5:7]}/{m['d'][:4]}"
+    pick = m.get("pick")
+    en = lang == "en"
+    if m["played"]:
+        score = f"{m['hs']}–{m['as']}"
+        title = (
+            f"{home} – {away} {score}: result and prediction ({day})"
+            if en
+            else f"{home} – {away} {score}: αποτέλεσμα και πρόβλεψη ({day})"
+        )
+        description = f"{home} – {away} {score} ({day}), {league}."
+        if pick:
+            winner = m["home"] if m["hs"] > m["as"] else m["away"]
+            right = pick["w"] == winner
+            if en:
+                description += (
+                    f" The TipOff prediction was {pick['phs']}–{pick['pas']}"
+                    f" ({'right' if right else 'wrong'} winner)."
+                )
+            else:
+                description += (
+                    f" Η πρόβλεψη του TipOff ήταν {pick['phs']}–{pick['pas']}"
+                    f" ({'σωστός' if right else 'λάθος'} νικητής)."
+                )
+    else:
+        fav = cfg.team_name(pick["w"], lang)
+        title = (
+            f"{home} – {away}: prediction for {day}" if en else f"{home} – {away}: πρόβλεψη {day}"
+        )
+        description = (
+            f"TipOff prediction for {home} – {away} ({day}): {pick['phs']}–{pick['pas']},"
+            f" {fav} favourite at {_fav_pct(pick['p'])}%. {league}."
+            if en
+            else f"Πρόβλεψη TipOff για {home} – {away} ({day}): {pick['phs']}–{pick['pas']},"
+            f" φαβορί {fav} με {_fav_pct(pick['p'])}%. {league}."
+        )
+    start = pd.Timestamp(f"{m['d']} {m['t'] or '00:00'}").tz_localize(cfg.SITE_TIMEZONE)
+    event = {
+        "@type": "SportsEvent",
+        "name": f"{home} – {away}",
+        "sport": "Basketball",
+        "startDate": start.isoformat() if m["t"] else m["d"],
+        "homeTeam": {"@type": "SportsTeam", "name": home},
+        "awayTeam": {"@type": "SportsTeam", "name": away},
+        "superEvent": {"@type": "SportsEvent", "name": league},
+        "url": cfg.SITE_URL + match_path(m["d"], m["home"], m["away"], lang),
+    }
+    return Page(
+        match_path(m["d"], m["home"], m["away"], lang),
+        f"{title} · {cfg.SITE_NAME}",
+        description,
+        ld=event,
+    )
+
+
+def match_labels(data: dict, lang: str = "el") -> dict[str, str]:
+    """Match address -> "ΠΑΟΚ – ΑΕΚ", for the breadcrumbs."""
+    return {
+        match_path(m["d"], m["home"], m["away"], lang): (
+            f"{cfg.team_name(m['home'], lang)} – {cfg.team_name(m['away'], lang)}"
+        )
+        for m in season_matches(data)
+    }
+
+
 def page_file(path: str) -> str:
     """Address -> file in dashboard/ (Firebase cleanUrls serves x.html at /x)."""
     return "index.html" if path == "/" else path.strip("/") + ".html"
@@ -233,6 +342,8 @@ class Page:
     path: str
     title: str  # the full <title>
     description: str
+    # Extra schema.org object for the page (a match's SportsEvent), next to the breadcrumbs.
+    ld: dict | None = None
 
 
 def site_pages(data: dict, lang: str = "el") -> list[Page]:
@@ -357,6 +468,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
                 f"{shown}: οι επόμενοι αγώνες στη {league}.",
             ),
         ]
+    pages += [match_page(m, league) for m in season_matches(data)]
     if lang == "en":
         return english_pages(data)
     return pages
@@ -471,6 +583,7 @@ def english_pages(data: dict) -> list[Page]:
                 f"Upcoming {shown} fixtures in the {league}.",
             ),
         ]
+    pages += [match_page(m, league, "en") for m in season_matches(data)]
     return pages
 
 
@@ -568,6 +681,8 @@ def structured_data(page: Page, labels: dict[str, str], lang: str = "el") -> str
                 for i, (path, name) in enumerate(breadcrumbs(page.path, labels, lang), start=1)
             ],
         }
+    if page.ld:
+        data = {"@context": data.pop("@context"), "@graph": [data, page.ld]}
     return f'<script type="application/ld+json">{json_payload(data)}</script>'
 
 
@@ -756,7 +871,9 @@ def render_site(data: dict) -> dict[str, str]:
     pages = site_pages(data)
     en_pages = site_pages(data, lang="en")
     labels = address_labels([r["team"] for r in data.get("standings", [])])
+    labels |= match_labels(data)
     en_labels = address_labels([r["team"] for r in data.get("standings", [])], lang="en")
+    en_labels |= match_labels(data, "en")
     payload = json_payload(
         {
             **data,

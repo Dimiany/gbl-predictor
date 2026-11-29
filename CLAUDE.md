@@ -225,6 +225,14 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   `TAB_SLUGS` and reach the JS through `data.js` (`D.routes`). JS builds links
   with `url(page, tab)` / `teamHref(team, tab)` and navigates with `go(path)`;
   never hardcode an address. Old `#/...` links are redirected on load.
+- Match pages (29/11/2026, SEO): `/matches/<yyyy-mm-dd>-<home>-<away>` (and `/en/...`) for
+  this season's played games and the next round only (`render.season_matches`, JS `MATCHES`;
+  same rule both sides). Each has its own title/description and a schema.org SportsEvent
+  (`Page.ld`). The page (19-match.js): the prediction card + both teams today, or result vs
+  prediction once played, then every meeting in the data. Linked from prediction cards
+  («Ανάλυση αγώνα»), schedule chips, result scores, the history date, the ticker and hall of
+  fame. A logged prediction belongs to ONE game: closest within 3 days, else the first game of
+  that pairing within 60 days after it (playoff series repeat a pairing; `data._games`).
 - `render.site_pages()` gives every address its own Greek `<title>` and
   description (the SEO text lives there). `render_site()` writes a ~4 KB HTML file
   per address (`standings.html`, `teams/paok.html`; Firebase `cleanUrls` +

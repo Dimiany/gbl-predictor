@@ -39,6 +39,7 @@ function parseRoute() {
   if (!parts.length || (parts.length === 1 && parts[0] === 'index.html')) return {page: 'home'};
   const page = Object.keys(ROUTES.pages).find(k => k !== 'home' && ROUTES.pages[k] === parts[0]);
   const notFound = {page: 'notfound'};
+  if (page === 'matches') return parts.length === 2 && MATCHES.has(parts[1]) ? {page: 'match', key: parts[1]} : notFound;
   if (!page || !pages[page]) return notFound;
   if (page === 'teams' && parts.length > 1) {
     const name = KNOWN_TEAMS.find(t => slugOf(t) === parts[1]);
@@ -61,7 +62,7 @@ function route(scrollTop) {
   const r = parseRoute();
   app.replaceChildren(...[].concat(pages[r.page](r)).filter(Boolean));
   app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
-  const active = r.page === 'team' ? 'teams' : r.page;
+  const active = r.page === 'team' ? 'teams' : r.page === 'match' ? 'predictions' : r.page;
   document.querySelectorAll('#nav a, .tabbar a, .sheet a').forEach(a => {
     const on = a.dataset.k === active;
     a.classList.toggle('active', on);
