@@ -28,12 +28,11 @@ except ImportError:
 PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 DATA_DIR: Path = PROJECT_ROOT / "data"
 RAW_DATA_DIR: Path = DATA_DIR / "raw"
-PROCESSED_DATA_DIR: Path = DATA_DIR / "processed"
 MODELS_DIR: Path = PROJECT_ROOT / "models"
 
 # The single raw input: one row per played game.
 RAW_GAMES_CSV: Path = RAW_DATA_DIR / "all_fixtures.csv"
-# Upcoming fixtures to predict — edit this CSV instead of hardcoding in notebooks.
+# Upcoming fixtures to predict (replaced by every sync).
 UPCOMING_FIXTURES_CSV: Path = RAW_DATA_DIR / "upcoming_fixtures.csv"
 # Manual per-team margin adjustments — coach fires, team-wide suspensions,
 # anything that isn't a specific player being out. Optional: if the file is
@@ -278,46 +277,6 @@ NEXT_ROUND_WINDOW_DAYS: int = 4
 # L5 = "last 5 games". Smaller windows react faster to form; larger windows are
 # more stable. 5 is a sensible middle ground for a ~26-game basketball season.
 ROLLING_WINDOW: int = 5
-
-# ---------------------------------------------------------------------------
-# Feature list used by the ML models.
-# IMPORTANT: these must all be available BEFORE a game is played — otherwise
-# we'd be "cheating" by using information from the future (data leakage).
-# ---------------------------------------------------------------------------
-FEATURE_COLS: list[str] = [
-    # Elo-based (strongest single signal)
-    "home_elo_pre",
-    "away_elo_pre",
-    "elo_diff_adj",  # home_elo - away_elo + home-court bonus
-    "home_win_prob_elo",  # Elo-implied win probability for the home team
-    # Rolling form
-    "home_avg_scored_L5",
-    "home_avg_conceded_L5",
-    "away_avg_scored_L5",
-    "away_avg_conceded_L5",
-    "home_margin_L5",
-    "away_margin_L5",
-    "home_form_L5",
-    "away_form_L5",
-    # Context
-    "home_rest_days",
-    "away_rest_days",
-    "home_games_played",
-    "away_games_played",
-    "h2h_home_winrate",  # historical head-to-head rate for this pairing
-    # Season-long W-L record + standings position. Win % captures cumulative
-    # quality (more stable than the L5 rolling form), and rank tells the model
-    # whether this is a top-of-table vs. bottom-of-table matchup directly.
-    "home_season_wins",
-    "home_season_losses",
-    "home_season_win_pct",
-    "away_season_wins",
-    "away_season_losses",
-    "away_season_win_pct",
-    "home_rank",
-    "away_rank",
-    "rank_diff",  # home_rank - away_rank; negative = home team higher in table
-]
 
 # ---------------------------------------------------------------------------
 # Targets — what we want to predict

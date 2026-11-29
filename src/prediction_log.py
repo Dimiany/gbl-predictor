@@ -11,7 +11,7 @@ to show predicted vs. actual side-by-side. That join happens at display
 time, so the log file stays simple (predictions only, no actuals duplicated).
 
 This is the "live model accuracy" feed — distinct from the walk-forward
-backtest, which is internal evaluation. The numbers here reflect what the
+evaluation in model.py. The numbers here reflect what the
 deployed model actually said about real upcoming fixtures.
 
 A row whose ``prediction_made_at`` is after its fixture date is retroactive

@@ -3,8 +3,7 @@
 # Keep this file short: it's intentionally just enough to (a) declare the
 # project to modern tooling and (b) configure ruff. Dependencies: the direct
 # ones in requirements.in, every exact version pinned in requirements.txt
-# (uv pip compile, see requirements.in); notebook extras in
-# requirements-notebooks.txt.
+# (uv pip compile, see requirements.in).
 
 [project]
 name = "gbl-predictor"

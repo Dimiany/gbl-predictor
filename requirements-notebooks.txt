@@ -1,7 +1,0 @@
-# The legacy notebooks (predictor.ipynb, models_accuracy.ipynb) and src/ui.py,
-# src/visualize.py: the pinned site requirements plus plotting/widgets.
--r requirements.txt
-matplotlib
-seaborn
-ipython
-ipywidgets

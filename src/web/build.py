@@ -14,7 +14,7 @@ from src import config as cfg
 from src.model import PredictorBundle, train_and_save
 from src.predict import load_fixtures_from_csv
 from src.prediction_log import append_predictions, load_log
-from src.sync import sync_for_notebook
+from src.sync import safe_sync
 from src.web.data import build_dashboard
 from src.web.render import ASSETS_DIR, ICON_FILES, render_site, site_pages
 
@@ -30,7 +30,7 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     if pull:
         lines.append(pull_latest())
     if sync:
-        lines.append(sync_for_notebook())
+        lines.append(safe_sync())
     if sync or pull:
         cfg.LAST_SYNC_FILE.parent.mkdir(parents=True, exist_ok=True)
         cfg.LAST_SYNC_FILE.write_text(pd.Timestamp.now().isoformat(), encoding="utf-8")

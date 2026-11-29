@@ -60,8 +60,7 @@ TipOff.bat                   .github/workflows/site.yml           Hosting: the b
   PowerShell is the primary shell; Git Bash is available.
 - Exact versions are pinned (29/11/2026): direct deps in `requirements.in`, every pin in
   `requirements.txt` (`uv pip compile requirements.in --universal --python-version 3.14
-  -o requirements.txt`, add `--upgrade` to refresh), notebook extras in
-  `requirements-notebooks.txt`. Dependabot (`.github/dependabot.yml`) opens a weekly PR for
+  -o requirements.txt`, add `--upgrade` to refresh). Dependabot (`.github/dependabot.yml`) opens a weekly PR for
   pip and GitHub Actions updates; merge it only when CI is green.
 - pandas, scikit-learn, joblib, requests, python-dotenv. Node is only used for
   `node --check` in tests and `npx firebase-tools@15` in the workflows.
@@ -79,13 +78,13 @@ TipOff.bat                   .github/workflows/site.yml           Hosting: the b
 | Retrain + evaluate only | `python scripts/train.py` |
 | Refresh official crests | `python scripts/fetch_crests.py [TEAM ...]` (sources: `data/crest_sources.csv`) |
 | Re-predict a missed round | `python scripts/backfill_predictions.py dd/mm/yyyy dd/mm/yyyy` (adds retroactive rows only) |
-| Data health check (nightly, last step of site.yml) | `python scripts/check_health.py`: exits 1 when a game is still "upcoming" `RESULTS_OVERDUE_DAYS` (3) after its date, so the run turns red and GitHub emails the owner. `sync_for_notebook()` never raises, so this is the only alarm for a dead API key |
+| Data health check (nightly, last step of site.yml) | `python scripts/check_health.py`: exits 1 when a game is still "upcoming" `RESULTS_OVERDUE_DAYS` (3) after its date, so the run turns red and GitHub emails the owner. `safe_sync()` never raises, so this is the only alarm for a dead API key |
 | Sync only (escape hatch) | `python scripts/sync.py` (dry run), `--commit` to write |
 | Cloud update now | GitHub -> Actions -> "Site" -> Run workflow, or `gh workflow run site.yml` |
-| Notebooks (legacy UI) | `predictor.ipynb` (cell 2 sync+train, cell 3 predict), `models_accuracy.ipynb` |
 
-`scripts/record_results.py` (manual result entry) predates API sync. Don't use
-it while cloud sync is on: it writes `all_fixtures.csv` by hand.
+Removed on 29/11/2026 as obsolete: the Jupyter notebooks and their widgets (`src/ui.py`,
+`src/visualize.py`), `src/backtest.py` and `scripts/record_results.py` (manual result entry,
+unsafe with cloud sync). The site is the only UI. Don't bring them back.
 
 ## Project layout
 
@@ -102,9 +101,8 @@ src/features.py                Elo, rolling L5 stats, H2H, rest, W-L, standings,
 src/model.py                   margin + total models, P = Phi(margin/sigma), walk-forward
 src/predict.py                 fixture predictions, overrides, next_round()
 src/prediction_log.py          upsert log + accuracy view (log ⨝ all_fixtures)
-src/sync.py                    run_sync() / sync_for_notebook(): API -> CSVs
+src/sync.py                    run_sync() / safe_sync(): API -> CSVs
 src/api_client.py              FlashScore wrapper; team_name_mapping.py translator
-src/ui.py, visualize.py        notebook widgets/HTML; backtest.py = legacy, unused by the site
 src/web/data.py                every number on the site -> one JSON dict; site_settings()
 src/web/render.py              addresses (PAGE_SLUGS, TAB_SLUGS, site_pages), one HTML page per
                                address, shared app.css / app.js (one IIFE) / data.js, CSP
@@ -114,7 +112,7 @@ src/web/contact.py             local contact storage (data/contact_messages.csv,
 src/web/assets/                app.css + js/NN-*.js (01-core ... 1x-pages ... 90-app)
 src/web/assets/crests/         official crests, 192 px WebP (scripts/fetch_crests.py)
 scripts/                       build_dashboard.py, serve.py, sync.py, train.py, fetch_crests.py,
-                               backfill_predictions.py, record_results.py
+                               backfill_predictions.py, check_health.py
 firebase.json, firestore.rules Hosting config (serves dashboard/) + database rules
 .github/workflows/             ci.yml (lint+tests), site.yml (live), preview.yml (PR links)
 dashboard/, models/            generated, gitignored
@@ -150,7 +148,7 @@ dashboard/, models/            generated, gitignored
    commit's author email, is visible to anyone. Never commit personal data (contact
    messages, emails, phone numbers). Workflows run on `pull_request`, never
    `pull_request_target`, so PRs from forks never see the secrets. Keep it that way.
-7. `sync_for_notebook()` and `pull_latest()` never raise and return a status
+7. `safe_sync()` and `pull_latest()` never raise and return a status
    line. Keep that: an API or git hiccup must never block a build.
 8. `prediction_history.csv` holds predictions only. Actuals are joined at display
    time. One source of truth per fact. A row made after its game day is
@@ -159,9 +157,7 @@ dashboard/, models/            generated, gitignored
    (`preGameLog`). Never overwrite a real pre-game row with one (`overwrite=False`).
 9. Bump `cfg.MODEL_VERSION` whenever the prediction method changes; it's logged
    with every prediction.
-10. After editing `src/`, remind the user to restart a running Jupyter kernel
-    (only matters for the notebooks).
-11. Contact form topics live in two places: `TOPICS` in `17-contact.js` and
+10. Contact form topics live in two places: `TOPICS` in `17-contact.js` and
     `firestore.rules`. `test_web.py` checks that they match.
 
 ## FlashScore API (quirks handled in src/sync.py, keep them there)
