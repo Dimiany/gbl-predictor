@@ -276,4 +276,15 @@ function fitHeader() {
 }
 fitHeader();
 document.fonts?.ready.then(fitHeader);
+
+// Cards catch a soft light under the mouse (app.css, hover devices only).
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest?.('.kpi, .card, .story-body');
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`);
+    card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  }, {passive: true});
+}
 route(false);

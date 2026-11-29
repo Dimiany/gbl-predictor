@@ -7,8 +7,10 @@ function sectionHead(title, sub, link) {
     h('h2', null, title, sub ? h('span', {class: 'h-sub'}, sub) : null), link || null);
 }
 
-function pageBanner(title, sub, extra, crumb) {
-  return h('section', {class: 'banner'}, h('div', {class: 'banner-inner'},
+/** Page heading band. `tint`: [team] or [home, away] to colour it with their crests. */
+function pageBanner(title, sub, extra, crumb, tint) {
+  const style = tint ? tintStyle(...tint) : null;
+  return h('section', {class: 'banner' + (style ? ' tinted' : ''), style}, h('div', {class: 'banner-inner'},
     h('div', null, crumb || null,
       h('div', {class: 'eyebrow'}, `Greek Basketball League · ${season}`),
       h('h1', null, title), sub ? h('p', {class: 'hero-sub'}, sub) : null),

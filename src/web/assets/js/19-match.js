@@ -51,7 +51,7 @@ pages.match = ({key}) => {
           `The model expects a home margin of ${signed(p.margin)} points. The final margin usually lands within ±${p.band} points of it.`))))
     : h('section', {class: 'panel'}, sectionHead(T('Αποτέλεσμα και πρόβλεψη', 'Result and prediction'), T('η πρόβλεψη έγινε πριν από τον αγώνα', 'the prediction was made before the game'), infoDot('acc')), scoreBoxes(g), share());
   return [
-    pageBanner(`${tn(home)} – ${tn(away)}`, when),
+    pageBanner(`${tn(home)} – ${tn(away)}`, when, null, null, [home, away]),
     main,
     h('section', {class: 'panel'}, sectionHead(T('Μεταξύ τους', 'Head to head'), T('όλα τα παιχνίδια τους στα δεδομένα μας', 'all their games in our data')),
       meetings.length ? resultsTable(meetings) : h('p', {class: 'empty'}, T('Δεν έχουν αντιμετωπιστεί ακόμα στα δεδομένα μας.', 'They haven\'t met yet in our data.'))),
