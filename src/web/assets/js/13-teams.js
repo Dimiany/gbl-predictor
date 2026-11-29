@@ -73,7 +73,7 @@ pages.team = ({name, tab}) => {
       h('div', null,
         h('div', {class: 'crumb'}, h('a', {href: url('teams')}, T('Ομάδες', 'Teams')), ' / ', tn(name)),
         h('div', {class: 'team-banner-row'}, crest(name, 68),
-          h('div', null, h('div', {class: 'eyebrow'}, `Stoiximan GBL · ${season}`), h('h1', null, tn(name)),
+          h('div', null, h('div', {class: 'eyebrow'}, `Greek Basketball League · ${season}`), h('h1', null, tn(name)),
             h('p', {class: 'hero-sub'}, T(`${r.pos}ος στη βαθμολογία · ${r.w}-${r.l} · σερί ${streakGr(r.streak)}`, `${ordinal(r.pos)} in the standings · ${r.w}-${r.l} · streak ${r.streak}`))))),
       h('button', {class: 'btn btn-outline', type: 'button', onclick: () => setFocus(name), disabled: name === state.focus},
         name === state.focus ? T('★ Η ομάδα σας', '★ Your team') : T('☆ Κάντε την ομάδα σας', '☆ Make it your team')))),

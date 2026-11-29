@@ -213,7 +213,7 @@ def draw_card(m: dict, lang: str = "el") -> Image.Image:
     season = m.get("s") or ""
     draw.text(
         (56, H - 46),
-        f"Stoiximan Basket League {season}".strip(),
+        f"Greek Basketball League {season}".strip(),
         font=_font(24, bold=False),
         fill=MUTED,
         anchor="lm",
