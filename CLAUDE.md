@@ -235,7 +235,10 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   same rule both sides). Each has its own title/description and a schema.org SportsEvent
   (`Page.ld`). The page (19-match.js): the prediction card + both teams today, or result vs
   prediction once played, then every meeting in the data. Share buttons in the banner
-  (`shareBar`: native share sheet, Viber, WhatsApp, Facebook, X, copy link; plain links only). Linked from prediction cards
+  (`shareBar`: native share sheet, Viber, WhatsApp, Facebook, X, copy link; plain links only).
+  Each match page has its own share image (`src/web/cards.py`, Pillow, 1200x630 JPEG, Greek
+  and English, `dashboard/og/...`, `?v=` changes with the content); font Noto Sans in
+  `src/web/fonts` (OFL). Other pages keep the static `og-card.jpg`. Linked from prediction cards
   («Ανάλυση αγώνα»), schedule chips, result scores, the history date, the ticker and hall of
   fame. A logged prediction belongs to ONE game: closest within 3 days, else the first game of
   that pairing within 60 days after it (playoff series repeat a pairing; `data._games`).

@@ -16,6 +16,7 @@ from src.model import PredictorBundle, train_and_save
 from src.predict import load_fixtures_from_csv
 from src.prediction_log import append_predictions, load_log
 from src.sync import safe_sync
+from src.web.cards import write_match_cards
 from src.web.data import build_dashboard
 from src.web.render import ASSETS_DIR, ICON_FILES, render_site, site_pages
 
@@ -67,6 +68,7 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     pages = write_pages(out_dir, render_site(data))
     addresses = [p.path for p in site_pages(data) + site_pages(data, lang="en")]
     write_site_files(out_dir, paths=addresses)
+    write_match_cards(out_dir, data)
     lines.append(f"Site written: {pages} pages ({len(preds)} next-round prediction(s)).")
     return "\n".join(lines)
 
