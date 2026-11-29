@@ -3,7 +3,7 @@
 pages.about = () => {
   const conf = confidentPicks(), confOk = conf.filter(g => outcome(g).ok).length;
   return [
-    pageBanner(T('Σχετικά', 'About'), T('Ένα ανεξάρτητο εργαλείο προβλέψεων για τη Stoiximan Basket League, που δείχνει ανοιχτά πόσο συχνά πέφτει μέσα.', 'An independent prediction tool for the Stoiximan Basket League that shows openly how often it gets it right.')),
+    pageBanner(T('Σχετικά', 'About'), T('Ένα ανεξάρτητο εργαλείο προβλέψεων για τη Greek Basketball League, που δείχνει ανοιχτά πόσο συχνά πέφτει μέσα.', 'An independent prediction tool for the Greek Basketball League that shows openly how often it gets it right.')),
     h('section', {class: 'panel'}, h('div', {class: 'about-hero-grid'},
       h('div', {class: 'howto'},
         h('h2', {style: 'margin-bottom:10px'}, T(`Τι είναι το ${BRAND.name}`, `What ${BRAND.name} is`)),
@@ -17,7 +17,7 @@ pages.about = () => {
         kpi(T('Ομάδες', 'Teams'), String(TEAMS.length), `Basket League ${season}`, {count: {to: TEAMS.length}})))),
     h('section', null, sectionHead(T('Πώς δουλεύει, σε 4 βήματα', 'How it works, in 4 steps'), null, h('a', {href: url('model', 'how')}, T('Λεπτομέρειες →', 'Details →'))), howTab()[0]),
     h('section', {class: 'panel howto'}, sectionHead(T('Αποποίηση ευθύνης', 'Disclaimer')),
-      h('p', null, T('Ανεξάρτητη, μη επίσημη εφαρμογή. Δεν έχει σχέση με την ΕΣΑΚΕ, τη Stoiximan ή τις ομάδες. Τα λογότυπα και τα ονόματα ανήκουν στους κατόχους τους.', 'An independent, unofficial app. It has no connection with ESAKE, Stoiximan or the clubs. Logos and names belong to their owners.')),
-      h('p', null, h('b', null, T('Δεν είναι συμβουλή στοιχηματισμού.', 'This is not betting advice.')), T(' Οι πιθανότητες είναι εκτιμήσεις με αβεβαιότητα: ένα «80%» σημαίνει ότι περίπου 1 στις 5 φορές θα χάσει το φαβορί.', ' The probabilities are uncertain estimates: "80%" means the favourite will lose about 1 time in 5.'))),
+      h('p', null, T('Ανεξάρτητη εφαρμογή. Δεν έχει σχέση με τη διοργανώτρια ή τις ομάδες. Τα λογότυπα και τα ονόματα ανήκουν στους κατόχους τους.', 'An independent app. It has no connection with the league organiser or the clubs. Logos and names belong to their owners.')),
+      h('p', null, h('b', null, T('Δεν είναι συμβουλή στοιχηματισμού.', 'This is not betting advice.')), T(' Οι πιθανότητες είναι εκτιμήσεις με αβεβαιότητα: ένα «80%» σημαίνει ότι περίπου 1 στις 5 φορές θα χάσει το φαβορί!', ' The probabilities are uncertain estimates: "80%" means the favourite will lose about 1 time in 5!'))),
   ];
 };

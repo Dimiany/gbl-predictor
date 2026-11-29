@@ -202,7 +202,7 @@ if (SITE.mode === 'preview') {
       h('div', {class: 'foot-col'},
         h('div', {class: 'foot-brand'}, h('img', {src: document.querySelector('.brand-badge img')?.src || '', alt: ''}), BRAND.name),
         h('p', {style: 'margin:0 0 6px;max-width:340px'}, h('b', null, BRAND.tagline), ' · ', BRAND.slogan),
-        h('p', {style: 'margin:0;max-width:340px'}, T('Προβλέψεις, βαθμολογία και στατιστικά για τη Stoiximan Basket League. Κάθε πρόβλεψη καταγράφεται πριν από τον αγώνα και αξιολογείται με βάση το τελικό αποτέλεσμα.', 'Predictions, standings and statistics for the Stoiximan Basket League. Every prediction is recorded before the game and graded against the final result.'))),
+        h('p', {style: 'margin:0;max-width:340px'}, T('Προβλέψεις, βαθμολογία και στατιστικά για τη Greek Basketball League. Κάθε πρόβλεψη καταγράφεται πριν από τον αγώνα και αξιολογείται με βάση το τελικό αποτέλεσμα.', 'Predictions, standings and statistics for the Greek Basketball League. Every prediction is recorded before the game and graded against the final result.'))),
       col(T('Σελίδες', 'Pages'), [[url('home'), T('Αρχική', 'Home')], [url('predictions'), T('Προβλέψεις', 'Predictions')], [url('standings'), T('Βαθμολογία', 'Standings')], [url('teams'), T('Ομάδες', 'Teams')], [url('schedule'), T('Πρόγραμμα', 'Schedule')]]),
       col(T('Μοντέλο', 'Model'), [[url('model'), T('Απόδοση', 'Performance')], [url('model', 'metrics'), T('Οδηγός δεικτών', 'Metrics guide')], [url('model', 'how'), T('Πώς δουλεύει', 'How it works')], [url('predictions', 'hits'), T('🔥 Επιτυχίες ≥80%', '🔥 Hits ≥80%')]]),
       col(T('Βοήθεια', 'Help'), [[url('help'), T('Οδηγίες', 'Help')], [url('about'), T('Σχετικά', 'About')], [url('contact'), T('Επικοινωνία', 'Contact')]])),
@@ -260,6 +260,20 @@ let resizeTimer, drawnWidth = innerWidth;
 addEventListener('resize', () => {
   if (innerWidth === drawnWidth) return;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { drawnWidth = innerWidth; drawCharts(app); }, 150);
+  resizeTimer = setTimeout(() => { drawnWidth = innerWidth; drawCharts(app); fitHeader(); }, 150);
 });
+
+/** Header too narrow for the menu (font, zoom, language)? Step down until it fits:
+ *  fit-1 hides the small labels, fit-2 tightens the menu, fit-3 puts it on its own row. */
+function fitHeader() {
+  const head = document.querySelector('.site-head'), menu = head?.querySelector('nav');
+  if (!menu) return;
+  head.classList.remove('fit-1', 'fit-2', 'fit-3');
+  for (const step of ['fit-1', 'fit-2', 'fit-3']) {
+    if (menu.scrollWidth <= menu.clientWidth + 1 && head.scrollWidth <= head.clientWidth + 1) return;
+    head.classList.add(step);
+  }
+}
+fitHeader();
+document.fonts?.ready.then(fitHeader);
 route(false);

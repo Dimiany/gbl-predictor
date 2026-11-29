@@ -312,6 +312,17 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   is «Playoffs». Verified against 2025/26 (13 teams, byes: 26 rounds) and 2026/27.
 - `/teams` is ordered by Elo, not by the table (user's call, 12/10/2026): each card shows
   `#n Elo 1713` plus the league position in small print, under a short "what is Elo" panel.
+- No sponsor or organiser names in our text (user's call, 30/11/2026): the league is
+  "Greek Basketball League", never "Stoiximan …"; "ΕΣΑΚΕ" becomes «η διοργανώτρια» / "the
+  league organiser". Applies to the pages, SEO titles (`render.py` `league`), the share cards
+  (`cards.py`) and `assets/og-card.jpg`.
+- Match pages: the share buttons sit under the prediction (or the result) with the caption
+  «Μοιράσου αυτή την πρόβλεψη!», not in the banner (user's call, 30/11/2026).
+- Performance rules (30/11/2026, Lighthouse TBT 0.95 s → ~0.6 s): endless CSS animations
+  move only `transform`/`opacity` (never box-shadow, background-position, left); no layout
+  reads (offsetLeft, scrollLeft) inside requestAnimationFrame loops (`autoScroll`); top-level
+  sections use `content-visibility:auto`. The header measures itself (`fitHeader`,
+  `.fit-1..3`) instead of trusting fixed breakpoints.
 - Home "story" paragraphs (user's request, 30/11/2026): five short blocks between the home
   sections (who we are, what TipOff does, transparency, numbers not betting, open method),
   alternating left/right and sliding in from their side (`STORIES` / `story(i)` in

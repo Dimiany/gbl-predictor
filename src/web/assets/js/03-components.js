@@ -10,7 +10,7 @@ function sectionHead(title, sub, link) {
 function pageBanner(title, sub, extra, crumb) {
   return h('section', {class: 'banner'}, h('div', {class: 'banner-inner'},
     h('div', null, crumb || null,
-      h('div', {class: 'eyebrow'}, `Stoiximan GBL · ${season}`),
+      h('div', {class: 'eyebrow'}, `Greek Basketball League · ${season}`),
       h('h1', null, title), sub ? h('p', {class: 'hero-sub'}, sub) : null),
     extra || null));
 }
@@ -39,7 +39,7 @@ function shareIcon(name) {
 /** Share row for the current page: small round icon buttons (the phone's own share sheet
  *  where there is one, Viber, WhatsApp, Facebook, X, copy link), named in a tooltip.
  *  Plain links to each app's public share address: nothing of theirs loads before a click. */
-function shareBar(text) {
+function shareBar(text, label = T('Κοινοποίηση:', 'Share:')) {
   const link = (BRAND.url || location.origin) + location.pathname, enc = encodeURIComponent;
   const btn = (tag, cls, label, icon, props) => h(tag, {class: `share-btn ${cls}`, title: label, 'aria-label': label, ...props}, shareIcon(icon));
   const out = (cls, label, href) => btn('a', cls, label, cls, {href, target: '_blank', rel: 'noopener'});
@@ -56,7 +56,7 @@ function shareBar(text) {
     ? btn('button', 'native', T('Κοινοποίηση…', 'Share…'), 'share', {type: 'button', onclick: () => navigator.share({title: document.title, text, url: link}).catch(() => {})})
     : null;
   return h('div', {class: 'share-bar', role: 'group', 'aria-label': T('Κοινοποίηση', 'Share')},
-    h('span', {class: 'share-label', 'aria-hidden': 'true'}, T('Κοινοποίηση:', 'Share:')),
+    h('span', {class: 'share-label', 'aria-hidden': 'true'}, label),
     copy,
     native,
     btn('a', 'viber', 'Viber', 'viber', {href: `viber://forward?text=${enc(`${text} ${link}`)}`}),
@@ -387,7 +387,7 @@ function hofCard(g) {
 function hero(p) {
   const nr = D.next, conf = confidentPicks(), hits = conf.filter(g => outcome(g).ok).length;
   const copy = h('div', null,
-    h('div', {class: 'eyebrow'}, h('span', {class: 'live-dot'}), `Stoiximan GBL · ${season}`),
+    h('div', {class: 'eyebrow'}, h('span', {class: 'live-dot'}), `Greek Basketball League · ${season}`),
     h('h1', null, nr.length ? nextRoundLabel() : `Basket League ${season}`),
     h('p', {class: 'hero-sub'}, nr.length
       ? `${nextRoundDates()} · ${nGames(nr.length)}`

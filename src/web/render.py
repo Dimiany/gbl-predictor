@@ -370,7 +370,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
     The home page comes first."""
     name, tagline = cfg.SITE_NAME, cfg.SITE_TAGLINE
     season = data.get("season", "")
-    league = f"Stoiximan Basket League {season}".strip()
+    league = f"Greek Basketball League {season}".strip()
     teams = [r["team"] for r in data.get("standings", [])]
 
     def page(path: str, title: str, description: str) -> Page:
@@ -500,7 +500,7 @@ def english_pages(data: dict) -> list[Page]:
     to readers and search engines.
     """
     name, season = cfg.SITE_NAME, data.get("season", "")
-    league = f"Stoiximan Greek Basketball League {season}".strip()
+    league = f"Greek Basketball League {season}".strip()
     teams = [r["team"] for r in data.get("standings", [])]
 
     def path(page: str, tab: str | None = None, team: str | None = None) -> str:

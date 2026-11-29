@@ -35,21 +35,23 @@ pages.match = ({key}) => {
   const m = g || p, home = m.home, away = m.away;
   const when = [fullDate(m.d), p?.t, roundOf(m.d).label].filter(Boolean).join(' · ');
   const meetings = played.filter(x => x !== g && ((x.home === home && x.away === away) || (x.home === away && x.away === home)));
-  const main = p
-    ? h('div', {class: 'grid-2'},
-      h('section', {class: 'panel'}, sectionHead(T('Η πρόβλεψη του TipOff', 'The TipOff prediction'), T('καταγράφεται πριν από το τζάμπολ', 'recorded before tip-off'), infoDot('prob')), predCard(p, false)),
-      h('section', {class: 'panel'}, sectionHead(T('Οι δύο ομάδες σήμερα', 'The two teams today'), T('τα στοιχεία που βλέπει το μοντέλο', 'what the model looks at')),
-        versusTable(home, away),
-        h('p', {class: 'foot-note'}, T(`Το μοντέλο περιμένει διαφορά ${signed(p.margin)} πόντων για τον γηπεδούχο. Συνήθως το τελικό αποτέλεσμα πέφτει μέσα σε ±${p.band} πόντους από αυτή.`,
-          `The model expects a home margin of ${signed(p.margin)} points. The final margin usually lands within ±${p.band} points of it.`))))
-    : h('section', {class: 'panel'}, sectionHead(T('Αποτέλεσμα και πρόβλεψη', 'Result and prediction'), T('η πρόβλεψη έγινε πριν από τον αγώνα', 'the prediction was made before the game'), infoDot('acc')), scoreBoxes(g));
   const shareText = p
     ? T(`${tn(home)} – ${tn(away)}: πρόβλεψη TipOff ${p.phs}–${p.pas}, ${tn(p.w)} ${pctProb(favProb(p))}`,
       `${tn(home)} – ${tn(away)}: TipOff prediction ${p.phs}–${p.pas}, ${tn(p.w)} ${pctProb(favProb(p))}`)
     : T(`${tn(home)} – ${tn(away)} ${g.hs}–${g.as}` + (g.pick ? ` · πρόβλεψη TipOff ${g.pick.phs}–${g.pick.pas} ${outcome(g).ok ? '✓' : '✗'}` : ''),
       `${tn(home)} – ${tn(away)} ${g.hs}–${g.as}` + (g.pick ? ` · TipOff prediction ${g.pick.phs}–${g.pick.pas} ${outcome(g).ok ? '✓' : '✗'}` : ''));
+  // Share buttons under the prediction (user's call, 30/11/2026), not in the banner.
+  const share = () => h('div', {class: 'match-share'}, shareBar(shareText, T('Μοιράσου αυτή την πρόβλεψη!', 'Share this prediction!')));
+  const main = p
+    ? h('div', {class: 'grid-2'},
+      h('section', {class: 'panel'}, sectionHead(T('Η πρόβλεψη του TipOff', 'The TipOff prediction'), T('καταγράφεται πριν από το τζάμπολ', 'recorded before tip-off'), infoDot('prob')), predCard(p, false), share()),
+      h('section', {class: 'panel'}, sectionHead(T('Οι δύο ομάδες σήμερα', 'The two teams today'), T('τα στοιχεία που βλέπει το μοντέλο', 'what the model looks at')),
+        versusTable(home, away),
+        h('p', {class: 'foot-note'}, T(`Το μοντέλο περιμένει διαφορά ${signed(p.margin)} πόντων για τον γηπεδούχο. Συνήθως το τελικό αποτέλεσμα πέφτει μέσα σε ±${p.band} πόντους από αυτή.`,
+          `The model expects a home margin of ${signed(p.margin)} points. The final margin usually lands within ±${p.band} points of it.`))))
+    : h('section', {class: 'panel'}, sectionHead(T('Αποτέλεσμα και πρόβλεψη', 'Result and prediction'), T('η πρόβλεψη έγινε πριν από τον αγώνα', 'the prediction was made before the game'), infoDot('acc')), scoreBoxes(g), share());
   return [
-    pageBanner(`${tn(home)} – ${tn(away)}`, when, shareBar(shareText)),
+    pageBanner(`${tn(home)} – ${tn(away)}`, when),
     main,
     h('section', {class: 'panel'}, sectionHead(T('Μεταξύ τους', 'Head to head'), T('όλα τα παιχνίδια τους στα δεδομένα μας', 'all their games in our data')),
       meetings.length ? resultsTable(meetings) : h('p', {class: 'empty'}, T('Δεν έχουν αντιμετωπιστεί ακόμα στα δεδομένα μας.', 'They haven\'t met yet in our data.'))),

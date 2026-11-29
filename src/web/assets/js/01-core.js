@@ -265,12 +265,24 @@ function autoScroll(strip, speed = 32 /* px per second */) {
     c.tabIndex = -1;
     strip.append(c);
   });
-  // Width of one full set = where the first clone starts.
-  const loopWidth = () => strip.children[originals.length].offsetLeft - strip.children[0].offsetLeft;
-  const wrap = x => { const w = loopWidth(); return w > 0 ? ((x % w) + w) % w : x; };
+  // Width of one full set = where the first clone starts. Measured only when the strip
+  // resizes: reading layout inside the animation frame forced a full page layout 60 times
+  // a second (Lighthouse: ~0.8 s of blocked main thread on the home page).
+  let loopW = 0;
+  const measure = () => { loopW = strip.children[originals.length].offsetLeft - strip.children[0].offsetLeft; };
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(strip);
+  const wrap = x => { if (!loopW) measure(); return loopW > 0 ? ((x % loopW) + loopW) % loopW : x; };
 
   let pos = 0, last = 0, hovering = false, focused = false, visible = true, holdUntil = 0, drag = null;
   const hold = ms => { holdUntil = performance.now() + ms; };
+  hold(2500);  // let the page finish loading before the strip starts moving
+  // Scrolled by hand (touch, wheel, keyboard): carry on from there. Our own writes also fire
+  // 'scroll', but then scrollLeft matches pos.
+  strip.addEventListener('scroll', () => {
+    if (drag || Math.abs(strip.scrollLeft - pos) <= 2) return;
+    pos = wrap(strip.scrollLeft);
+    if (Math.abs(strip.scrollLeft - pos) > 2) strip.scrollLeft = pos;
+  }, {passive: true});
 
   // Mouse drag; touch and pens scroll natively.
   strip.addEventListener('pointerdown', e => {
@@ -309,8 +321,6 @@ function autoScroll(strip, speed = 32 /* px per second */) {
     }
     const dt = last ? Math.min(now - last, 64) : 0;
     last = now;
-    // Scrolled by hand (touch, wheel, keyboard): carry on from there, inside the loop.
-    if (!drag && Math.abs(strip.scrollLeft - pos) > 2) { pos = wrap(strip.scrollLeft); strip.scrollLeft = pos; }
     if (!drag && !hovering && !focused && visible && !document.hidden && now > holdUntil) {
       pos = wrap(pos + speed * dt / 1000);
       strip.scrollLeft = pos;
