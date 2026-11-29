@@ -153,7 +153,7 @@ TEAM_NAMES_EN: dict[str, str] = {
     "AS Karditsas Iaponiki": "Karditsa",
     "Doxa Lefkadas": "Doxa Lefkada",
     "Kolossos Rodou": "Kolossos Rhodes",
-    "Promitheas Vikos Cola": "Promitheas Patras",
+    "Promitheas Vikos Cola": "Promitheas VIKOS COLA",
     "Vikos Falcons Ioanninon": "Vikos Falcons Ioannina",
 }
 # Team names as the Greek edition shows them (29/11/2026, from the user's official
@@ -172,7 +172,7 @@ TEAM_NAMES_EL: dict[str, str] = {
     "Panathinaikos": "Παναθηναϊκός",
     "Panionios": "Πανιώνιος",
     "Peristeri": "Περιστέρι",
-    "Promitheas Vikos Cola": "Προμηθέας Πάτρας",
+    "Promitheas Vikos Cola": "Προμηθέας ΒΙΚΟΣ COLA",
     "Vikos Falcons Ioanninon": "Βίκος Falcons",
 }
 
