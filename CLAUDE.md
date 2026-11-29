@@ -284,14 +284,19 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   keeps stars. Kolossos' "H" is part of its official crest. FlashScore
   images are only the fallback. New team: add a row and rerun fetch_crests.
 
-## Current state (12/10/2026)
+## Current state (29/11/2026)
 
-- 188 games in history: 174 from 2025/26 (champion Olympiacos) and 14 from
-  2026/27 (rounds 1-2). 168 upcoming fixtures (to April 2027). The site predicts
-  only the next round (`predict.next_round`, 4-day window).
+- 230 games in history: 174 from 2025/26 (champion Olympiacos) and 56 from
+  2026/27 (last result 22/11; no games until 05-06/12). 126 upcoming fixtures (to
+  18/04/2027). The site predicts only the next round (`predict.next_round`, 4-day window).
 - Shipped on 11-12/10/2026, in this order: the English edition written out in full
   (PR #27), flags on the language switch (#28), round separators + team alignment in
   the prediction history (#29), `/teams` ranked by Elo with an explanation (#30).
+  On 28/11/2026: sticky header + repeated column headers per round in the prediction
+  history (#33), standings data-scope note (#34), Greek/English copy polish with polite
+  plural wording and plainer metric explanations (#35), GBL description on /about
+  (#36, #38, #39).
+- **Open: PR #37** — «πρόβλεψη TipOff» label in the schedule.
 - **Open: draft PR #31 `experiment/next`** — Monte Carlo season simulation
   (`/standings/projections`) and the installable app (manifest + service worker), live on
   the test site only. Before merging, the user must confirm the league format assumed in
@@ -307,7 +312,8 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   the user.
 - `prediction_history.csv`: 2025/26 rows (blank `model_version` = `ensemble-v1`)
   graded 12/14. Round 1 of 2026/27 (03-04/10) was added retroactively on
-  06/10/2026 (6/7, not in the record). Round 2 (10-11/10) is logged pre-game.
+  06/10/2026 (6/7, not in the record). From round 2 (10-11/10) on, every round is
+  logged pre-game by the nightly run (56 `margin-v3` rows by 29/11).
   Grading tolerates games rescheduled by up to 3 days.
 - `rosters.csv` has only stubs for the 2025/26 teams (no players, no stubs yet
   for the two new teams). `absences.csv` and `adjustments.csv` are empty.
