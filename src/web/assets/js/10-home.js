@@ -41,8 +41,8 @@ function hitsSorted() {
  */
 const STORIES = [
   {icon: '🏀', title: () => T('Η ιδέα', 'The idea'),
-    text: () => T('Το TipOff το έφτιαξε κάποιος που αγαπά το μπάσκετ και την τεχνολογία, και ήθελε να δει αν, και πόσο καλά, μπορούν τα μοντέλα στατιστικής πρόγνωσης να προβλέψουν το τελικό αποτέλεσμα ενός αγώνα. Είναι ανεξάρτητο εγχείρημα, χωρίς καμία σχέση με την ΕΣΑΚΕ, τη Stoiximan ή τις ομάδες.',
-      'TipOff was built by someone who loves basketball and technology, and wanted to find out whether, and how well, statistical forecasting models can predict the final score of a game. It is an independent project with no connection to ESAKE, Stoiximan or the clubs.')},
+    text: () => T('Το TipOff φτιάχτηκε από κάποιον που αγαπά το μπάσκετ και την τεχνολογία, και ήθελε να δει αν, και πόσο καλά, μπορούν τα μοντέλα στατιστικής πρόγνωσης να προβλέψουν το τελικό αποτέλεσμα ενός αγώνα και τους συνολικούς πόντους του. Είναι ανεξάρτητο εγχείρημα, και δεν έχει καμία σχέση με τη διοργανώτρια, ή το στοιχηματισμό.',
+      'TipOff was built by someone who loves basketball and technology, and wanted to find out whether, and how well, statistical forecasting models can predict the final score of a game and its total points. It is an independent project, with no connection to the league organiser or to betting.')},
   {icon: '📊', title: () => T('Τι κάνει το TipOff', 'What TipOff does'),
     text: () => T('Για κάθε αγώνα της Stoiximan Basket League εκτιμά το σκορ και την πιθανότητα νίκης κάθε ομάδας, με βάση τα αποτελέσματα, τη φόρμα, τη δύναμη Elo και την έδρα. Οι προβλέψεις ανανεώνονται αυτόματα μετά από κάθε αγωνιστική.',
       'For every Stoiximan Basket League game it estimates the score and each team’s chance of winning, from results, form, Elo strength and home court. The predictions update automatically after every round.')},
