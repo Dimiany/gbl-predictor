@@ -585,17 +585,22 @@ def test_bundle_touches_storage_only_through_the_safe_wrapper():
 
 def test_update_site_renders_the_log_it_just_wrote(tmp_path, monkeypatch):
     # Bug hunt #2: the history must include the round logged in the same run.
-    log: list[str] = []
+    from types import SimpleNamespace
+
+    log: list = []
     rendered: dict = {}
+    upcoming = SimpleNamespace(date="05/12/2099")
     model = tmp_path / "model.joblib"
     model.write_bytes(b"x")
     monkeypatch.setattr(cfg, "MODEL_FILE", model)
     monkeypatch.setattr(cfg, "DASHBOARD_FILE", tmp_path / "site" / "index.html")
     monkeypatch.setattr(build.PredictorBundle, "load", staticmethod(lambda: object()))
-    monkeypatch.setattr(build, "build_dashboard", lambda bundle: ({"log": list(log)}, ["next"]))
-    monkeypatch.setattr(build, "append_predictions", lambda preds: log.extend(preds))
+    monkeypatch.setattr(build, "build_dashboard", lambda bundle: ({"log": list(log)}, [upcoming]))
+    monkeypatch.setattr(
+        build, "append_predictions", lambda preds, overwrite=True: log.extend(preds)
+    )
     monkeypatch.setattr(build, "render_site", lambda data: rendered.update(data) or {})
     monkeypatch.setattr(build, "site_pages", lambda data, lang="el": [])
     monkeypatch.setattr(build, "write_site_files", lambda *a, **k: None)
     build.update_site(sync=False, log=True)
-    assert rendered["log"] == ["next"]
+    assert rendered["log"] == [upcoming]

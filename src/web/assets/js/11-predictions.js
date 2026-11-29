@@ -106,7 +106,7 @@ function nextRoundBox() {
   if (!D.next.length) return null;
   return h('a', {class: 'round-box', href: url('predictions')},
     h('small', null, T('Προβλέψεις επόμενης αγωνιστικής', 'Next round predictions')),
-    h('b', null, T(`${roundNo}η αγωνιστική`, `Round ${roundNo}`)),
+    h('b', null, nextRoundLabel()),
     h('span', null, `${nextRoundDates()} · ${nGames(D.next.length)}`));
 }
 

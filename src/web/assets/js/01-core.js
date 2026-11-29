@@ -59,6 +59,9 @@ const seasonOfDate = iso => {
  *  the rest is playoffs. Checked on 2025/26 (13 teams, byes): 26 rounds, then playoffs.
  *  Returns {key, label}; the label names the season when it isn't the current one. */
 let roundDays = null;
+/** Headline for the next round: «9η αγωνιστική», «Playoffs» or «Αγώνες εξ αναβολής», from the
+ *  same calendar rule as the history (counting games played would say «27η» in the playoffs). */
+const nextRoundLabel = () => (D.next.length ? roundOf(D.next[0].d).label : T(`${roundNo}η αγωνιστική`, `Round ${roundNo}`));
 function roundOf(iso) {
   if (!roundDays) {
     roundDays = {};

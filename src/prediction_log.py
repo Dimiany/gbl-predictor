@@ -81,7 +81,9 @@ def append_predictions(
     if not preds:
         return
 
-    now = pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S")
+    # Athens time: fixture dates are Athens dates, and the cloud runner's clock is UTC
+    # (bug hunt #24).
+    now = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).strftime("%Y-%m-%d %H:%M:%S")
     new_rows = pd.DataFrame(
         [
             {
@@ -149,6 +151,17 @@ def _match_rescheduled(log: pd.DataFrame, actuals: pd.DataFrame) -> pd.DataFrame
     same game (a pairing meets at most twice a season, months apart).
     """
     missing = log["actual_home_score"].isna()
+    # Games some log row already matched on the exact date: when the game moved and was
+    # re-logged under its new date, the old-date row is a stale duplicate (bug hunt #17).
+    exact = set(
+        zip(
+            log.loc[~missing, "_fixture_date_dt"],
+            log.loc[~missing, "home"],
+            log.loc[~missing, "away"],
+            strict=True,
+        )
+    )
+    stale = []
     for i in log.index[missing]:
         same = actuals[
             (actuals["home"] == log.at[i, "home"]) & (actuals["away"] == log.at[i, "away"])
@@ -158,9 +171,12 @@ def _match_rescheduled(log: pd.DataFrame, actuals: pd.DataFrame) -> pd.DataFrame
         gap = (same["_fixture_date_dt"] - log.at[i, "_fixture_date_dt"]).abs()
         best = gap.idxmin()
         if gap[best] <= pd.Timedelta(days=RESCHEDULE_TOLERANCE_DAYS):
+            if (same.at[best, "_fixture_date_dt"], log.at[i, "home"], log.at[i, "away"]) in exact:
+                stale.append(i)
+                continue
             log.at[i, "actual_home_score"] = same.at[best, "actual_home_score"]
             log.at[i, "actual_away_score"] = same.at[best, "actual_away_score"]
-    return log
+    return log.drop(index=stale)
 
 
 def build_accuracy_view(

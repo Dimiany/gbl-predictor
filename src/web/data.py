@@ -310,8 +310,8 @@ def _prediction_dict(p: Prediction, elo: dict[str, float]) -> dict:
         "band": round(p.score_uncertainty_pts),
         "w": p.winner,
         "v": p.model_version,
-        "home_elo": round(elo.get(p.home, cfg.ELO_INITIAL)),
-        "away_elo": round(elo.get(p.away, cfg.ELO_INITIAL)),
+        "home_elo": round(p.home_elo if p.home_elo is not None else elo.get(p.home, 1500)),
+        "away_elo": round(p.away_elo if p.away_elo is not None else elo.get(p.away, 1500)),
         "notes": p.adjustment_notes,
     }
 
@@ -338,7 +338,15 @@ def build_dashboard(
     states, _ = team_state_snapshot(history)
     elo = {t: s.elo for t, s in states.items() if s.season == season}
 
-    preds = predict_fixtures(round_fx, round_dates, bundle=bundle) if round_fx else []
+    # A team with no games yet (promoted, round 1) is real, not a typo: fixtures come
+    # from sync, which only writes mapped names (bug hunt #14).
+    played_teams = set(history[cfg.COL_HOME]) | set(history[cfg.COL_AWAY])
+    promoted = {t for f in round_fx for t in (f.home, f.away)} - played_teams
+    preds = (
+        predict_fixtures(round_fx, round_dates, bundle=bundle, promoted=promoted)
+        if round_fx
+        else []
+    )
     next_keys = {(p.date, p.home, p.away): i for i, p in enumerate(preds)}
     log_rows = _log_rows(build_accuracy_view())
     standings = _standings(history, season, elo)

@@ -337,7 +337,7 @@ function hero(p) {
   const nr = D.next, conf = confidentPicks(), hits = conf.filter(g => outcome(g).ok).length;
   const copy = h('div', null,
     h('div', {class: 'eyebrow'}, h('span', {class: 'live-dot'}), `Stoiximan GBL · ${season}`),
-    h('h1', null, nr.length ? T(`${roundNo}η αγωνιστική`, `Round ${roundNo}`) : `Basket League ${season}`),
+    h('h1', null, nr.length ? nextRoundLabel() : `Basket League ${season}`),
     h('p', {class: 'hero-sub'}, nr.length
       ? `${nextRoundDates()} · ${nGames(nr.length)}`
       : T(`Ενημέρωση ${D.updated}`, `Updated ${D.updated}`)),

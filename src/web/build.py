@@ -31,7 +31,9 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
         lines.append(pull_latest())
     if sync:
         lines.append(safe_sync())
-    if sync or pull:
+    if (sync or pull) and not failed(lines):
+        # Only a successful pull/sync counts: after a failure the next launch retries
+        # instead of showing stale data for hours (bug hunt #23).
         cfg.LAST_SYNC_FILE.parent.mkdir(parents=True, exist_ok=True)
         cfg.LAST_SYNC_FILE.write_text(pd.Timestamp.now().isoformat(), encoding="utf-8")
     if sync or pull or not cfg.MODEL_FILE.exists():
@@ -40,7 +42,16 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
         bundle = PredictorBundle.load()
     data, preds = build_dashboard(bundle)
     if log:
-        append_predictions(preds)
+        # Only games not played yet may be re-logged with fresh numbers. A game dated
+        # before today keeps its pre-game row: after a failed sync it is still listed
+        # as upcoming, and overwriting it would turn a real pre-game prediction into a
+        # retroactive one for good (bug hunt #15).
+        today = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).tz_localize(None).normalize()
+        is_past = [pd.to_datetime(p.date, dayfirst=True) < today for p in preds]
+        append_predictions([p for p, past in zip(preds, is_past, strict=True) if not past])
+        append_predictions(
+            [p for p, past in zip(preds, is_past, strict=True) if past], overwrite=False
+        )
         # The site shows the log (Ιστορικό): rebuild so it includes what was just logged,
         # or the history would trail the next-round card by a day.
         data, preds = build_dashboard(bundle)
@@ -50,6 +61,19 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     write_site_files(out_dir, paths=addresses)
     lines.append(f"Site written: {pages} pages ({len(preds)} next-round prediction(s)).")
     return "\n".join(lines)
+
+
+def failed(lines: Iterable[str]) -> bool:
+    """Whether a status from update_site reports a failed pull or sync.
+
+    Only "Sync: skipped" / "Pull: skipped" mean failure: a successful sync can still
+    mention "tied game(s) skipped (retry next sync)" (bug hunt #25).
+    """
+    return any(
+        line.startswith(("Sync: skipped", "Pull: skipped"))
+        for text in lines
+        for line in text.splitlines()
+    )
 
 
 def write_pages(out_dir: Path, files: dict[str, str]) -> int:
@@ -168,6 +192,12 @@ def sync_due(
     horizon = today + pd.Timedelta(days=cfg.SYNC_LOG_LOOKAHEAD_DAYS)
     if any(today < d <= horizon for d in unlogged_dates):
         return "upcoming game not logged yet"
+    # No game known for the coming week (playoffs announced mid-week, a new season):
+    # look every other day instead of waiting for Monday (bug hunt #28). About 15
+    # extra syncs a month at most, well inside the free quota.
+    week = today + pd.Timedelta(days=7)
+    if not any(today <= d <= week for d in fixture_dates) and today.day_of_year % 2 == 0:
+        return "no fixture known for the coming week"
     return None
 
 

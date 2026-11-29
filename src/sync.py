@@ -57,12 +57,22 @@ class SyncResult:
         if n_new == 0:
             head = "Sync: no new results"
         else:
-            most_recent_date = max(r[cfg.COL_DATE] for r in self.new_result_rows)
+            most_recent_date = max(
+                (r[cfg.COL_DATE] for r in self.new_result_rows),
+                key=lambda s: pd.to_datetime(s, dayfirst=True),
+            )
             head = f"Sync: {n_new} new result(s) added (most recent {most_recent_date})"
         if self.corrected_result_rows:
             head += f"; {len(self.corrected_result_rows)} overtime score(s) corrected"
         if self.unresolved_ties:
             head += f"; {len(self.unresolved_ties)} tied game(s) skipped (retry next sync)"
+        if self.unmapped_team_names:
+            # Their games are left out until mapped: say so (bug hunt #18).
+            names = ", ".join(sorted(self.unmapped_team_names))
+            head += (
+                f"; {len(self.unmapped_team_names)} unmapped team name(s): {names}"
+                " (add to team_name_mapping.csv)"
+            )
         return f"{head}; {n_up} upcoming fixture(s) on file."
 
 
@@ -281,6 +291,46 @@ def _build_upcoming_rows(
     return rows
 
 
+def _keep_unresolved_ties(
+    raw_results: list[RawGame],
+    unresolved: list[str],
+    upcoming_rows: list[dict],
+    mapping: dict[str, str],
+) -> list[dict]:
+    """Keep an overtime game whose final score isn't known yet in the upcoming file.
+
+    It is played, so the fixtures endpoint no longer lists it, and its tie is never
+    written as a result. Without this it would vanish from the site, and sync_due
+    would stop retrying it (bug hunt #26). As "upcoming" it keeps the results check
+    due for a few days, and the health check flags it if it never resolves.
+    """
+    if not unresolved:
+        return upcoming_rows
+    wanted = set(unresolved)
+    rows = list(upcoming_rows)
+    on_file = {(r["fixture_date"], r["home_team"], r["away_team"]) for r in rows}
+    for g in raw_results:
+        if f"{g.date} {g.home_team_api_name} - {g.away_team_api_name}" not in wanted:
+            continue
+        home = canonicalize(g.home_team_api_name, mapping)
+        away = canonicalize(g.away_team_api_name, mapping)
+        date = pd.Timestamp(g.date).strftime("%d/%m/%Y")  # ISO from the API: no dayfirst
+        if (date, home, away) in on_file:
+            continue
+        on_file.add((date, home, away))
+        rows.append(
+            {
+                "fixture_date": date,
+                "fixture_time": "",
+                "matchday": "",
+                "home_team": home,
+                "away_team": away,
+            }
+        )
+    rows.sort(key=lambda r: (pd.to_datetime(r["fixture_date"], dayfirst=True), r["fixture_time"]))
+    return rows
+
+
 def _team_logos(games: list, mapping: dict[str, str]) -> dict[str, str]:
     """Canonical team name -> crest URL, from any RawGame / RawFixture list."""
     logos: dict[str, str] = {}
@@ -407,6 +457,7 @@ def run_sync(commit: bool = False, verbose: bool = False) -> SyncResult:
         print(f"  API returned {len(results)} finished game(s)")
 
     history = pd.read_csv(cfg.RAW_GAMES_CSV)
+    raw_results = results
     results, unresolved_ties = _resolve_overtime(results, history, mapping, client)
     new_result_rows = _build_result_rows(results, history, mapping, unmapped)
     corrected_rows = _build_tie_corrections(_game_rows(results, mapping, set()), history)
@@ -443,6 +494,7 @@ def run_sync(commit: bool = False, verbose: bool = False) -> SyncResult:
         print(f"  API returned {len(fixtures)} upcoming fixture(s)")
 
     upcoming_rows = _build_upcoming_rows(fixtures, tentative_full_history, mapping, unmapped)
+    upcoming_rows = _keep_unresolved_ties(raw_results, unresolved_ties, upcoming_rows, mapping)
     if verbose:
         print(f"  Upcoming rows (after filtering played): {len(upcoming_rows)}")
 

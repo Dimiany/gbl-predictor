@@ -16,14 +16,23 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from src import config as cfg  # noqa: E402
+from src.predict import override_problems  # noqa: E402
 from src.web.build import overdue_fixtures  # noqa: E402
 
 
 def main() -> int:
     overdue = overdue_fixtures()
+    problems = override_problems()
+    if problems:
+        print(
+            "ΠΡΟΣΟΧΗ: απουσίες/διορθώσεις με όνομα ομάδας που δεν υπάρχει, άρα δεν μετράνε.\n"
+            "WARNING: overrides with an unknown team name are ignored:"
+        )
+        for problem in problems:
+            print(f"  - {problem}")
     if not overdue:
         print("OK: no overdue results.")
-        return 0
+        return 1 if problems else 0
     days = cfg.RESULTS_OVERDUE_DAYS
     print(
         f"ΠΡΟΣΟΧΗ: {len(overdue)} αγώνες έχουν παιχτεί πριν από πάνω από {days} μέρες "

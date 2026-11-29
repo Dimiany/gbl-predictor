@@ -24,7 +24,7 @@ import webbrowser
 from pathlib import Path, PurePosixPath
 
 from src import config as cfg
-from src.web.build import hours_since_last_sync, local_refresh_kwargs, update_site
+from src.web.build import failed, hours_since_last_sync, local_refresh_kwargs, update_site
 from src.web.contact import ContactError, save_contact_message
 from src.web.render import EN_NOT_FOUND_FILE, NOT_FOUND_FILE
 
@@ -80,7 +80,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             print("Ανανέωση από τη σελίδα...")
             message = update_site(**local_refresh_kwargs())
             print(message)
-            self._json(200, {"ok": "skipped" not in message, "message": message})
+            self._json(200, {"ok": not failed([message]), "message": message})
         except Exception as exc:  # noqa: BLE001 - report anything to the page
             print(f"Σφάλμα: {exc}")
             self._json(500, {"ok": False, "message": str(exc)})
