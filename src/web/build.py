@@ -188,6 +188,25 @@ def scheduled_sync_reason(today: pd.Timestamp | None = None) -> str | None:
     return sync_due(today, dates, unlogged)
 
 
+def overdue_fixtures(
+    today: pd.Timestamp | None = None, path: Path = cfg.UPCOMING_FIXTURES_CSV
+) -> list[str]:
+    """Games still listed as upcoming more than RESULTS_OVERDUE_DAYS after their date.
+
+    Sync moves a played game from upcoming_fixtures.csv to all_fixtures.csv, so a game
+    that stays behind means the results stopped arriving. Empty list = data is fresh.
+    """
+    if today is None:
+        today = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).tz_localize(None)
+    limit = today.normalize() - pd.Timedelta(days=cfg.RESULTS_OVERDUE_DAYS)
+    fixtures, dates = load_fixtures_from_csv(path)
+    return [
+        f"{d:%d/%m/%Y} {f.home} - {f.away}"
+        for f, d in zip(fixtures, dates, strict=True)
+        if d < limit
+    ]
+
+
 def hours_since_last_sync() -> float:
     """Hours since update_site last synced or pulled (infinity if never)."""
     try:

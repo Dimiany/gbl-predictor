@@ -534,3 +534,17 @@ def test_greek_team_names_cover_every_team():
     files = render_site(SITE_DATA)
     assert '"Ολυμπιακός"' in files["data.js"]
     assert '"Ολυμπιακός"' not in files["data-en.js"]
+
+
+def test_overdue_fixtures_flags_games_whose_result_never_arrived(tmp_path):
+    csv = tmp_path / "upcoming.csv"
+    csv.write_text(
+        "fixture_date,fixture_time,matchday,home_team,away_team\n"
+        "20/11/2026,17:00,,PAOK,AEK\n"
+        "27/11/2026,17:00,,Aris,Iraklis\n"
+        "05/12/2026,17:00,,Mykonos,Maroussi\n",
+        encoding="utf-8",
+    )
+    today = pd.Timestamp("2026-11-29")
+    assert build.overdue_fixtures(today, csv) == ["20/11/2026 PAOK - AEK"]
+    assert build.overdue_fixtures(pd.Timestamp("2026-11-22"), csv) == []

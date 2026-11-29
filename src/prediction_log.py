@@ -179,7 +179,8 @@ def build_accuracy_view(
         return log
     if "model_version" not in log.columns:
         log["model_version"] = pd.NA
-    log["model_version"] = log["model_version"].fillna(LEGACY_MODEL_VERSION)
+    # astype(object): an all-blank column reads as float64, which pandas 4 won't fill with text.
+    log["model_version"] = log["model_version"].astype(object).fillna(LEGACY_MODEL_VERSION)
 
     # Parse log dates with dayfirst=True (European format) to match the rest
     # of the project — matters for the join key below.

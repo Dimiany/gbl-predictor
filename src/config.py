@@ -214,6 +214,10 @@ SITE_TIMEZONE: str = "Europe/Athens"
 SYNC_RESULTS_LOOKBACK_DAYS: int = 3
 SYNC_LOG_LOOKAHEAD_DAYS: int = 2
 SYNC_WEEKLY_WEEKDAY: int = 0  # Monday
+# The nightly health check (scripts/check_health.py) fails the run, and GitHub emails
+# the owner, when a game is still listed as upcoming this many days after its date:
+# its result should have arrived by then (dead API key, API change, ...).
+RESULTS_OVERDUE_DAYS: int = 3
 
 # ---------------------------------------------------------------------------
 # Column names (single source of truth — avoids typos across files)

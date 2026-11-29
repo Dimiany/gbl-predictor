@@ -56,8 +56,13 @@ TipOff.bat                   .github/workflows/site.yml           Hosting: the b
 
 ## Tech stack
 
-- Windows 11. Local Python 3.14, CI Python 3.13, code targets >= 3.10.
+- Windows 11. Python 3.14 locally and in CI, code targets >= 3.10.
   PowerShell is the primary shell; Git Bash is available.
+- Exact versions are pinned (29/11/2026): direct deps in `requirements.in`, every pin in
+  `requirements.txt` (`uv pip compile requirements.in --universal --python-version 3.14
+  -o requirements.txt`, add `--upgrade` to refresh), notebook extras in
+  `requirements-notebooks.txt`. Dependabot (`.github/dependabot.yml`) opens a weekly PR for
+  pip and GitHub Actions updates; merge it only when CI is green.
 - pandas, scikit-learn, joblib, requests, python-dotenv. Node is only used for
   `node --check` in tests and `npx firebase-tools@15` in the workflows.
 - FlashScore via RapidAPI (`src/api_client.py`). No scraping.
@@ -74,6 +79,7 @@ TipOff.bat                   .github/workflows/site.yml           Hosting: the b
 | Retrain + evaluate only | `python scripts/train.py` |
 | Refresh official crests | `python scripts/fetch_crests.py [TEAM ...]` (sources: `data/crest_sources.csv`) |
 | Re-predict a missed round | `python scripts/backfill_predictions.py dd/mm/yyyy dd/mm/yyyy` (adds retroactive rows only) |
+| Data health check (nightly, last step of site.yml) | `python scripts/check_health.py`: exits 1 when a game is still "upcoming" `RESULTS_OVERDUE_DAYS` (3) after its date, so the run turns red and GitHub emails the owner. `sync_for_notebook()` never raises, so this is the only alarm for a dead API key |
 | Sync only (escape hatch) | `python scripts/sync.py` (dry run), `--commit` to write |
 | Cloud update now | GitHub -> Actions -> "Site" -> Run workflow, or `gh workflow run site.yml` |
 | Notebooks (legacy UI) | `predictor.ipynb` (cell 2 sync+train, cell 3 predict), `models_accuracy.ipynb` |
@@ -374,7 +380,7 @@ Offer these when the user asks "what next". Ask before starting any of them.
 
 When the user says "στήσε το περιβάλλον" on another computer:
 1. Check git, Python >= 3.10, node, gh (tell them in Greek what to install if
-   one is missing). Then `pip install -r requirements.txt ruff`.
+   one is missing). Then `pip install -r requirements.txt` (ruff is pinned there).
 2. Create `.env` with `GBL_CLOUD_SYNC=1`, `FLASHSCORE_TOURNAMENT_TEMPLATE_ID=xn32I3T4`
    and `FLASHSCORE_SEASON_ID=190`. No secret is needed for normal work: sync and
    deploys run in GitHub Actions. Add `RAPIDAPI_KEY` only if they want direct API

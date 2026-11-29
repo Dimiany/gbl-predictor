@@ -5,7 +5,7 @@
 #   2. ruff format    — enforces a consistent format
 #   3. pytest         — the whole test suite (incl. node --check on the site's JS)
 #
-# All run on a fresh Ubuntu runner against Python 3.13. We use Linux
+# All run on a fresh Ubuntu runner against Python 3.14 (same as the desktop). We use Linux
 # (not Windows) because it's faster on GitHub's infrastructure — our
 # code has no OS-specific bits worth testing on multiple platforms for
 # this project's scale.
@@ -34,7 +34,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
           # Cache pip downloads between runs — typically saves ~30s per run.
           cache: pip
           cache-dependency-path: requirements.txt
@@ -43,7 +43,7 @@ jobs:
         # --no-warn-script-location silences a warning that's irrelevant in CI.
         run: |
           python -m pip install --upgrade pip --no-warn-script-location
-          pip install -r requirements.txt ruff
+          pip install -r requirements.txt  # pinned, ruff included
 
       - name: Ruff lint
         # Fails the job if any lint issue is present.
