@@ -14,7 +14,7 @@ from src import config as cfg
 from src.model import PredictorBundle, train_and_save
 from src.predict import load_fixtures_from_csv
 from src.prediction_log import append_predictions, load_log
-from src.sync import sync_for_notebook
+from src.sync import safe_sync
 from src.web.data import build_dashboard
 from src.web.render import ASSETS_DIR, ICON_FILES, render_site, site_pages
 
@@ -30,7 +30,7 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     if pull:
         lines.append(pull_latest())
     if sync:
-        lines.append(sync_for_notebook())
+        lines.append(safe_sync())
     if sync or pull:
         cfg.LAST_SYNC_FILE.parent.mkdir(parents=True, exist_ok=True)
         cfg.LAST_SYNC_FILE.write_text(pd.Timestamp.now().isoformat(), encoding="utf-8")
@@ -186,6 +186,25 @@ def scheduled_sync_reason(today: pd.Timestamp | None = None) -> str | None:
         d for f, d in zip(fixtures, dates, strict=True) if (d, f.home, f.away) not in logged_keys
     ]
     return sync_due(today, dates, unlogged)
+
+
+def overdue_fixtures(
+    today: pd.Timestamp | None = None, path: Path = cfg.UPCOMING_FIXTURES_CSV
+) -> list[str]:
+    """Games still listed as upcoming more than RESULTS_OVERDUE_DAYS after their date.
+
+    Sync moves a played game from upcoming_fixtures.csv to all_fixtures.csv, so a game
+    that stays behind means the results stopped arriving. Empty list = data is fresh.
+    """
+    if today is None:
+        today = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).tz_localize(None)
+    limit = today.normalize() - pd.Timedelta(days=cfg.RESULTS_OVERDUE_DAYS)
+    fixtures, dates = load_fixtures_from_csv(path)
+    return [
+        f"{d:%d/%m/%Y} {f.home} - {f.away}"
+        for f, d in zip(fixtures, dates, strict=True)
+        if d < limit
+    ]
 
 
 def hours_since_last_sync() -> float:

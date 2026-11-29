@@ -1,10 +1,9 @@
 # Project metadata + tool config.
 #
 # Keep this file short: it's intentionally just enough to (a) declare the
-# project to modern tooling and (b) configure ruff. Dependencies still live
-# in requirements.txt because the notebook cell uses
-# `%pip install -q -r requirements.txt` — we can consolidate later if we
-# want to get rid of the dual source of truth.
+# project to modern tooling and (b) configure ruff. Dependencies: the direct
+# ones in requirements.in, every exact version pinned in requirements.txt
+# (uv pip compile, see requirements.in).
 
 [project]
 name = "gbl-predictor"

@@ -1,16 +1,16 @@
 """Reusable sync engine — fetch results & upcoming fixtures from FlashScore.
 
-The CLI wrapper at ``scripts/sync.py`` and the notebook wrapper
-``sync_for_notebook()`` both call ``run_sync()`` here. Keeping the orchestration
+The CLI wrapper at ``scripts/sync.py`` and the site build's
+``safe_sync()`` both call ``run_sync()`` here. Keeping the orchestration
 in one place means: one set of behaviors, one set of edge-case handling, one
 place to fix bugs.
 
 Two entry points:
   * ``run_sync(commit, verbose)`` — returns a ``SyncResult``; never calls sys.exit.
-    Suitable for any caller (CLI, notebook, tests).
-  * ``sync_for_notebook()``       — extra-friendly wrapper that swallows ALL
-    exceptions and returns a one-line status string. Designed for the very
-    first cell of the notebook: failure here must not block the rest of the run.
+    Suitable for any caller (CLI, site build, tests).
+  * ``safe_sync()``               — extra-friendly wrapper that swallows ALL
+    exceptions and returns a one-line status string. Used by every site
+    build: an API failure must never block it.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ class SyncResult:
         return self.error is None
 
     def summary_line(self) -> str:
-        """One-line human-readable summary suitable for notebook display."""
+        """One-line human-readable summary for the build log and the Refresh toast."""
         if not self.ok:
             return f"Sync: skipped — {self.error}"
         n_new = len(self.new_result_rows)
@@ -377,7 +377,7 @@ def run_sync(commit: bool = False, verbose: bool = False) -> SyncResult:
 
     Never calls sys.exit. Returns a ``SyncResult``; ``result.ok`` is False if
     anything went wrong (missing env vars, API failure, etc.). Callers decide
-    how to surface that — the CLI prints + exits non-zero, the notebook
+    how to surface that — the CLI prints + exits non-zero, the site build
     wrapper just shows the message.
     """
     missing = _missing_env_vars()
@@ -496,15 +496,15 @@ def run_sync(commit: bool = False, verbose: bool = False) -> SyncResult:
     return result
 
 
-def sync_for_notebook() -> str:
-    """Notebook-safe sync: never raises, always returns a status line.
+def safe_sync() -> str:
+    """Sync that never raises and always returns a status line.
 
-    Designed for the first cell of ``predictor.ipynb`` so a transient API
-    blip can never block the rest of the workflow. If the sync fails, you
-    still get to train and predict on whatever data is already on disk.
+    Used by the site build (src/web/build.update_site), so a transient API blip
+    can never block a build: on failure the site is rebuilt from the data already
+    on disk. A dead key shows up in scripts/check_health.py instead.
     """
     try:
         result = run_sync(commit=True, verbose=False)
-    except Exception as exc:  # noqa: BLE001 - notebook UX takes precedence over typed exceptions
+    except Exception as exc:  # noqa: BLE001 - a build must never fail on the API
         return f"Sync: skipped — unexpected error: {exc}"
     return result.summary_line()

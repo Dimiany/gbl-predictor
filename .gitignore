@@ -5,7 +5,6 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
-.ipynb_checkpoints/
 
 # Trained artifacts — regenerate with `python -m src.model`
 models/*.joblib

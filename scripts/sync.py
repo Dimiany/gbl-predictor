@@ -8,8 +8,8 @@ Usage:
     python scripts/sync.py --commit
 
 The actual sync logic lives in ``src/sync.py``. This script is just a thin
-CLI wrapper so the same engine can be called from the notebook (see
-``src.sync.sync_for_notebook``).
+CLI wrapper around the same engine the site build uses (see
+``src.sync.safe_sync``).
 
 Design choices (unchanged from the original implementation):
 

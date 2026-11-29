@@ -1,0 +1,21 @@
+# Dependabot opens one PR a week per group when newer versions exist. CI and the
+# preview site test it before anything goes live; nothing merges on its own.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+    groups:
+      python:
+        patterns: ["*"]
+    open-pull-requests-limit: 2
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+    groups:
+      actions:
+        patterns: ["*"]

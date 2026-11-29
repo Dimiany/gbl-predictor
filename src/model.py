@@ -257,7 +257,7 @@ def train_and_save(
 
 
 # ---------------------------------------------------------------------------
-# Metrics formatter (shared by the CLI script and the notebook)
+# Metrics formatter (scripts/train.py)
 # ---------------------------------------------------------------------------
 
 

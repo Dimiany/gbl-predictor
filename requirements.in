@@ -1,0 +1,13 @@
+# Direct dependencies of the site, the model and the tests. The exact versions
+# (and every sub-dependency) are pinned in requirements.txt, generated with:
+#   uv pip compile requirements.in --universal --python-version 3.14 -o requirements.txt
+# Dependabot opens a PR when a newer version comes out; CI tests it first.
+pandas
+numpy
+scikit-learn
+joblib
+requests
+pillow
+python-dotenv
+pytest
+ruff
