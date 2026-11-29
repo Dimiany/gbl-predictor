@@ -78,9 +78,33 @@ def append_predictions(
     ``overwrite=False`` only adds fixtures not logged yet (used for
     retroactive rows, which must never replace a real pre-game prediction).
     """
+    existing = load_log(path)
     if not overwrite:
-        logged = set(load_log(path)[_KEY_COLS].astype(str).itertuples(index=False, name=None))
+        logged = set(existing[_KEY_COLS].astype(str).itertuples(index=False, name=None))
         preds = [p for p in preds if (p.date, p.home, p.away) not in logged]
+    else:
+        # A prediction that hasn't changed keeps its row and its original timestamp:
+        # "logged on 23/11" stays true, and a rebuild doesn't rewrite the file.
+        same = {
+            (str(r.fixture_date), r.home, r.away): (
+                int(r.predicted_home_score),
+                int(r.predicted_away_score),
+                round(float(r.home_win_probability), 4),
+                str(r.model_version),
+            )
+            for r in existing.itertuples(index=False)
+        }
+        preds = [
+            p
+            for p in preds
+            if same.get((p.date, p.home, p.away))
+            != (
+                int(p.predicted_home_score),
+                int(p.predicted_away_score),
+                round(p.home_win_probability, 4),
+                str(p.model_version),
+            )
+        ]
     if not preds:
         return
 
@@ -104,7 +128,6 @@ def append_predictions(
         ]
     )
 
-    existing = load_log(path)
     merged = pd.concat([existing, new_rows], ignore_index=True)
     # keep="last" makes the freshest write win — exactly what we want.
     merged = merged.drop_duplicates(subset=_KEY_COLS, keep="last").reset_index(drop=True)

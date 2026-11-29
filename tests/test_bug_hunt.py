@@ -203,3 +203,19 @@ def test_35_a_pull_that_changes_src_triggers_a_fresh_build(monkeypatch):
     assert build._code_changed("before")
     monkeypatch.setitem(build._code_marker, "stale", False)
     assert not build._code_changed("after")  # nothing pulled
+
+
+def test_an_unchanged_prediction_keeps_its_original_timestamp(tmp_path):
+    log_path = tmp_path / "log.csv"
+    prediction_log.append_predictions([_pred("05/12/2026")], path=log_path)
+    first = prediction_log.load_log(log_path)["prediction_made_at"].tolist()
+    log_path.write_text(
+        log_path.read_text(encoding="utf-8").replace(first[0], "2026-11-23 03:00:59"),
+        encoding="utf-8",
+    )
+    prediction_log.append_predictions([_pred("05/12/2026")], path=log_path)  # same numbers
+    assert prediction_log.load_log(log_path)["prediction_made_at"].tolist() == [
+        "2026-11-23 03:00:59"
+    ]
+    prediction_log.append_predictions([_pred("05/12/2026", hs=90)], path=log_path)  # changed
+    assert prediction_log.load_log(log_path)["predicted_home_score"].tolist() == [90]
