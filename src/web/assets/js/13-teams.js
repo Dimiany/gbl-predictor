@@ -12,7 +12,7 @@ pages.teams = () => [
   pageBanner(T('Ομάδες', 'Teams'), T(`${TEAMS.length} ομάδες, με σειρά δύναμης (Elo) · Κάντε κλικ σε μια ομάδα για να δείτε τη σελίδα της`, `${TEAMS.length} teams, in order of strength (Elo) · click a team for its page`)),
   h('section', {class: 'panel howto elo-note'},
     sectionHead(T('Τι είναι το Elo;', 'What is Elo?'), null, infoDot('elo')),
-    h('p', null, T('Ένας βαθμός δύναμης για κάθε ομάδα. Όλες ξεκινούν κοντά στο 1500. Μετά από κάθε αγώνα, η νικήτρια παίρνει πόντους από την ηττημένη: περισσότερους όταν κερδίζει μια ισχυρότερη ομάδα, λιγότερους όταν κερδίζει ένα αναμενόμενο παιχνίδι. Έτσι το Elo δείχνει ποια ομάδα είναι πραγματικά δυνατή, όχι μόνο ποια έχει τις περισσότερες νίκες.',
+    h('p', null, T('Ένας βαθμός δύναμης για κάθε ομάδα. Όλες ξεκινούν κοντά στο 1500. Μετά από κάθε αγώνα, η νικήτρια παίρνει πόντους από την ηττημένη: περισσότερους όταν κερδίζει μια ισχυρότερη ομάδα, λιγότερους όταν κερδίζει ένα ματς που αναμενόταν να κερδίσει. Έτσι το Elo δείχνει ποια ομάδα είναι πραγματικά δυνατή, όχι μόνο ποια έχει τις περισσότερες νίκες.',
       'A strength rating for every team. All start near 1500. After each game the winner takes points from the loser: more for beating a stronger team, fewer for winning an expected game. So Elo shows which team is actually strong, not just which has the most wins.')),
     h('p', {class: 'foot-note'}, T('Οι ομάδες εδώ είναι ταξινομημένες κατά Elo. Δεν είναι η θέση τους στη βαθμολογία: αυτή φαίνεται με μικρά γράμματα σε κάθε κάρτα και στη σελίδα Βαθμολογία.',
       'Teams are ranked by Elo here. Their league positions appear on each card and on the Standings page.'))),
@@ -29,7 +29,7 @@ pages.teams = () => [
 
 function upcomingList(name, limit) {
   const list = D.upcoming.filter(u => u.home === name || u.away === name).slice(0, limit);
-  if (!list.length) return h('p', {class: 'empty'}, T('Κανένας προγραμματισμένος αγώνας.', 'No games scheduled.'));
+  if (!list.length) return h('p', {class: 'empty'}, T('Δεν υπάρχουν προγραμματισμένοι αγώνες.', 'No games scheduled.'));
   return h('div', null, list.map(u => {
     const p = u.pi >= 0 ? D.next[u.pi] : null, home = u.home === name;
     return h('div', {class: 'sched-game'}, h('span', {class: 'muted small'}, dayLabel(u.d)),
@@ -51,7 +51,7 @@ function compareTeamPanel(name, tab) {
         h('p', null, T(`${row.pos}η θέση · ${row.w}-${row.l} · διαφορά ${signed(row.diff)}`, `${ordinal(row.pos)} place · ${row.w}-${row.l} · point difference ${signed(row.diff)}`)),
         h('p', null, T(`${row.gp ? (row.pf / row.gp).toFixed(1) : '—'} πόντοι υπέρ · ${row.gp ? (row.pa / row.gp).toFixed(1) : '—'} κατά ανά αγώνα`, `${row.gp ? (row.pf / row.gp).toFixed(1) : '—'} points for · ${row.gp ? (row.pa / row.gp).toFixed(1) : '—'} against per game`)),
         h('p', null, T(`Elo ${row.elo} · φόρμα ${row.form.map(streakGr).join(' ') || '—'}`, `Elo ${row.elo} · form ${row.form.join(' ') || '—'}`))))),
-      h('p', {class: 'foot-note'}, meetings.length ? T('Πρόσφατες μεταξύ τους αναμετρήσεις: ', 'Recent head-to-head games: ') + meetings.map(g => `${tn(g.home)} ${g.hs}–${g.as} ${tn(g.away)}`).join(' · ') : T('Δεν υπάρχουν μεταξύ τους αποτελέσματα στο διαθέσιμο ιστορικό.', 'No head-to-head results in the available history.')));
+      h('p', {class: 'foot-note'}, meetings.length ? T('Πρόσφατες μεταξύ τους αναμετρήσεις: ', 'Recent head-to-head games: ') + meetings.map(g => `${tn(g.home)} ${g.hs}–${g.as} ${tn(g.away)}`).join(' · ') : T('Δεν έχουν αντιμετωπιστεί ακόμα στα δεδομένα μας.', 'They haven\'t met yet in our data.')));
   };
   const select = selectEl([['', T('Επιλέξτε αντίπαλο', 'Choose an opponent')], ...teamOptions(TEAMS.filter(t => t !== name))], '', draw, T('Σύγκριση με ομάδα', 'Compare with team'));
   draw('');
@@ -88,7 +88,7 @@ pages.team = ({name, tab}) => {
         h('section', {class: 'panel'}, sectionHead(T('Επόμενοι αγώνες', 'Upcoming games'), null, h('a', {href: teamHref(name, 'schedule')}, T('Όλοι →', 'All →'))), upcomingList(name, 6)),
         h('section', {class: 'panel'}, sectionHead(T('Εξέλιξη Elo', 'Elo over time'), T(`${tn(name)} με μπλε · οι υπόλοιπες με γκρι`, `${tn(name)} in blue · the rest in grey`), infoDot('elo')), h('div', {class: 'chart', 'data-chart': 'lines', 'data-team': name})))]},
       {key: 'results', label: T('Αποτελέσματα', 'Results'), count: games.length, render: () => [
-        h('section', {class: 'panel'}, sectionHead(T('Αποτελέσματα ', 'Results ') + season, T('με την πρόβλεψη του μοντέλου', 'with the model\'s prediction')), resultsTable(thisSeason, {empty: T('Κανένας αγώνας ακόμα.', 'No games yet.')})),
+        h('section', {class: 'panel'}, sectionHead(T('Αποτελέσματα ', 'Results ') + season, T('με την πρόβλεψη του μοντέλου', 'with the model\'s prediction')), resultsTable(thisSeason, {empty: T('Δεν έχει παίξει ακόμα.', 'No games yet.')})),
         lastSeason.length ? h('details', {class: 'panel'}, h('summary', null, T('Προηγούμενη σεζόν', 'Previous season') + ` · ${nGames(lastSeason.length)}`), resultsTable(lastSeason)) : null]},
       {key: 'schedule', label: T('Πρόγραμμα', 'Schedule'), count: remaining, render: () => [h('section', {class: 'panel'}, sectionHead(T('Όλο το πρόγραμμα', 'Full schedule')), upcomingList(name, 99))]},
     ], tab, k => teamHref(name, k)),

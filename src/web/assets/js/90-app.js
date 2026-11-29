@@ -181,7 +181,7 @@ if (SITE.mode === 'preview') {
       col(T('Βοήθεια', 'Help'), [[url('help'), T('Οδηγίες', 'Help')], [url('about'), T('Σχετικά', 'About')], [url('contact'), T('Επικοινωνία', 'Contact')]])),
     h('div', {class: 'foot-bottom'},
       h('p', {class: 'foot-disclaimer'},
-        T(`Οι προβλέψεις του ${BRAND.name} είναι αποτέλεσμα μαθηματικών υπολογισμών και στατιστικών αλγορίθμων: Ένας τρόπος να διαβάσουμε το παιχνίδι μέσα από τους αριθμούς. `,
+        T(`Οι προβλέψεις του ${BRAND.name} είναι αποτέλεσμα μαθηματικών υπολογισμών και στατιστικών αλγορίθμων· ένας τρόπος να διαβάσουμε το παιχνίδι μέσα από τους αριθμούς. `,
           `${BRAND.name}'s predictions come from mathematical calculations and statistical algorithms: a way to read the game through the numbers. `),
         h('b', null, T('Δεν αποτελούν σε καμία περίπτωση προτάσεις ή συμβουλές στοιχηματισμού.', 'They are in no way betting tips or betting advice.')))));
 })();

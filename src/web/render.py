@@ -249,7 +249,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         page(
             page_path("predictions", "hits"),
             "Μεγάλα φαβορί που κέρδισαν",
-            "Αγώνες όπου το μοντέλο εκτίμησε πιθανότητα νίκης 80% και πάνω για το φαβορί και εκείνο κέρδισε.",
+            "Αγώνες όπου το φαβορί είχε 80% και πάνω, και κέρδισε.",
         ),
         page(
             page_path("predictions", "all"),
@@ -372,7 +372,7 @@ def english_pages(data: dict) -> list[Page]:
         page(
             path("predictions", "hits"),
             "Strong Favourites That Won",
-            "Games where the model assigned the favourite an 80% or higher chance of winning and the favourite won.",
+            "Games where the favourite had 80% or more, and won.",
         ),
         page(
             path("predictions", "all"),

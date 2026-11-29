@@ -70,7 +70,7 @@ pages.contact = () => {
     // Bots fill the hidden field or post within a moment of loading: pretend it worked.
     if (trap.value || Date.now() - shownAt < MIN_FORM_MS) { thanks(); return; }
     if ((message.value.match(/https?:\/\/|www\./gi) || []).length > MAX_LINKS) {
-      showToast(T(`Το μήνυμα έχει πολλούς συνδέσμους (μέχρι ${MAX_LINKS}).`, `The message has too many links (at most ${MAX_LINKS}).`), 'bad', 5000); return;
+      showToast(T(`Το μήνυμα έχει πάρα πολλούς συνδέσμους (επιτρέπονται έως ${MAX_LINKS}).`, `The message has too many links (at most ${MAX_LINKS}).`), 'bad', 5000); return;
     }
     const last = +(localStorage.getItem(SENT_KEY) || 0);
     if (Date.now() - last < COOLDOWN_MS) { showToast(T('Μόλις στείλατε μήνυμα. Δοκιμάστε ξανά σε ένα λεπτό.', 'You just sent a message. Try again in a minute.'), 'bad', 5000); return; }
