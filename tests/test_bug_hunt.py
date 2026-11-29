@@ -219,3 +219,50 @@ def test_an_unchanged_prediction_keeps_its_original_timestamp(tmp_path):
     ]
     prediction_log.append_predictions([_pred("05/12/2026", hs=90)], path=log_path)  # changed
     assert prediction_log.load_log(log_path)["predicted_home_score"].tolist() == [90]
+
+
+def test_31_a_playoff_series_never_borrows_another_games_prediction():
+    from src.web.data import _games
+
+    history = _season_history(
+        [
+            ("2026-05-24", "AEK", "Olympiacos", 70, 80),  # game 1, logged
+            ("2026-05-30", "AEK", "Olympiacos", 75, 85),  # game 3, not logged
+        ]
+    )
+    log = [
+        {
+            "d": "2026-05-24",
+            "home": "AEK",
+            "away": "Olympiacos",
+            "phs": 70,
+            "pas": 81,
+            "p": 0.3,
+            "w": "Olympiacos",
+            "v": "t",
+            "retro": False,
+        }
+    ]
+    games = {g["d"]: g["pick"] for g in _games(history, log, None)}
+    assert games["2026-05-24"]["phs"] == 70
+    assert games["2026-05-30"] is None
+
+
+def test_31_a_postponed_logged_game_keeps_its_prediction_on_the_page():
+    from src.web.data import _games
+
+    history = _season_history([("2026-11-04", "PAOK", "AEK", 85, 80)])
+    log = [
+        {
+            "d": "2026-10-17",
+            "home": "PAOK",
+            "away": "AEK",
+            "phs": 82,
+            "pas": 75,
+            "p": 0.7,
+            "w": "PAOK",
+            "v": "t",
+            "retro": False,
+        }
+    ]
+    assert _games(history, log, None)[0]["pick"]["phs"] == 82

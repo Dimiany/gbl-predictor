@@ -34,7 +34,7 @@ function upcomingList(name, limit) {
     const p = u.pi >= 0 ? D.next[u.pi] : null, home = u.home === name;
     return h('div', {class: 'sched-game'}, h('span', {class: 'muted small'}, dayLabel(u.d)),
       h('span', {class: 'vs'}, h('span', {class: 'muted small'}, home ? T('εντός έδρας με', 'home vs') : T('εκτός έδρας με', 'away at')), tlink(home ? u.away : u.home), u.t ? h('span', {class: 'muted small'}, u.t) : null),
-      p ? h('span', {class: 'pchip'}, h('span', {class: 'dot'}), `${p.phs}–${p.pas} · ${tn(name)} ${pct(p.home === name ? p.p : 1 - p.p)}`) : h('span', {class: 'pchip'}));
+      p ? h('a', {class: 'pchip', href: matchHref(p)}, h('span', {class: 'dot'}), `${p.phs}–${p.pas} · ${tn(name)} ${pct(p.home === name ? p.p : 1 - p.p)}`) : h('span', {class: 'pchip'}));
   }));
 }
 

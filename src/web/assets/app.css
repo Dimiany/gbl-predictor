@@ -410,6 +410,24 @@ tr.is-focus td:first-child{box-shadow:inset 3px 0 0 var(--brand-cyan)}
 .schedule-pchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:10px}
 .schedule-pchip-label{font-size:10px;line-height:1.2;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
 .schedule-pchip-result{display:inline-flex;align-items:center}
+a.pchip{text-decoration:none}a.pchip:hover{border-color:var(--accent);color:var(--text-primary)}
+a.score-cell{color:inherit;text-decoration:none}a.score-cell:hover{color:var(--accent)}
+.card-more{display:block;margin:10px 16px 14px;font-size:12.5px;font-weight:650;color:var(--accent);text-decoration:none}
+.card-more:hover{text-decoration:underline}
+/* ---------------------------------------------------------------- match page */
+.versus{width:100%;border-collapse:collapse;font-size:13.5px}
+.versus th,.versus td{padding:9px 6px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
+.versus thead th{font-weight:700}.versus thead .tlink{justify-content:center}
+.versus tbody th{text-align:left;font-weight:500;color:var(--text-secondary);white-space:nowrap}
+.versus{table-layout:fixed}.versus tbody th{width:38%}.versus .form{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:3px}
+@media (max-width:520px){.versus thead .tname{display:none}.versus tbody th{white-space:normal;font-size:12px}.versus th,.versus td{padding:8px 3px}}
+.match-score{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match-score .box{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center;display:flex;flex-direction:column;gap:4px}
+.match-score .box small{text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--muted);font-weight:700}
+.match-score .box b{font-size:34px;font-variant-numeric:tabular-nums;line-height:1.1}
+.match-score .box.ok{border-color:var(--accent)}.match-score .box.bad{border-color:var(--neg)}
+.match-verdict{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:14px}
+.match-links{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:6px 2px 24px}
 .pchip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;vertical-align:1px}
 
 /* ---------------------------------------------------------------- charts */
