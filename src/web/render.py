@@ -799,6 +799,7 @@ def render_page(
 </head>
 <body>
 <div class="viz-root">
+  <a class="skip-link" href="#app">{t("Μετάβαση στο περιεχόμενο", "Skip to content")}</a>
   <header class="site-head">
     <a class="brand" href="{page_path("home", lang=lang)}" aria-label="{name}, {t("αρχική", "home")}"><span class="brand-badge" aria-hidden="true"><img src="/favicon.svg" alt=""></span><span class="brand-text"><b>{name}</b><small>{tagline}</small></span></a>
     <nav id="nav" aria-label="{t("Κύρια πλοήγηση", "Main navigation")}">{static_nav(page.path, lang)}</nav>

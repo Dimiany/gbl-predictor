@@ -77,7 +77,7 @@ function route(scrollTop, viewTransition = false) {
   document.querySelectorAll('a[hreflang]').forEach(a => { a.href = otherLanguagePath(); });
   applyMeta(r.page === 'notfound' ? T(`Η σελίδα δεν βρέθηκε · ${BRAND.name}`, `Page not found · ${BRAND.name}`) : `${r.name ? tn(r.name) : BRAND.name} · ${BRAND.name}`);
   afterRender(app);
-  if (scrollTop) window.scrollTo({top: 0});
+  if (scrollTop) window.scrollTo({top: 0, behavior: 'instant'});
 }
 
 // ---------------------------------------------------------------- header

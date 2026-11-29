@@ -423,14 +423,15 @@ tr.is-focus td:first-child{box-shadow:inset 3px 0 0 var(--brand-cyan)}
 .sched-day{padding:12px 0;border-bottom:1px solid var(--grid)}
 .sched-day:last-child{border-bottom:0}
 .sched-date{font-weight:800;font-size:12px;color:var(--accent-strong);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
-.sched-game{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;margin:0 -8px;font-size:13.5px;border-radius:10px;transition:background .15s}
+.sched-game{display:grid;grid-template-columns:minmax(56px,max-content) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;margin:0 -8px;font-size:13.5px;border-radius:10px;transition:background .15s}
 .sched-game:hover{background:var(--surface-2)}
+.sched-game>:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .sched-game .vs{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .sched-game.is-focus{font-weight:750;background:var(--accent-wash)}
 .pchip{font-size:11.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:2px 9px}
 .pchip:empty{display:none}
 /* Phones: the prediction chip gets its own row, so it never squeezes the team names. */
-@media (max-width:520px){.sched-game{grid-template-columns:48px minmax(0,1fr)}.sched-game .pchip{grid-column:2/-1;justify-self:start}}
+@media (max-width:520px){.sched-game{grid-template-columns:max-content minmax(0,1fr)}.sched-game .pchip{grid-column:2/-1;justify-self:start}}
 /* Schedule: a small «Πρόβλεψη TipOff» caption above the score, so it never reads as a result. */
 .schedule-pchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:10px}
 .schedule-pchip-label{font-size:10px;line-height:1.2;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
@@ -697,3 +698,21 @@ dl.glossary dt{font-weight:750} dl.glossary dd{margin:0;color:var(--text-seconda
 :root:not([data-theme="dark"]) .hof-foot b{color:#9a6b00}
 :root:not([data-theme="dark"]) .tick .t-result{border-color:rgba(176,124,0,.45)}
 }
+
+/* ---------------------------------------------------------------- touch, keyboard, motion
+   Lifts and glows only where there is a real pointer: on phones a tap must not leave a card
+   "hovered". Fingers get 40px+ targets. Keyboard users get a skip link to the content. */
+@media (hover:none){
+  .kpi:hover,.team-tile:hover,.hof-card:hover,.tick:hover,.btn:hover,.round-box:hover,.share-btn:hover{transform:none}
+  .card:hover{box-shadow:var(--hairline),var(--shadow)}
+  .team-tile:hover::before{opacity:0}}
+a,button,select,summary{-webkit-tap-highlight-color:transparent}
+.card:active,.tick:active,.hof-card:active,.team-tile:active{transform:scale(.99)}
+@media (pointer:coarse){
+  .seg-ctrl button{padding:10px 14px}
+  .pg{min-width:40px;height:40px}
+  .share-btn{width:40px;height:40px}
+  .tab{padding:12px 16px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.skip-link{position:fixed;left:16px;top:-60px;z-index:60;padding:10px 16px;border-radius:var(--r-sm);background:var(--brand-cyan);color:#061033;font-weight:700;transition:top .2s}
+.skip-link:focus{top:12px}
