@@ -24,7 +24,11 @@ from src import config as cfg
 from src.features import build_features, elo_update, game_k, season_of, team_state_snapshot
 from src.model import PredictorBundle
 from src.predict import Prediction, load_fixtures_from_csv, next_round, predict_fixtures
-from src.prediction_log import RESCHEDULE_TOLERANCE_DAYS, build_accuracy_view
+from src.prediction_log import (
+    POSTPONE_MAX_DAYS,
+    RESCHEDULE_TOLERANCE_DAYS,
+    build_accuracy_view,
+)
 from src.web.render import slug
 
 # The team highlighted by default until the viewer picks their own.
@@ -56,9 +60,22 @@ def _int(x):
 # ---------------------------------------------------------------------------
 
 
+def regular_season(games: pd.DataFrame) -> pd.DataFrame:
+    """The double round-robin of one season: every pair twice. Later games are playoffs
+    and stay out of the table (bug hunt #32); same rule as roundOf() in 01-core.js."""
+    games = games.sort_values(cfg.COL_DATE, kind="stable")
+    n = len(set(games[cfg.COL_HOME]) | set(games[cfg.COL_AWAY]))
+    return games.iloc[: n * (n - 1)]
+
+
 def _standings(history: pd.DataFrame, season: int, elo: dict[str, float]) -> list[dict]:
-    """League table for ``season``: same ordering rule as the model's rank feature."""
-    games = history[history["_season"] == season].sort_values(cfg.COL_DATE, kind="stable")
+    """League table for ``season``, regular season only.
+
+    Order: win percentage; between teams level on it, the games among them (wins, then
+    point difference), like the official table (bug hunt #33); then overall point
+    difference.
+    """
+    games = regular_season(history[history["_season"] == season])
     table: dict[str, dict] = defaultdict(
         lambda: {
             "gp": 0,
@@ -108,6 +125,7 @@ def _standings(history: pd.DataFrame, season: int, elo: dict[str, float]) -> lis
             }
         )
     rows.sort(key=lambda r: (-r["pct"], -r["diff"], r["team"]))
+    rows = _break_ties(rows, games)
     for i, r in enumerate(rows, start=1):
         r["pos"] = i
     return rows
@@ -173,6 +191,31 @@ def _log_rows(log_view: pd.DataFrame) -> list[dict]:
     return rows
 
 
+def _break_ties(rows: list[dict], games: pd.DataFrame) -> list[dict]:
+    """Reorder each group of teams level on win % by the games among them only."""
+    out: list[dict] = []
+    i = 0
+    while i < len(rows):
+        j = i
+        while j < len(rows) and rows[j]["pct"] == rows[i]["pct"]:
+            j += 1
+        group = rows[i:j]
+        if len(group) > 1:
+            names = {r["team"] for r in group}
+            mutual = games[games[cfg.COL_HOME].isin(names) & games[cfg.COL_AWAY].isin(names)]
+            wins = defaultdict(int)
+            diff = defaultdict(int)
+            for _, g in mutual.iterrows():
+                hs, as_ = int(g[cfg.COL_HOME_SCORE]), int(g[cfg.COL_AWAY_SCORE])
+                wins[g[cfg.COL_HOME] if hs > as_ else g[cfg.COL_AWAY]] += 1
+                diff[g[cfg.COL_HOME]] += hs - as_
+                diff[g[cfg.COL_AWAY]] += as_ - hs
+            group.sort(key=lambda r: (-wins[r["team"]], -diff[r["team"]], -r["diff"], r["team"]))
+        out += group
+        i = j
+    return out
+
+
 def _games(history: pd.DataFrame, log_rows: list[dict], walk_forward: pd.DataFrame) -> list[dict]:
     """All played games, newest first, each with the model's pre-game pick.
 
@@ -201,9 +244,13 @@ def _games(history: pd.DataFrame, log_rows: list[dict], walk_forward: pd.DataFra
         iso = date.strftime("%Y-%m-%d")
         home, away = g[cfg.COL_HOME], g[cfg.COL_AWAY]
         pick = None
-        best_gap = RESCHEDULE_TOLERANCE_DAYS + 1
+        best_gap = POSTPONE_MAX_DAYS + 1
         for r in logged.get((home, away), []):
-            gap = abs((pd.Timestamp(r["d"]) - date).days)
+            later = (date - pd.Timestamp(r["d"])).days  # > 0: played after the logged date
+            gap = abs(later)
+            # Rescheduled a few days either way, or postponed by weeks (bug hunt #31).
+            if gap > RESCHEDULE_TOLERANCE_DAYS and not 0 < later <= POSTPONE_MAX_DAYS:
+                continue
             if gap < best_gap:
                 best_gap = gap
                 src = "retro" if r["retro"] else "log"
@@ -310,8 +357,8 @@ def _prediction_dict(p: Prediction, elo: dict[str, float]) -> dict:
         "band": round(p.score_uncertainty_pts),
         "w": p.winner,
         "v": p.model_version,
-        "home_elo": round(elo.get(p.home, cfg.ELO_INITIAL)),
-        "away_elo": round(elo.get(p.away, cfg.ELO_INITIAL)),
+        "home_elo": round(p.home_elo if p.home_elo is not None else elo.get(p.home, 1500)),
+        "away_elo": round(p.away_elo if p.away_elo is not None else elo.get(p.away, 1500)),
         "notes": p.adjustment_notes,
     }
 
@@ -338,7 +385,15 @@ def build_dashboard(
     states, _ = team_state_snapshot(history)
     elo = {t: s.elo for t, s in states.items() if s.season == season}
 
-    preds = predict_fixtures(round_fx, round_dates, bundle=bundle) if round_fx else []
+    # A team with no games yet (promoted, round 1) is real, not a typo: fixtures come
+    # from sync, which only writes mapped names (bug hunt #14).
+    played_teams = set(history[cfg.COL_HOME]) | set(history[cfg.COL_AWAY])
+    promoted = {t for f in round_fx for t in (f.home, f.away)} - played_teams
+    preds = (
+        predict_fixtures(round_fx, round_dates, bundle=bundle, promoted=promoted)
+        if round_fx
+        else []
+    )
     next_keys = {(p.date, p.home, p.away): i for i, p in enumerate(preds)}
     log_rows = _log_rows(build_accuracy_view())
     standings = _standings(history, season, elo)

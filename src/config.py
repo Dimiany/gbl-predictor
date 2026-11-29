@@ -184,6 +184,10 @@ def team_name(team: str, lang: str = "el") -> str:
 
 
 SITE_URL: str = "https://tipoff.gr"
+# Cloudflare Web Analytics (29/11/2026, user's account): cookieless visit counts, so no
+# consent banner. Live site only. The token is public by design (it ships in every page).
+CLOUDFLARE_ANALYTICS_TOKEN: str = "594e19fad88b475f9df634417a59708b"
+CLOUDFLARE_BEACON_URL: str = "https://static.cloudflareinsights.com/beacon.min.js"
 # Share card (Open Graph image) shipped next to index.html; 1200x630.
 SHARE_CARD_FILE: str = "og-card.jpg"
 

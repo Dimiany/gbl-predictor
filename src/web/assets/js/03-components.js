@@ -94,7 +94,7 @@ function tabs(id, items, initial, urlFor) {
 const PAGE_SIZES = [20, 40, 60];
 function table(cols, rows, opts = {}) {
   let sortIdx = opts.sortIdx ?? -1, dir = opts.dir ?? 1, page = 0;
-  let size = PAGE_SIZES.includes(+localStorage.getItem('gbl-page-size')) ? +localStorage.getItem('gbl-page-size') : PAGE_SIZES[0];
+  let size = PAGE_SIZES.includes(+store.get('gbl-page-size')) ? +store.get('gbl-page-size') : PAGE_SIZES[0];
   const paged = opts.paged && rows.length > PAGE_SIZES[0];
   const wrap = h('div', {class: 'table-wrap' + (opts.cards ? ` cards-sm cards-${opts.cards}` : '') + (opts.center ? ' t-center' : '') + (opts.repeatHeader ? ' repeat-header-table' : '')});
   const pager = h('div', {class: 'pager', role: 'navigation', 'aria-label': T('Σελίδες πίνακα', 'Table pages')});
@@ -105,7 +105,7 @@ function table(cols, rows, opts = {}) {
   new ResizeObserver(edge).observe(wrap);
   /** Go to another page (or page size) and bring the table's top into view. */
   function turn(to, newSize) {
-    if (newSize) { size = newSize; localStorage.setItem('gbl-page-size', String(size)); }
+    if (newSize) { size = newSize; store.set('gbl-page-size', String(size)); }
     page = to; draw(); afterRender(wrap);
     const top = wrap.getBoundingClientRect().top;
     if (top < 70) window.scrollBy({top: top - 90, behavior: REDUCED_MOTION ? 'auto' : 'smooth'});
@@ -133,7 +133,8 @@ function table(cols, rows, opts = {}) {
     const data = rows.slice();
     if (sortIdx >= 0 && cols[sortIdx].sort) {
       const f = cols[sortIdx].sort;
-      data.sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
+      // Text sorts like a dictionary (Άρης next to ΑΕΚ, ΠΑΟΚ after Παναθηναϊκός), numbers by value.
+      data.sort((a, b) => { const x = f(a), y = f(b); return (typeof x === 'string' && typeof y === 'string' ? collate(x, y) : x < y ? -1 : x > y ? 1 : 0) * dir; });
     }
     if (paged) drawPager(data.length);
     const bindSort = (th, i) => {
@@ -166,8 +167,11 @@ function table(cols, rows, opts = {}) {
     let lastKey = null;
     const body = data.length
       ? visible.flatMap(r => {
-        const row = h('tr', {class: opts.rowClass ? opts.rowClass(r) : null}, cols.map(c => h('td', {class: cellClass(c, c.num ? 'num' : ''),
-          'data-label': c.cap ? (typeof c.cap === 'string' ? c.cap : c.label) : null}, c.render(r))));
+        const row = h('tr', {class: opts.rowClass ? opts.rowClass(r) : null}, cols.map(c => {
+          const content = c.render(r), empty = content == null || content === '';
+          // A phone card shows the caption above the value: none for an empty cell.
+          return h('td', {class: cellClass(c, c.num ? 'num' : ''), 'data-label': c.cap && !empty ? (typeof c.cap === 'string' ? c.cap : c.label) : null}, content);
+        }));
         if (!grouped) return [row];
         const g = opts.group.of(r);
         if (g.key === lastKey) return [row];
@@ -233,7 +237,7 @@ function confBadge(prob) {
 
 // ---------------------------------------------------------------- probability bar
 function probBar(p, cls = 'prob') {
-  const hp = Math.round(p.p * 100), ap = 100 - hp, homeFav = p.p >= 0.5;
+  const [hp, ap] = splitPct(p.p), homeFav = p.p >= 0.5;
   return h('div', {class: cls, role: 'img', tabindex: 0, 'aria-label': T(`Πιθανότητα νίκης: ${tn(p.home)} ${hp}%, ${tn(p.away)} ${ap}%`, `Win probability: ${tn(p.home)} ${hp}%, ${tn(p.away)} ${ap}%`)},
     h('div', {class: 'seg ' + (homeFav ? 'accent' : 'track'), 'data-w': `${hp}%`}),
     h('div', {class: 'seg ' + (homeFav ? 'track' : 'accent'), 'data-w': `${ap}%`}));
@@ -241,7 +245,7 @@ function probBar(p, cls = 'prob') {
 
 // ---------------------------------------------------------------- prediction card (upcoming)
 function predCard(p) {
-  const homeFav = p.p >= 0.5, hp = Math.round(p.p * 100), ap = 100 - hp;
+  const homeFav = p.p >= 0.5, [hp, ap] = splitPct(p.p);
   const bar = hover(probBar(p), () => [
     {text: `${tn(p.w)} ${Math.max(hp, ap)}%`},
     {text: T(`Το μοντέλο εκτιμά ότι η ομάδα ${tn(p.w)} έχει περίπου ${Math.round(Math.max(hp, ap) / 10)} στις 10 πιθανότητες να κερδίσει.`,
@@ -333,7 +337,7 @@ function hero(p) {
   const nr = D.next, conf = confidentPicks(), hits = conf.filter(g => outcome(g).ok).length;
   const copy = h('div', null,
     h('div', {class: 'eyebrow'}, h('span', {class: 'live-dot'}), `Stoiximan GBL · ${season}`),
-    h('h1', null, nr.length ? T(`${roundNo}η αγωνιστική`, `Round ${roundNo}`) : `Basket League ${season}`),
+    h('h1', null, nr.length ? nextRoundLabel() : `Basket League ${season}`),
     h('p', {class: 'hero-sub'}, nr.length
       ? `${nextRoundDates()} · ${nGames(nr.length)}`
       : T(`Ενημέρωση ${D.updated}`, `Updated ${D.updated}`)),
@@ -346,7 +350,7 @@ function hero(p) {
         h('small', null, T(`αγώνες όπου το μοντέλο έδινε ${HIT_THRESHOLD * 100}% και πάνω`, `games where the model gave ${HIT_THRESHOLD * 100}% or more`))) : null));
   const inner = h('div', {class: 'banner-inner'}, copy);
   if (p) {
-    const homeFav = p.p >= 0.5, hp = Math.round(p.p * 100);
+    const homeFav = p.p >= 0.5, [hp, ap] = splitPct(p.p);
     inner.append(tilt(h('div', {class: 'feature'},
       h('div', {class: 'feature-when'}, h('b', null, isFocus(p.home, p.away) ? T('★ Η ομάδα σας', '★ Your team') : T('Πρώτος αγώνας', 'First game')), h('span', null, `${dayLabel(p.d)} · ${p.t || ''}`)),
       h('div', {class: 'feature-match'},
@@ -356,7 +360,7 @@ function hero(p) {
           h('div', {class: 'feature-score'}, h('span', null, p.phs), h('span', {class: 'dash'}, '–'), h('span', null, p.pas))),
         h('a', {class: 'feature-team' + (homeFav ? '' : ' fav'), href: teamHref(p.away)}, crest(p.away, 56), h('span', null, tn(p.away)))),
       probBar(p, 'prob-hero'),
-      h('div', {class: 'prob-labels'}, h('span', null, hp + '%'), h('span', null, T('πιθανότητα νίκης', 'win probability')), h('span', null, (100 - hp) + '%'))), 4));
+      h('div', {class: 'prob-labels'}, h('span', null, hp + '%'), h('span', null, T('πιθανότητα νίκης', 'win probability')), h('span', null, ap + '%'))), 4));
   }
   return h('section', {class: 'banner hero'}, h('div', {class: 'ball', 'aria-hidden': 'true'}), inner);
 }

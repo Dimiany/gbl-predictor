@@ -43,7 +43,7 @@ function eloAt(team, t) {
 /** Elo over time: `team` in the accent colour, everyone else as grey context. */
 function eloLines(host, team) {
   host.replaceChildren();
-  const W = Math.max(host.clientWidth, 300), H = 280, m = {l: 40, r: 78, t: 18, b: 26};
+  const W = Math.max(host.clientWidth, 300), H = 280, m = {l: 40, r: 48, t: 18, b: 26};
   const svg = s('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': T(`Εξέλιξη Elo, ${tn(team)}`, `Elo over time, ${tn(team)}`)}, host);
   const all = Object.values(D.elo_history).flat(2);
   // Ordinal x: one slot per game day so summers don't eat the width; 3-slot gap per new season.
@@ -83,7 +83,8 @@ function eloLines(host, team) {
   const last = fsegs.length ? fsegs[fsegs.length - 1].slice(-1)[0] : null;
   if (last) {
     s('circle', {cx: sx(last[0]), cy: sy(last[1]), r: 4.5, class: 'end-dot'}, svg);
-    stext(svg, sx(last[0]) + 8, sy(last[1]) + 4, `${tn(team)} ${Math.round(last[1])}`, {style: 'fill:var(--text-primary);font-weight:700'});
+    // Only the number: the team is in the heading, and a long name would push the number off the panel.
+    stext(svg, sx(last[0]) + 8, sy(last[1]) + 4, String(Math.round(last[1])), {style: 'fill:var(--text-primary);font-weight:700'});
   }
   const cross = s('line', {y1: m.t, y2: H - m.b, class: 'crosshair', visibility: 'hidden'}, svg);
   const overlay = s('rect', {x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent'}, svg);
@@ -119,14 +120,16 @@ function calibration(host, games) {
   const bins = calibrationBins(games);
   const W = Math.max(host.clientWidth, 280), H = Math.min(300, W * 0.78), m = {l: 44, r: 20, t: 12, b: 36};
   const svg = s('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': T('Βαθμονόμηση πιθανοτήτων', 'Probability calibration')}, host);
-  const sx = v => m.l + (v - 0.5) / 0.5 * (W - m.l - m.r), sy = v => m.t + (1 - v) / 0.6 * (H - m.t - m.b);
-  [0.4, 0.6, 0.8, 1.0].forEach(v => { s('line', {x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: 'grid'}, svg); stext(svg, m.l - 6, sy(v) + 4, pct(v), {'text-anchor': 'end', class: 'axis-label'}); });
+  // The y axis starts at 40%, or lower (in steps of 20%) when a bin really is lower: never clamp a dot.
+  const lo = Math.min(0.4, Math.floor(Math.min(...bins.map(b => b.won / b.n), 1) * 5) / 5);
+  const sx = v => m.l + (v - 0.5) / 0.5 * (W - m.l - m.r), sy = v => m.t + (1 - v) / (1 - lo) * (H - m.t - m.b);
+  [0, 0.2, 0.4, 0.6, 0.8, 1.0].filter(v => v >= lo - 1e-9).forEach(v => { s('line', {x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: 'grid'}, svg); stext(svg, m.l - 6, sy(v) + 4, pct(v), {'text-anchor': 'end', class: 'axis-label'}); });
   [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(v => stext(svg, sx(v), H - 18, pct(v), {'text-anchor': 'middle', class: 'axis-label'}));
   stext(svg, (m.l + W - m.r) / 2, H - 2, T('πιθανότητα που έδωσε το μοντέλο στο φαβορί', 'probability the model gave the favourite'), {'text-anchor': 'middle', class: 'axis-label'});
   s('line', {x1: sx(0.5), y1: sy(0.5), x2: sx(1), y2: sy(1), class: 'diag'}, svg);
   stext(svg, sx(0.6) + 6, sy(0.6) + 16, T('τέλεια βαθμονόμηση', 'perfect calibration'), {class: 'axis-label'});
   bins.forEach(b => {
-    const px = b.sp / b.n, py = Math.max(0.4, b.won / b.n);
+    const px = b.sp / b.n, py = b.won / b.n;
     s('circle', {cx: sx(px), cy: sy(py), r: 5, class: 'cal-dot'}, svg);
     stext(svg, sx(px) + 9, sy(py) + 4, String(b.n), {class: 'axis-label'});
     hover(s('circle', {cx: sx(px), cy: sy(py), r: 14, fill: 'transparent', tabindex: 0}, svg),

@@ -238,7 +238,9 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   360 px with CDP mobile emulation; nothing may overflow sideways.
 - DOM via `h()` / `s()` (text nodes only, never innerHTML with data). The CSP
   allows scripts only from our own files (`script-src 'self'`): no inline
-  scripts or handlers, no eval, no external scripts. Images: our own files
+  scripts or handlers, no eval, no external scripts (one exception, live site only: the
+  Cloudflare Web Analytics beacon, `render.analytics_tag`, cookieless so no consent banner;
+  user's account since 29/11/2026, stats at dash.cloudflare.com → Web Analytics). Images: our own files
   (crests, icons) or data URIs. Network: same origin + Firestore only.
 - Site-mode flags in `01-core.js`: `SITE`, `PUBLIC`, `SERVED`. Anything that needs
   the local server must check `SERVED`; public-only text checks `PUBLIC`.
@@ -391,6 +393,22 @@ When the user says "στήσε το περιβάλλον" on another computer:
 6. Claude's memory (preferences, history) is per machine. Everything the next
    session needs must live in this file.
 Never work on two machines at once without `git pull` first.
+
+## Bug hunt 13/10/2026 (fixed 29/11/2026)
+
+The 35 bugs in branch `docs/bug-hunt-2026-10-13` were fixed in PRs #43 (visible: 1-13, 30),
+#45 (data/log safety: 14-29) and #46 (31-35); regression tests in `tests/test_bug_hunt.py`.
+Rules that came out of it:
+- Only games not started yet (`build.has_started`, Athens tip-off) are re-logged; a started
+  or past game keeps its pre-game row (`overwrite=False`). Live no-sync builds (push, manual
+  run without sync) log too, so a game-day change reaches the log.
+- `next_round` anchors on today: a past-dated fixture never becomes the next round.
+- A logged game played up to `POSTPONE_MAX_DAYS` (60) later is the same game, postponed; a
+  newer log row for the same pairing supersedes an older pending one.
+- Standings: regular season only (`data.regular_season`, double round-robin), ties on win %
+  broken by the games among the tied teams, like the official table. Verified 29/11/2026
+  against the official 2026/27 table (only difference: Olympiacos' point deduction).
+- The history's record counts pre-game rows only (user's call); retroactive ones are noted.
 
 ## Known limits
 

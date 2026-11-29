@@ -63,6 +63,10 @@ class Prediction:
     # Human-readable list of the adjustments that fed into margin_adjustment_applied
     # — e.g. ["PAOK -4: star guard ACL"]. Empty when no adjustments were active.
     adjustment_notes: list[str] = field(default_factory=list)
+    # Pre-game Elo of each side as the model saw it (incl. season carry-over and the
+    # promoted-team start), for the card's tooltip.
+    home_elo: float | None = None
+    away_elo: float | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -142,17 +146,25 @@ def next_round(
     fixtures: list[Fixture],
     dates: list[pd.Timestamp],
     window_days: int = cfg.NEXT_ROUND_WINDOW_DAYS,
+    today: pd.Timestamp | None = None,
 ) -> tuple[list[Fixture], list[pd.Timestamp]]:
-    """Keep only the next round: fixtures within ``window_days`` of the earliest one.
+    """Keep only the next round: fixtures within ``window_days`` of the earliest one
+    dated today or later (Athens).
 
     upcoming_fixtures.csv holds the whole remaining season. Predicting games
     months ahead is noise (form and rest days are stale by then), so the UI
-    and dashboard only score the round that's actually next.
+    and dashboard only score the round that's actually next. A fixture still
+    listed under a past date (a postponed game the API kept, or a result not in
+    yet) never becomes "the next round".
     """
-    if not fixtures:
+    if today is None:
+        today = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).tz_localize(None)
+    today = today.normalize()
+    future = [d for d in dates if d >= today]
+    if not future:
         return [], []
-    cutoff = min(dates) + pd.Timedelta(days=window_days)
-    kept = [(f, d) for f, d in zip(fixtures, dates, strict=True) if d <= cutoff]
+    cutoff = min(future) + pd.Timedelta(days=window_days)
+    kept = [(f, d) for f, d in zip(fixtures, dates, strict=True) if today <= d <= cutoff]
     return [f for f, _ in kept], [d for _, d in kept]
 
 
@@ -264,7 +276,10 @@ def load_adjustments(path: Path = cfg.ADJUSTMENTS_CSV) -> pd.DataFrame:
     # Parse dates. dayfirst=True for European dd/mm/yyyy input.
     # expires_date is optional (blank = never expires); we fill NaT with a
     # far-future date so the "is active?" comparison is simple.
-    df["effective_date"] = pd.to_datetime(df["effective_date"], dayfirst=True)
+    # A blank start date means "already in force" (bug hunt #21: it used to be ignored).
+    df["effective_date"] = pd.to_datetime(df["effective_date"], dayfirst=True).fillna(
+        pd.Timestamp("1900-01-01")
+    )
     df["expires_date"] = pd.to_datetime(
         df["expires_date"],
         dayfirst=True,
@@ -322,6 +337,11 @@ def load_rosters(path: Path = cfg.ROSTERS_CSV) -> pd.DataFrame:
     # someone actually fills in a player name.
     df = df.dropna(subset=["player"]).copy()
     df = df[df["player"].astype(str).str.strip() != ""]
+    # A named player without a tier (a filled-in stub row) counts as the default tier
+    # instead of crashing the build (bug hunt #20).
+    df["tier"] = df["tier"].where(
+        df["tier"].notna() & (df["tier"].astype(str).str.strip() != ""), cfg.DEFAULT_PLAYER_TIER
+    )
 
     # Reject unknown tiers up front — a typo like "starer" would silently
     # fall back to "rotation" otherwise. Better to fail with a clear message.
@@ -350,7 +370,9 @@ def load_absences(path: Path = cfg.ABSENCES_CSV) -> pd.DataFrame:
         )
 
     # dayfirst=True so "15/04/2026" reads as 15 April (European convention).
-    df["effective_date"] = pd.to_datetime(df["effective_date"], dayfirst=True)
+    df["effective_date"] = pd.to_datetime(df["effective_date"], dayfirst=True).fillna(
+        pd.Timestamp("1900-01-01")
+    )
     df["expires_date"] = pd.to_datetime(
         df["expires_date"],
         dayfirst=True,
@@ -574,6 +596,7 @@ def predict_fixtures(
     ]
     X = pd.DataFrame(feature_rows)
     margins, totals, win_probs = bundle.predict(X)
+    home_elos, away_elos = X["home_elo_pre"].to_numpy(), X["away_elo_pre"].to_numpy()
     # Plain Elo probability, shown next to the model's for comparison.
     win_probs_elo = X["home_win_prob_elo"].to_numpy()
 
@@ -582,13 +605,15 @@ def predict_fixtures(
     margin_rmse = bundle.metrics.get("margin_rmse", bundle.margin_sigma)
 
     results: list[Prediction] = []
-    for fixture, fixture_date, p_win, p_elo, margin, total in zip(
+    for fixture, fixture_date, p_win, p_elo, margin, total, elo_h, elo_a in zip(
         fixtures,
         fixture_dates,
         win_probs,
         win_probs_elo,
         margins,
         totals,
+        home_elos,
+        away_elos,
         strict=True,
     ):
         # Look up manual adjustments active on this fixture date. A negative
@@ -633,10 +658,30 @@ def predict_fixtures(
                 adjustment_notes=home_notes + away_notes,
                 time=fixture.time,
                 model_version=bundle.version,
+                home_elo=float(elo_h),
+                away_elo=float(elo_a),
             )
         )
 
     return results
+
+
+def override_problems(history: pd.DataFrame | None = None) -> list[str]:
+    """Team names in adjustments.csv / absences.csv that match no team.
+
+    Such a row is silently ignored by the prediction (bug hunt #21), so the
+    nightly health check reports it instead.
+    """
+    if history is None:
+        history = pd.read_csv(cfg.RAW_GAMES_CSV)
+    known = known_teams_from_history(history)
+    problems = []
+    for name, frame in (("adjustments.csv", load_adjustments()), ("absences.csv", load_absences())):
+        if frame.empty:
+            continue
+        for team in sorted(set(frame["team"].dropna().astype(str)) - known):
+            problems.append(f"{name}: unknown team {team!r}{_suggest_correction(team, known)}")
+    return problems
 
 
 def predictions_to_dataframe(preds: list[Prediction]) -> pd.DataFrame:

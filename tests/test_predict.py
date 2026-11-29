@@ -132,9 +132,21 @@ def test_next_round_keeps_only_fixtures_near_the_earliest():
 
     dates = [pd.Timestamp(d) for d in ["2026-10-11", "2026-10-10", "2026-10-17"]]
     fixtures = [Fixture(d.strftime("%d/%m/%Y"), "", "A", "B") for d in dates]
-    kept, kept_dates = next_round(fixtures, dates, window_days=4)
+    kept, kept_dates = next_round(fixtures, dates, window_days=4, today=pd.Timestamp("2026-10-01"))
     assert kept_dates == [pd.Timestamp("2026-10-11"), pd.Timestamp("2026-10-10")]
     assert len(kept) == 2
+
+
+def test_next_round_ignores_a_past_dated_fixture():
+    # Bug hunt #16: a postponed game still listed under its old date must not
+    # become the whole "next round".
+    from src.predict import Fixture, next_round
+
+    dates = [pd.Timestamp(d) for d in ["2026-10-11", "2026-10-17", "2026-10-18", "2026-10-25"]]
+    fixtures = [Fixture(d.strftime("%d/%m/%Y"), "", "A", "B") for d in dates]
+    _, kept = next_round(fixtures, dates, window_days=4, today=pd.Timestamp("2026-10-14"))
+    assert kept == [pd.Timestamp("2026-10-17"), pd.Timestamp("2026-10-18")]
+    assert next_round(fixtures[:1], dates[:1], today=pd.Timestamp("2026-10-14")) == ([], [])
 
 
 def test_next_round_empty():

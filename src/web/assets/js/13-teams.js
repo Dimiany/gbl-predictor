@@ -2,7 +2,7 @@
 
 function setFocus(team) {
   state.focus = team;
-  localStorage.setItem('gbl-focus', team);
+  store.set('gbl-focus', team);
   document.getElementById('focus').value = team;
   route(false);
 }
@@ -64,7 +64,8 @@ pages.team = ({name, tab}) => {
   if (!r) return [pageBanner(T('Δεν βρέθηκε η ομάδα', 'Team not found'), null, h('a', {class: 'btn btn-ghost', href: url('teams')}, T('← Όλες οι ομάδες', '← All teams')))];
   const games = played.filter(g => g.home === name || g.away === name);
   const thisSeason = games.filter(g => g.s === season), lastSeason = games.filter(g => g.s !== season);
-  const withPick = games.filter(g => g.pick), okN = withPick.filter(g => outcome(g).ok).length;
+  // The KPIs sit under the season heading: count this season only.
+  const withPick = thisSeason.filter(g => g.pick), okN = withPick.filter(g => outcome(g).ok).length;
   const hitsN = withPick.filter(g => outcome(g).hit).length;
   const remaining = D.upcoming.filter(u => u.home === name || u.away === name).length;
   return [
@@ -87,7 +88,7 @@ pages.team = ({name, tab}) => {
       {key: 'overview', label: T('Επισκόπηση', 'Overview'), render: () => [h('div', {class: 'grid-2'},
         h('section', {class: 'panel'}, sectionHead(T('Επόμενοι αγώνες', 'Upcoming games'), null, h('a', {href: teamHref(name, 'schedule')}, T('Όλοι →', 'All →'))), upcomingList(name, 6)),
         h('section', {class: 'panel'}, sectionHead(T('Εξέλιξη Elo', 'Elo over time'), T(`${tn(name)} με μπλε · οι υπόλοιπες με γκρι`, `${tn(name)} in blue · the rest in grey`), infoDot('elo')), h('div', {class: 'chart', 'data-chart': 'lines', 'data-team': name})))]},
-      {key: 'results', label: T('Αποτελέσματα', 'Results'), count: games.length, render: () => [
+      {key: 'results', label: T('Αποτελέσματα', 'Results'), count: thisSeason.length, render: () => [
         h('section', {class: 'panel'}, sectionHead(T('Αποτελέσματα ', 'Results ') + season, T('με την πρόβλεψη του μοντέλου', 'with the model\'s prediction')), resultsTable(thisSeason, {empty: T('Δεν έχει παίξει ακόμα.', 'No games yet.')})),
         lastSeason.length ? h('details', {class: 'panel'}, h('summary', null, T('Προηγούμενη σεζόν', 'Previous season') + ` · ${nGames(lastSeason.length)}`), resultsTable(lastSeason)) : null]},
       {key: 'schedule', label: T('Πρόγραμμα', 'Schedule'), count: remaining, render: () => [h('section', {class: 'panel'}, sectionHead(T('Όλο το πρόγραμμα', 'Full schedule')), upcomingList(name, 99))]},

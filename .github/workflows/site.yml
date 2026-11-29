@@ -77,12 +77,15 @@ jobs:
             python scripts/build_dashboard.py
             echo "built=true" >> "$GITHUB_OUTPUT"
           else
-            python scripts/build_dashboard.py --no-sync --no-log
+            # No API call, but the next round is still (re)logged for games not started
+            # yet: a game-day change (absence, adjustment, new code) must reach the log
+            # the history grades, not only the card (bug hunt #34).
+            python scripts/build_dashboard.py --no-sync
             echo "built=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Commit the new data
-        if: steps.build.outputs.built == 'true' && github.event_name != 'push'
+        if: steps.build.outputs.built == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

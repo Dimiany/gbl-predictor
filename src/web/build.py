@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -28,10 +29,19 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     """
     lines = []
     if pull:
+        before = _head()
         lines.append(pull_latest())
+        if _code_changed(before):
+            # The pull brought new Python code, but this process still runs the old
+            # modules: build in a fresh process instead of mixing old and new until
+            # the app restarts (bug hunt #35).
+            lines.append(_build_in_subprocess(log))
+            return "\n".join(lines)
     if sync:
         lines.append(safe_sync())
-    if sync or pull:
+    if (sync or pull) and not failed(lines):
+        # Only a successful pull/sync counts: after a failure the next launch retries
+        # instead of showing stale data for hours (bug hunt #23).
         cfg.LAST_SYNC_FILE.parent.mkdir(parents=True, exist_ok=True)
         cfg.LAST_SYNC_FILE.write_text(pd.Timestamp.now().isoformat(), encoding="utf-8")
     if sync or pull or not cfg.MODEL_FILE.exists():
@@ -40,13 +50,92 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
         bundle = PredictorBundle.load()
     data, preds = build_dashboard(bundle)
     if log:
-        append_predictions(preds)
+        # Only games not played yet may be re-logged with fresh numbers. A game dated
+        # before today keeps its pre-game row: after a failed sync it is still listed
+        # as upcoming, and overwriting it would turn a real pre-game prediction into a
+        # retroactive one for good (bug hunt #15).
+        now = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).tz_localize(None)
+        is_past = [has_started(p.date, p.time, now) for p in preds]
+        append_predictions([p for p, past in zip(preds, is_past, strict=True) if not past])
+        append_predictions(
+            [p for p, past in zip(preds, is_past, strict=True) if past], overwrite=False
+        )
+        # The site shows the log (Ιστορικό): rebuild so it includes what was just logged,
+        # or the history would trail the next-round card by a day.
+        data, preds = build_dashboard(bundle)
     out_dir = cfg.DASHBOARD_FILE.parent
     pages = write_pages(out_dir, render_site(data))
     addresses = [p.path for p in site_pages(data) + site_pages(data, lang="en")]
     write_site_files(out_dir, paths=addresses)
     lines.append(f"Site written: {pages} pages ({len(preds)} next-round prediction(s)).")
     return "\n".join(lines)
+
+
+def has_started(date: str, time: str, now: pd.Timestamp) -> bool:
+    """Whether a game (dd/mm/yyyy, "HH:MM" Athens or blank) has begun by ``now``.
+
+    Without a tip-off time the whole game day counts as not started: a game-day
+    change logged in the morning still reaches the log (bug hunt #34).
+    """
+    day = pd.to_datetime(date, dayfirst=True)
+    if not time:
+        return day < now.normalize()
+    hours, minutes = (int(x) for x in time.split(":")[:2])
+    return day + pd.Timedelta(hours=hours, minutes=minutes) <= now
+
+
+_code_marker: dict[str, bool] = {"stale": False}
+
+
+def _head() -> str:
+    try:
+        result = _git("rev-parse", "HEAD")
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def _code_changed(before: str) -> bool:
+    """Whether src/ changed between ``before`` and HEAD (or in an earlier pull)."""
+    after = _head()
+    if before and after and before != after:
+        try:
+            diff = _git("diff", "--name-only", before, after, "--", "src")
+        except (OSError, subprocess.TimeoutExpired):
+            diff = None
+        if diff is not None and diff.stdout.strip():
+            _code_marker["stale"] = True
+    return _code_marker["stale"]
+
+
+def _build_in_subprocess(log: bool) -> str:
+    args = [sys.executable, str(cfg.PROJECT_ROOT / "scripts" / "build_dashboard.py"), "--no-sync"]
+    if not log:
+        args.append("--no-log")
+    try:
+        result = subprocess.run(
+            args, cwd=cfg.PROJECT_ROOT, capture_output=True, text=True, timeout=600
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"Build: skipped — {exc}"
+    lines = (result.stdout or result.stderr).strip().splitlines()
+    status = next((x for x in reversed(lines) if x.startswith("Site written")), None)
+    if result.returncode != 0 or status is None:
+        return "Build: skipped — " + (lines[-1] if lines else "error")
+    return status + " (new code: restart the app when convenient)"
+
+
+def failed(lines: Iterable[str]) -> bool:
+    """Whether a status from update_site reports a failed pull or sync.
+
+    Only "Sync: skipped" / "Pull: skipped" mean failure: a successful sync can still
+    mention "tied game(s) skipped (retry next sync)" (bug hunt #25).
+    """
+    return any(
+        line.startswith(("Sync: skipped", "Pull: skipped", "Build: skipped"))
+        for text in lines
+        for line in text.splitlines()
+    )
 
 
 def write_pages(out_dir: Path, files: dict[str, str]) -> int:
@@ -165,6 +254,12 @@ def sync_due(
     horizon = today + pd.Timedelta(days=cfg.SYNC_LOG_LOOKAHEAD_DAYS)
     if any(today < d <= horizon for d in unlogged_dates):
         return "upcoming game not logged yet"
+    # No game known for the coming week (playoffs announced mid-week, a new season):
+    # look every other day instead of waiting for Monday (bug hunt #28). About 15
+    # extra syncs a month at most, well inside the free quota.
+    week = today + pd.Timedelta(days=7)
+    if not any(today <= d <= week for d in fixture_dates) and today.day_of_year % 2 == 0:
+        return "no fixture known for the coming week"
     return None
 
 
