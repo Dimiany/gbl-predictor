@@ -43,8 +43,13 @@ pages.match = ({key}) => {
         h('p', {class: 'foot-note'}, T(`Το μοντέλο περιμένει διαφορά ${signed(p.margin)} πόντων για τον γηπεδούχο. Συνήθως το τελικό αποτέλεσμα πέφτει μέσα σε ±${p.band} πόντους από αυτή.`,
           `The model expects a home margin of ${signed(p.margin)} points. The final margin usually lands within ±${p.band} points of it.`))))
     : h('section', {class: 'panel'}, sectionHead(T('Αποτέλεσμα και πρόβλεψη', 'Result and prediction'), T('η πρόβλεψη έγινε πριν από τον αγώνα', 'the prediction was made before the game'), infoDot('acc')), scoreBoxes(g));
+  const shareText = p
+    ? T(`${tn(home)} – ${tn(away)}: πρόβλεψη TipOff ${p.phs}–${p.pas}, ${tn(p.w)} ${pctProb(favProb(p))}`,
+      `${tn(home)} – ${tn(away)}: TipOff prediction ${p.phs}–${p.pas}, ${tn(p.w)} ${pctProb(favProb(p))}`)
+    : T(`${tn(home)} – ${tn(away)} ${g.hs}–${g.as}` + (g.pick ? ` · πρόβλεψη TipOff ${g.pick.phs}–${g.pick.pas} ${outcome(g).ok ? '✓' : '✗'}` : ''),
+      `${tn(home)} – ${tn(away)} ${g.hs}–${g.as}` + (g.pick ? ` · TipOff prediction ${g.pick.phs}–${g.pick.pas} ${outcome(g).ok ? '✓' : '✗'}` : ''));
   return [
-    pageBanner(`${tn(home)} – ${tn(away)}`, when),
+    pageBanner(`${tn(home)} – ${tn(away)}`, when, shareBar(shareText)),
     main,
     h('section', {class: 'panel'}, sectionHead(T('Μεταξύ τους', 'Head to head'), T('όλα τα παιχνίδια τους στα δεδομένα μας', 'all their games in our data')),
       meetings.length ? resultsTable(meetings) : h('p', {class: 'empty'}, T('Δεν έχουν αντιμετωπιστεί ακόμα στα δεδομένα μας.', 'They haven\'t met yet in our data.'))),

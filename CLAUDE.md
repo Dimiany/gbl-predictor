@@ -48,9 +48,15 @@ TipOff.bat                   .github/workflows/site.yml           Hosting: the b
   and comments the link; the user approves. Merging to `main` deploys live
   (site.yml on push, `--only hosting:gbl-predictor`). Live: https://gbl-predictor.web.app
 - Both workflows skip until the repo variable `FIREBASE_PROJECT_ID` exists.
-  Secrets: `RAPIDAPI_KEY`, `FIREBASE_SERVICE_ACCOUNT` (JSON). Variables:
-  `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FLASHSCORE_TOURNAMENT_TEMPLATE_ID`,
-  `FLASHSCORE_SEASON_ID`. Set them with `gh secret set` / `gh variable set`.
+  Secrets: `RAPIDAPI_KEY` only. Variables: `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`,
+  `FLASHSCORE_TOURNAMENT_TEMPLATE_ID`, `FLASHSCORE_SEASON_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`,
+  `GCP_SERVICE_ACCOUNT`. Set them with `gh secret set` / `gh variable set`.
+- Firebase deploys are keyless (29/11/2026): `google-github-actions/auth` with Workload
+  Identity Federation (pool/provider `github` in project `gbl-predictor`, condition
+  `assertion.repository == 'Dimiany/gbl-predictor'`) impersonates
+  `firebase-adminsdk-fbsvc@…`. The old JSON key and the `FIREBASE_SERVICE_ACCOUNT` secret were
+  deleted. Never create a new service-account key. Dependabot PRs skip the preview deploy.
+  `gcloud` is installed on the original machine (logged in with the user's Google account).
 - Free tiers only: Firebase Spark (no card), Actions minutes. Cloud Functions
   need the Blaze plan; ask the user before anything that requires it.
 
@@ -139,8 +145,7 @@ dashboard/, models/            generated, gitignored
 4. Keep it simple for ~180 rows: gradient boosting lost to the linear margin
    model on log-loss (05/10/2026). Prefer editing files over adding modules.
 5. `ruff check`, `ruff format --check` and `pytest` must all pass (CI).
-6. API keys and the Firebase service-account JSON live only in `.env` / GitHub
-   Secrets. Never print, hardcode or commit them. Delete a downloaded key file
+6. API keys live only in `.env` / GitHub Secrets (Firebase needs none: keyless). Never print, hardcode or commit them. Delete a downloaded key file
    once it's stored as a secret. Mock HTTP in tests (see `test_api_client.py`).
    The Firebase web `apiKey` and project ID are public by design; Firestore
    rules are the protection.
@@ -229,7 +234,8 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   this season's played games and the next round only (`render.season_matches`, JS `MATCHES`;
   same rule both sides). Each has its own title/description and a schema.org SportsEvent
   (`Page.ld`). The page (19-match.js): the prediction card + both teams today, or result vs
-  prediction once played, then every meeting in the data. Linked from prediction cards
+  prediction once played, then every meeting in the data. Share buttons in the banner
+  (`shareBar`: native share sheet, Viber, WhatsApp, Facebook, X, copy link; plain links only). Linked from prediction cards
   («Ανάλυση αγώνα»), schedule chips, result scores, the history date, the ticker and hall of
   fame. A logged prediction belongs to ONE game: closest within 3 days, else the first game of
   that pairing within 60 days after it (playoff series repeat a pairing; `data._games`).

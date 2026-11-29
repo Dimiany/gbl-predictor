@@ -15,6 +15,31 @@ function pageBanner(title, sub, extra, crumb) {
     extra || null));
 }
 
+// ---------------------------------------------------------------- share
+/** Share buttons for the current page: the phone's own share sheet where there is one,
+ *  Viber, WhatsApp, Facebook, X and copy link. Plain links to each app's public share
+ *  address: no scripts, no cookies, nothing loaded from them until the visitor clicks. */
+function shareBar(text) {
+  const link = (BRAND.url || location.origin) + location.pathname, enc = encodeURIComponent;
+  const out = (label, href, cls) => h('a', {class: `share-btn ${cls}`, href, target: '_blank', rel: 'noopener'}, label);
+  const copy = h('button', {type: 'button', class: 'share-btn', onclick: async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      showToast(T('Ο σύνδεσμος αντιγράφηκε.', 'Link copied.'), 'good', 2500);
+    } catch { showToast(link, null, 8000); }
+  }}, T('Αντιγραφή συνδέσμου', 'Copy link'));
+  const native = navigator.share
+    ? h('button', {type: 'button', class: 'share-btn share-native', onclick: () => navigator.share({title: document.title, text, url: link}).catch(() => {})}, T('Κοινοποίηση…', 'Share…'))
+    : null;
+  return h('div', {class: 'share-bar', role: 'group', 'aria-label': T('Κοινοποίηση της σελίδας', 'Share this page')},
+    native,
+    h('a', {class: 'share-btn viber', href: `viber://forward?text=${enc(`${text} ${link}`)}`}, 'Viber'),
+    out('WhatsApp', `https://wa.me/?text=${enc(`${text} ${link}`)}`, 'wa'),
+    out('Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(link)}`, 'fb'),
+    out('X', `https://x.com/intent/post?text=${enc(text)}&url=${enc(link)}`, 'x'),
+    copy);
+}
+
 // ---------------------------------------------------------------- metric info & KPI tiles
 /** ⓘ button: tooltip with the short explanation; click opens the full guide entry. */
 function infoDot(key) {
