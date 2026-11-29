@@ -340,6 +340,17 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   history (#33), standings data-scope note (#34), Greek/English copy polish with polite
   plural wording and plainer metric explanations (#35), GBL description on /about
   (#36, #38, #39).
+  On 29/11/2026 (all live): Greek team names + three batches of copy fixes (#41), stale
+  comments (#40), health alarm + pinned deps + Dependabot + legacy cleanup (#42), the 35 bug
+  hunt fixes (#43-#46), Cloudflare analytics (#44), keyless Firebase deploys (#48), stable log
+  timestamps (#49), season simulation + installable app (#50), «Πρόβλεψη TipOff» labels in the
+  schedule (#51), match pages (#52), share buttons (#53, #55), match share images (#54).
+- **Open: PR #56 `design/state-of-the-art`** (Inter, surfaces, system theme, view
+  transitions, touch polish), on the test site only, waiting for the user's OK. **PR #47**
+  (Dependabot: actions/checkout v7, setup-python v7) needs a rebase onto main, then CI.
+- Lighthouse mobile 29/11/2026 (live): performance 87 (was 96 on 12/10), a11y / best
+  practices / SEO 100. Total blocking time ~0.4 s: app.js renders the whole home page at
+  once. Next performance step: render below-the-fold home sections lazily.
 - Season simulation (`/standings/projections`) and the installable app (manifest + service
   worker), first built in PR #31, rebased onto main on 29/11/2026. The user confirmed
   `config.PLAYOFF_SPOTS` 8 and `RELEGATION_SPOTS` 1 (29/11/2026).
