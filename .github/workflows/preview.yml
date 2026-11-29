@@ -20,10 +20,13 @@ concurrency:
 permissions:
   contents: read
   pull-requests: write
+  id-token: write  # keyless sign-in to Google Cloud (Workload Identity Federation)
 
 jobs:
   preview:
-    if: vars.FIREBASE_PROJECT_ID != ''
+    # Dependabot PRs get no Firebase access (GitHub's rule for bot PRs): CI tests them,
+    # the test site is skipped.
+    if: vars.FIREBASE_PROJECT_ID != '' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -49,20 +52,22 @@ jobs:
       - name: Build the page (no API, no logging)
         run: python scripts/build_dashboard.py --no-sync --no-log
 
+      - name: Sign in to Google Cloud (keyless, short-lived token, no stored key)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
       - name: Publish to the test site
         env:
-          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           TEST_SITE: gbl-predictor-test
         run: |
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
-          printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
           fb() { npx --yes firebase-tools@15 "$@" --project "$FIREBASE_PROJECT_ID" --non-interactive; }
           # First run only: create the second Hosting site (free on the Spark plan).
           fb hosting:sites:get "$TEST_SITE" > /dev/null 2>&1 || fb hosting:sites:create "$TEST_SITE"
           fb deploy --only "hosting:$TEST_SITE" --message "PR #$PR"
-          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
           url="https://$TEST_SITE.web.app"
           body="🔎 **Δοκιμαστικό site:** $url
 

@@ -8,8 +8,9 @@
 # GitHub Actions owns sync + prediction logging; the desktop app pulls the
 # result (GBL_CLOUD_SYNC=1 in its .env). Skipped until Firebase is configured.
 #
-# Repository secrets:   RAPIDAPI_KEY, FIREBASE_SERVICE_ACCOUNT (service-account JSON)
-# Repository variables: FIREBASE_PROJECT_ID, FIREBASE_API_KEY,
+# Repository secrets:   RAPIDAPI_KEY (Firebase needs no secret: keyless sign-in, see below)
+# Repository variables: FIREBASE_PROJECT_ID, FIREBASE_API_KEY, GCP_WORKLOAD_IDENTITY_PROVIDER,
+#                       GCP_SERVICE_ACCOUNT,
 #                       FLASHSCORE_TOURNAMENT_TEMPLATE_ID, FLASHSCORE_SEASON_ID
 
 name: Site
@@ -35,6 +36,7 @@ concurrency:
 
 permissions:
   contents: write
+  id-token: write  # keyless sign-in to Google Cloud (Workload Identity Federation)
 
 jobs:
   publish:
@@ -99,19 +101,21 @@ jobs:
             git push
           fi
 
+      - name: Sign in to Google Cloud (keyless, short-lived token, no stored key)
+        if: steps.build.outputs.built == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
       - name: Publish to Firebase
         if: steps.build.outputs.built == 'true'
-        env:
-          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
-          printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
           # Only the live site: firebase.json also defines the test site (preview.yml).
           targets=hosting:gbl-predictor
           if [ "${{ github.event_name }}" = "push" ]; then targets=$targets,firestore:rules; fi
           npx --yes firebase-tools@15 deploy --only "$targets" \
             --project "$FIREBASE_PROJECT_ID" --non-interactive
-          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"
 
       - name: Data health check (a red run emails the owner)
         # Last step, so a stale-data alarm never blocks the publish above.
