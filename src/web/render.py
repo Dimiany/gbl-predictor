@@ -102,6 +102,7 @@ def content_security_policy(mode: str | None = None) -> str:
             script,
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data:",
+            "font-src 'self'",
             connect,
             "manifest-src 'self'",
             "worker-src 'self'",
@@ -779,7 +780,7 @@ def render_page(
         return en if lang == "en" else el
 
     return f"""<!doctype html>
-<html lang="{lang}" data-theme="dark">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -790,12 +791,15 @@ def render_page(
 {icon_links()}
 {share_meta(page, mode, lang) if found else ""}
 {structured_data(page, labels, lang) if found else ""}
+<meta name="theme-color" content="#0b1647">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/app.css">
 <script src="/{"data-en.js" if lang == "en" else "data.js"}" defer></script>
 <script src="/app.js" defer></script>{analytics_tag(mode)}
 </head>
 <body>
 <div class="viz-root">
+  <a class="skip-link" href="#app">{t("Μετάβαση στο περιεχόμενο", "Skip to content")}</a>
   <header class="site-head">
     <a class="brand" href="{page_path("home", lang=lang)}" aria-label="{name}, {t("αρχική", "home")}"><span class="brand-badge" aria-hidden="true"><img src="/favicon.svg" alt=""></span><span class="brand-text"><b>{name}</b><small>{tagline}</small></span></a>
     <nav id="nav" aria-label="{t("Κύρια πλοήγηση", "Main navigation")}">{static_nav(page.path, lang)}</nav>

@@ -283,6 +283,14 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   hash of app.css/app.js/data*.js, never `/api/`). Registered by 90-app.js on the
   public site over https only: the desktop app must never cache. Icons `icon-192/512.png`
   are rasterised from favicon.svg (headless Edge); regenerate them if the favicon changes.
+- Design system (29/11/2026, branch `design/state-of-the-art`): Inter, self-hosted
+  (`assets/fonts/inter.woff2`, Latin + Greek subset, weights 400-800, 42 KB, OFL; rebuild with
+  fonttools `varLib.instancer wght=400:800 opsz=drop` + `pyftsubset --flavor=woff2`), preloaded,
+  CSP `font-src 'self'`. Tokens `--font`, `--r-sm/md/lg`, `--sheen` + `--hairline` on surfaces.
+  Theme follows the system until the visitor presses the sun/moon button (no data-theme in the
+  HTML; every light rule is mirrored inside `@media (prefers-color-scheme: light)` for
+  `:root:not([data-theme="dark"])`). Page changes cross-fade (View Transitions). Hover lifts only
+  with `(hover:hover)`; 40px targets on `(pointer:coarse)`.
 - Every metric shown gets an entry in `02-metrics.js` (ⓘ tooltip + guide card).
 - Every section gets a `sectionHead(title, plain-Greek explanation)`; the user asked
   for explanatory headings. The footer carries only the user-approved disclaimer
@@ -304,6 +312,11 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   is «Playoffs». Verified against 2025/26 (13 teams, byes: 26 rounds) and 2026/27.
 - `/teams` is ordered by Elo, not by the table (user's call, 12/10/2026): each card shows
   `#n Elo 1713` plus the league position in small print, under a short "what is Elo" panel.
+- Home "story" paragraphs (user's request, 30/11/2026): five short blocks between the home
+  sections (who we are, what TipOff does, transparency, numbers not betting, open method),
+  alternating left/right and sliding in from their side (`STORIES` / `story(i)` in
+  10-home.js, `.story` in app.css). Text written by Claude and accepted by the user; facts
+  only, no invented people or claims.
 - `tests/test_web.py` runs `node --check` on the bundle and checks the CSP, the
   addresses (unique, titled, same slug rule in Python and JS), the local server's
   clean addresses, site modes and rules/form consistency.
@@ -332,6 +345,17 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   history (#33), standings data-scope note (#34), Greek/English copy polish with polite
   plural wording and plainer metric explanations (#35), GBL description on /about
   (#36, #38, #39).
+  On 29/11/2026 (all live): Greek team names + three batches of copy fixes (#41), stale
+  comments (#40), health alarm + pinned deps + Dependabot + legacy cleanup (#42), the 35 bug
+  hunt fixes (#43-#46), Cloudflare analytics (#44), keyless Firebase deploys (#48), stable log
+  timestamps (#49), season simulation + installable app (#50), «Πρόβλεψη TipOff» labels in the
+  schedule (#51), match pages (#52), share buttons (#53, #55), match share images (#54).
+- **Open: PR #56 `design/state-of-the-art`** (Inter, surfaces, system theme, view
+  transitions, touch polish), on the test site only, waiting for the user's OK. **PR #47**
+  (Dependabot: actions/checkout v7, setup-python v7) needs a rebase onto main, then CI.
+- Lighthouse mobile 29/11/2026 (live): performance 87 (was 96 on 12/10), a11y / best
+  practices / SEO 100. Total blocking time ~0.4 s: app.js renders the whole home page at
+  once. Next performance step: render below-the-fold home sections lazily.
 - Season simulation (`/standings/projections`) and the installable app (manifest + service
   worker), first built in PR #31, rebased onto main on 29/11/2026. The user confirmed
   `config.PLAYOFF_SPOTS` 8 and `RELEGATION_SPOTS` 1 (29/11/2026).

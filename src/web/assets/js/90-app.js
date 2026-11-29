@@ -54,14 +54,18 @@ function parseRoute() {
 /** Go to an address inside the site without reloading the page. */
 function go(path) {
   if (path !== location.pathname + location.search) history.pushState(null, '', path);
-  route(true);
+  // Cross-fade to the new page where the browser supports it (and motion is welcome).
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.startViewTransition(() => route(true, true));
+  } else route(true);
 }
 
-function route(scrollTop) {
+function route(scrollTop, viewTransition = false) {
   hideTip();
   const r = parseRoute();
   app.replaceChildren(...[].concat(pages[r.page](r)).filter(Boolean));
-  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  app.classList.remove('enter');
+  if (!viewTransition) { void app.offsetWidth; app.classList.add('enter'); }
   const active = r.page === 'team' ? 'teams' : r.page === 'match' ? 'predictions' : r.page;
   document.querySelectorAll('#nav a, .tabbar a, .sheet a').forEach(a => {
     const on = a.dataset.k === active;
@@ -73,7 +77,7 @@ function route(scrollTop) {
   document.querySelectorAll('a[hreflang]').forEach(a => { a.href = otherLanguagePath(); });
   applyMeta(r.page === 'notfound' ? T(`Η σελίδα δεν βρέθηκε · ${BRAND.name}`, `Page not found · ${BRAND.name}`) : `${r.name ? tn(r.name) : BRAND.name} · ${BRAND.name}`);
   afterRender(app);
-  if (scrollTop) window.scrollTo({top: 0});
+  if (scrollTop) window.scrollTo({top: 0, behavior: 'instant'});
 }
 
 // ---------------------------------------------------------------- header
@@ -130,13 +134,34 @@ const focusSel = document.getElementById('focus');
 focusSel.replaceChildren(...teamOptions().map(([t, label]) => h('option', {value: t, selected: t === state.focus}, label)));
 focusSel.addEventListener('change', e => setFocus(e.target.value));
 
-// Theme: dark by default; the toggle wins and is remembered.
-root.dataset.theme = store.get('gbl-theme') || 'dark';
-document.getElementById('theme').addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+// Theme: the visitor's system setting (CSS prefers-color-scheme) until they press ◐; their
+// choice is then remembered. A remembered choice is applied here, before anything is drawn.
+const systemLight = matchMedia('(prefers-color-scheme: light)');
+const savedTheme = store.get('gbl-theme');
+if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+const currentTheme = () => root.dataset.theme || (systemLight.matches ? 'light' : 'dark');
+const themeBtn = document.getElementById('theme');
+/** Sun in the dark theme (press for light), moon in the light one. */
+function paintThemeButton() {
+  const dark = currentTheme() === 'dark';
+  const svg = s('svg', {viewBox: '0 0 24 24', width: 18, height: 18, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round'});
+  if (dark) {
+    s('circle', {cx: 12, cy: 12, r: 4}, svg);
+    ['M12 2v2', 'M12 20v2', 'M4.9 4.9l1.4 1.4', 'M17.7 17.7l1.4 1.4', 'M2 12h2', 'M20 12h2', 'M4.9 19.1l1.4-1.4', 'M17.7 6.3l1.4-1.4'].forEach(d => s('path', {d}, svg));
+  } else s('path', {d: 'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z'}, svg);
+  themeBtn.replaceChildren(svg);
+  themeBtn.setAttribute('aria-label', dark ? T('Φωτεινό θέμα', 'Light theme') : T('Σκοτεινό θέμα', 'Dark theme'));
+  themeBtn.title = themeBtn.getAttribute('aria-label');
+}
+paintThemeButton();
+themeBtn.addEventListener('click', () => {
+  root.dataset.theme = currentTheme() === 'dark' ? 'light' : 'dark';
   store.set('gbl-theme', root.dataset.theme);
+  paintThemeButton();
   drawCharts(app);
 });
+// Following the system: redraw the charts (their colours come from CSS) when it switches.
+systemLight.addEventListener?.('change', () => { if (!root.dataset.theme) { paintThemeButton(); drawCharts(app); } });
 
 // Refresh: sync + retrain + predict + rebuild through scripts/serve.py.
 // The public site updates itself (GitHub Actions), so it has no Refresh button.

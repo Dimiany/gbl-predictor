@@ -1,5 +1,10 @@
-/* TipOff — site styles. Inlined into dashboard/index.html by src/web/render.py.
-   Dark is the default theme; [data-theme="light"] on <html> switches to light.
+/* TipOff — site styles. Bundled into app.css by src/web/render.py.
+   Theme: the visitor's system setting (prefers-color-scheme) until they pick one with the
+   ◐ button, which sets [data-theme] on <html>. Every light rule below exists twice: for
+   [data-theme="light"] and, inside @media (prefers-color-scheme: light), for no choice.
+
+   Type: Inter (self-hosted, Latin + Greek subset, weights 400-800, assets/fonts, OFL),
+   then the system font while it loads (font-display: swap).
    Chart colours (--accent / --neg) are validated with the dataviz palette checker
    against --surface-1 in each theme; don't change them without re-validating. */
 
@@ -12,7 +17,12 @@
   --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.25);
   --accent:#4f8cff;--accent-strong:#8fb4ff;--accent-track:#22357a;--accent-wash:rgba(79,140,255,.13);
   --neg:#e66767;--context:#38426e;--good:#0ca30c;--good-text:#35c935;--bad:#e66767;--bad-text:#ff8a8a;
-  --crest-bg:#fff;--glow:rgba(62,190,223,.35)}
+  --crest-bg:#fff;--glow:rgba(62,190,223,.35);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r-sm:10px;--r-md:14px;--r-lg:20px;
+  /* Surfaces catch a little light at the top edge (dark theme only). */
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 160px);
+  --hairline:inset 0 1px 0 rgba(255,255,255,.055)}
 :root[data-theme="light"] .viz-root{color-scheme:light;
   --page:#f2f4f9;--surface-1:#ffffff;--surface-2:#f4f6fb;--surface-3:#e9edf7;
   --text-primary:#0d1433;--text-secondary:#4a5272;--muted:#7c839e;
@@ -20,13 +30,21 @@
   --shadow:0 1px 2px rgba(15,29,88,.05),0 8px 24px rgba(15,29,88,.06);
   --accent:#0033ff;--accent-strong:#0029cc;--accent-track:#d3dcff;--accent-wash:rgba(0,51,255,.06);
   --neg:#e34948;--context:#c6cbdb;--good-text:#006300;--bad:#d03b3b;--bad-text:#b42626;
-  --gold-wash:rgba(245,197,66,.16);--crest-bg:transparent;--glow:rgba(0,51,255,.18)}
+  --gold-wash:rgba(245,197,66,.16);--crest-bg:transparent;--glow:rgba(0,51,255,.18);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 120px);--hairline:inset 0 1px 0 #fff}
+
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 800;font-display:swap;
+  src:url("/fonts/inter.woff2") format("woff2")}
 
 *{box-sizing:border-box}
 html,body{margin:0}
-html{scroll-padding-top:80px}
+html{scroll-padding-top:80px;accent-color:var(--brand-cyan,#3ebedf);scrollbar-color:#333d6b #060b20;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root[data-theme="light"]{scrollbar-color:#c6cbdb #f2f4f9}
 .viz-root{min-height:100vh;background:var(--page);color:var(--text-primary);overflow-x:hidden;
-  font:14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+  font:14px/1.55 var(--font);font-optical-sizing:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;display:flex;flex-direction:column}
+h1,h2,h3,.hero-sub,.lede{text-wrap:balance}
+p{text-wrap:pretty}
 a{color:inherit;text-decoration:none}
 button{font:inherit}
 :focus-visible{outline:2px solid var(--brand-cyan);outline-offset:2px;border-radius:4px}
@@ -41,8 +59,8 @@ a.tlink:hover .tname{background-size:100% 1px}
 
 /* ---------------------------------------------------------------- header */
 .site-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:0 clamp(16px,4vw,40px);height:64px;
-  background:linear-gradient(90deg,rgba(6,11,36,.92),rgba(26,45,111,.92));backdrop-filter:blur(12px) saturate(1.3);color:#fff;
-  border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 4px 24px rgba(0,0,0,.25)}
+  background:linear-gradient(90deg,rgba(6,11,36,.94),rgba(26,45,111,.93));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 28px rgba(0,0,0,.22);view-transition-name:site-head}
 .scroll-progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);
   background:linear-gradient(90deg,var(--brand-cyan),var(--brand-blue))}
 .brand{display:flex;align-items:center;gap:11px;white-space:nowrap}
@@ -66,7 +84,7 @@ nav a.active::after{transform:scaleX(1)}
 .lang-switch:hover{background:rgba(255,255,255,.12);border-color:#fff}
 .flag{width:21px;height:14px;border-radius:2px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.35);flex:none}
 .focus-pick{display:flex;gap:8px;align-items:center;color:rgba(255,255,255,.7);font-size:12.5px}
-select,.btn,.icon-btn{font:inherit;font-size:13px;border-radius:10px;padding:7px 11px;cursor:pointer}
+select,.btn,.icon-btn{font:inherit;font-size:13px;border-radius:var(--r-sm);padding:7px 11px;cursor:pointer}
 select{color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border)}
 .site-head select,.site-head .icon-btn{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18)}
 .site-head select option{color:#0d1433}
@@ -93,10 +111,10 @@ select{color:var(--text-primary);background:var(--surface-1);border:1px solid va
 @media (max-width:1180px){.site-head{flex-wrap:wrap;height:auto;padding-top:8px;gap:8px}.focus-pick span{display:none}nav{order:3;flex-basis:100%;height:44px}.head-tools{margin-left:auto}}
 
 /* ---------------------------------------------------------------- layout */
-main{width:100%;max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 56px;display:flex;flex-direction:column;gap:30px;outline:none;flex:1}
-h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.12}
-h2{margin:0;font-size:17.5px;font-weight:750;letter-spacing:-.005em}
-h3{margin:0 0 6px;font-size:15px;font-weight:700}
+main{width:100%;max-width:1240px;margin:0 auto;padding:28px clamp(16px,4vw,40px) 64px;display:flex;flex-direction:column;gap:clamp(24px,2.6vw,34px);outline:none;flex:1}
+h1{margin:0;font-size:clamp(26px,1.6vw + 18px,36px);font-weight:800;letter-spacing:-.028em;line-height:1.1}
+h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.018em}
+h3{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.01em}
 .sub{color:var(--text-secondary);font-size:13px}
 .muted{color:var(--muted)} .small{font-size:12px} .strong{font-weight:700}
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
@@ -106,7 +124,7 @@ h3{margin:0 0 6px;font-size:15px;font-weight:700}
 .section-head:has(h2 .crest){align-items:center}
 .section-head h2:has(.crest){display:flex;align-items:center;flex-wrap:wrap}
 .section-head a{color:var(--accent-strong);font-size:13px;font-weight:650}
-.panel{background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.panel{background:var(--sheen),var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:clamp(16px,1.6vw,22px);box-shadow:var(--hairline),var(--shadow)}
 .grid-2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:start}
 .grid-2-even{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
 .team-compare-select{margin-bottom:16px}
@@ -118,9 +136,39 @@ h3{margin:0 0 6px;font-size:15px;font-weight:700}
 .lede{margin:0;color:var(--text-secondary);max-width:820px;font-size:15px}
 
 /* ---------------------------------------------------------------- motion */
+/* Page changes inside the site cross-fade (View Transitions, 90-app.js go()); the header
+   and the phone tab bar stay put. Browsers without it use main.enter below. */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+.tabbar{view-transition-name:tabbar}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .reveal.in{opacity:1;transform:none}
 main.enter{animation:pagein .35s ease-out both}
+
+/* "Who we are" paragraphs on the home page (10-home.js story()): alternating left and right,
+   each sliding in from its own side. */
+.story{display:flex;align-items:center;gap:clamp(18px,4vw,44px);max-width:760px;margin-left:0;margin-right:auto}
+.story-r{flex-direction:row-reverse;margin-left:auto;margin-right:0}
+.story-icon{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:44px;line-height:1;
+  background:radial-gradient(circle at 30% 25%,var(--accent-wash),transparent 70%),var(--surface-2);
+  box-shadow:var(--hairline),0 0 0 1px var(--border),0 0 36px var(--glow)}
+.story-body{flex:1;min-width:0;padding:20px 24px;border-radius:var(--r-lg);background:var(--sheen),var(--surface-1);
+  box-shadow:var(--hairline),var(--shadow);border-left:3px solid var(--brand-cyan)}
+.story-r .story-body{border-left:0;border-right:3px solid var(--brand-cyan)}
+.story-title{margin:0 0 6px;font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-cyan)}
+:root[data-theme="light"] .story-title{color:var(--accent)}
+.story-body p{margin:0;font-size:clamp(15px,1.4vw,16.5px);line-height:1.6;color:var(--text-primary)}
+.story-link{display:inline-block;margin-top:10px;font-weight:650;color:var(--accent-strong)}
+.story-link:hover{text-decoration:underline}
+.story.reveal{transform:translateX(-32px)}
+.story-r.reveal{transform:translateX(32px)}
+.story.reveal.in{transform:none}
+@media (max-width:640px){
+  .story,.story-r{flex-direction:row;align-items:flex-start;gap:12px;margin:0}
+  .story-r{flex-direction:row-reverse}
+  .story-icon{width:48px;height:48px;font-size:24px;margin-top:6px}
+  .story-body{padding:14px 16px}
+  .story.reveal,.story-r.reveal{transform:translateY(14px)}
+  .story.reveal.in{transform:none}}
 @keyframes pagein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -149,7 +197,7 @@ main.enter{animation:pagein .35s ease-out both}
 .crumb{font-size:12.5px;color:rgba(255,255,255,.65);margin-bottom:10px}
 .crumb a:hover{color:#fff}
 .hero .banner-inner{padding-top:50px;padding-bottom:56px;align-items:center}
-.hero h1{font-size:46px;background:linear-gradient(90deg,#fff 30%,#bfefff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1{font-size:clamp(34px,3.4vw + 14px,54px);letter-spacing:-.035em;background:linear-gradient(90deg,#fff 30%,#bfefff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-cta{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
 .hero-stats{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
 .hero-stat b{display:block;font-size:24px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
@@ -169,7 +217,7 @@ main.enter{animation:pagein .35s ease-out both}
 .feature-team .crest{background:#fff;padding:6px;border-radius:50%;box-sizing:content-box;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .3s}
 .feature-team:hover .crest{transform:scale(1.08) rotate(-4deg)}
 .feature-team:not(.fav) span{color:rgba(255,255,255,.72)}
-.feature-score{display:flex;gap:6px;font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.feature-score{display:flex;gap:6px;font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .feature-score .dash{color:rgba(255,255,255,.4);font-weight:400}
 /* "Πρόβλεψη TipOff" above the score: says the number is the model's call, not a result. */
 .feature-pred{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -193,20 +241,20 @@ main.enter{animation:pagein .35s ease-out both}
 
 /* ---------------------------------------------------------------- KPI tiles */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
-.kpi{background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.kpi{background:var(--sheen),var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
 .kpi:hover{transform:translateY(-2px)}
 .kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--brand-cyan),var(--brand-blue))}
 .kpi.gold::after{background:linear-gradient(var(--gold-2),var(--gold))}
 .kpi.gold{background:linear-gradient(135deg,var(--gold-wash),transparent 60%),var(--surface-1)}
 .kpi-label{color:var(--text-secondary);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
-.kpi-value{font-size:31px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em}
+.kpi-value{font-size:32px;font-weight:800;margin:6px 0 2px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .kpi-sub{color:var(--muted);font-size:12px}
 .info{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--axis);color:var(--muted);font-size:10.5px;font-weight:800;font-style:normal;cursor:help;text-transform:none;letter-spacing:0;flex:none;background:transparent;padding:0;transition:all .2s}
 .info:hover,.info:focus-visible{color:#061033;background:var(--brand-cyan);border-color:var(--brand-cyan)}
 
 /* ---------------------------------------------------------------- prediction cards */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:16px}
-.card{background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:0 0 14px;box-shadow:var(--shadow);overflow:hidden;
+.card{background:var(--sheen),var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:0 0 14px;box-shadow:var(--shadow);overflow:hidden;
   transition:box-shadow .25s,transform .25s;transform-style:preserve-3d;will-change:transform}
 .card:hover{box-shadow:0 18px 40px rgba(0,0,0,.28),0 0 0 1px var(--glow)}
 .card.is-focus{box-shadow:0 0 0 2px var(--brand-cyan),var(--shadow)}
@@ -219,7 +267,7 @@ main.enter{animation:pagein .35s ease-out both}
 .board-row .tlink{font-weight:500;font-size:14.5px}
 .board-head{font-size:9.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:-3px}
 .board-head span:last-child{text-align:right}
-.board-row .pts{font-size:23px;font-weight:550;font-variant-numeric:tabular-nums;color:var(--muted);min-width:36px;text-align:right}
+.board-row .pts{font-size:23px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--muted);min-width:36px;text-align:right}
 .board-row.fav .tlink{font-weight:750}
 .board-row.fav .pts{font-weight:800;color:var(--text-primary)}
 .elo{color:var(--muted);font-size:11px;white-space:nowrap}
@@ -246,7 +294,7 @@ tr.hit .pred b{color:var(--gold)}
 :root[data-theme="light"] tr.hit .pred b{color:#9a6b00}
 .tick.hit{border-color:rgba(245,197,66,.55);box-shadow:0 0 0 1px rgba(245,197,66,.25),0 8px 22px rgba(245,197,66,.12)}
 .hof{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.hof-card{position:relative;border-radius:18px;padding:16px 18px;overflow:hidden;border:1px solid rgba(245,197,66,.35);
+.hof-card{position:relative;border-radius:var(--r-lg);padding:16px 18px;overflow:hidden;border:1px solid rgba(245,197,66,.35);
   background:radial-gradient(120% 140% at 100% 0%,rgba(245,197,66,.18),transparent 55%),var(--surface-1);box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
 .hof-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(245,197,66,.15)}
 .hof-card::after{content:"";position:absolute;top:-60%;left:-30%;width:40%;height:220%;transform:rotate(25deg);
@@ -258,8 +306,9 @@ tr.hit .pred b{color:var(--gold)}
 .hof-row b{font-size:18px;font-variant-numeric:tabular-nums}
 .hof-row.won{font-weight:800}
 .hof-row:not(.won){color:var(--text-secondary)}
-.hof-foot{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(245,197,66,.35);font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;gap:8px}
-.hof-foot b{color:var(--gold)}
+.hof-foot{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(245,197,66,.35);font-size:12px;color:var(--text-secondary);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
+.hof-foot>*{white-space:nowrap}
+.hof-foot b{color:var(--gold);white-space:nowrap}
 :root[data-theme="light"] .hof-foot b{color:#9a6b00}
 
 /* ---------------------------------------------------------------- ticker */
@@ -269,7 +318,7 @@ tr.hit .pred b{color:var(--gold)}
 .ticker.dragging{cursor:grabbing}
 .ticker.dragging .tick{pointer-events:none}
 .ticker:focus-visible{outline:2px solid var(--brand-cyan);outline-offset:2px;border-radius:14px}
-.tick{flex:none;display:flex;flex-direction:column;gap:6px;background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);font-size:12.5px;width:252px;transition:transform .2s}
+.tick{flex:none;display:flex;flex-direction:column;gap:6px;background:var(--sheen),var(--surface-1);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 12px;box-shadow:var(--shadow);font-size:12.5px;width:252px;transition:transform .2s}
 .tick img{-webkit-user-drag:none}
 .tick .t-boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .tick .t-box{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);min-width:0}
@@ -356,6 +405,8 @@ tr.group-row td{padding:26px 34px 8px 6px;border-bottom:0;background:none!import
 .t-center th,.t-center td{text-align:center}
 .t-center th:nth-child(2),.t-center td:nth-child(2){text-align:left}
 .t-center th .arrow{margin-right:-10px}
+/* Home's short standings: tighter columns so the whole row fits beside the team panel. */
+.t-compact th,.t-compact td{padding-left:5px;padding-right:5px}.t-compact .form{gap:2px}
 tr.is-focus td{background:var(--accent-wash)} tr.is-focus .tlink{font-weight:750}
 tr.is-focus td:first-child{box-shadow:inset 3px 0 0 var(--brand-cyan)}
 .form{display:inline-flex;gap:3px;vertical-align:middle}
@@ -379,7 +430,7 @@ tr.is-focus td:first-child{box-shadow:inset 3px 0 0 var(--brand-cyan)}
 
 /* ---------------------------------------------------------------- team tiles */
 .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.team-tile{display:block;background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.team-tile{display:block;background:var(--sheen),var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
 .team-tile::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 120px at var(--mx,50%) -20%,var(--glow),transparent 60%);opacity:0;transition:opacity .3s}
 .team-tile:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.25)}
 .team-tile:hover::before{opacity:1}
@@ -398,14 +449,15 @@ tr.is-focus td:first-child{box-shadow:inset 3px 0 0 var(--brand-cyan)}
 .sched-day{padding:12px 0;border-bottom:1px solid var(--grid)}
 .sched-day:last-child{border-bottom:0}
 .sched-date{font-weight:800;font-size:12px;color:var(--accent-strong);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
-.sched-game{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;margin:0 -8px;font-size:13.5px;border-radius:10px;transition:background .15s}
+.sched-game{display:grid;grid-template-columns:minmax(56px,max-content) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 8px;margin:0 -8px;font-size:13.5px;border-radius:10px;transition:background .15s}
 .sched-game:hover{background:var(--surface-2)}
+.sched-game>:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .sched-game .vs{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .sched-game.is-focus{font-weight:750;background:var(--accent-wash)}
 .pchip{font-size:11.5px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap;background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:2px 9px}
 .pchip:empty{display:none}
 /* Phones: the prediction chip gets its own row, so it never squeezes the team names. */
-@media (max-width:520px){.sched-game{grid-template-columns:48px minmax(0,1fr)}.sched-game .pchip{grid-column:2/-1;justify-self:start}}
+@media (max-width:520px){.sched-game{grid-template-columns:max-content minmax(0,1fr)}.sched-game .pchip{grid-column:2/-1;justify-self:start}}
 /* Schedule: a small «Πρόβλεψη TipOff» caption above the score, so it never reads as a result. */
 .schedule-pchip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:10px}
 .schedule-pchip-label{font-size:10px;line-height:1.2;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
@@ -496,7 +548,7 @@ dl.glossary dt{font-weight:750} dl.glossary dd{margin:0;color:var(--text-seconda
 .howto{color:var(--text-secondary)}
 .howto p{margin:0 0 8px;max-width:820px}
 .kbd{display:inline-block;padding:1px 8px;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;background:var(--surface-2);font-size:12px;color:var(--text-primary);font-weight:650}
-.metric-card{background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);scroll-margin-top:90px;transition:box-shadow .4s;display:flex;flex-direction:column}
+.metric-card{background:var(--sheen),var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--shadow);scroll-margin-top:90px;transition:box-shadow .4s;display:flex;flex-direction:column}
 .metric-card.flash{box-shadow:0 0 0 2px var(--brand-cyan),0 0 30px var(--glow)}
 .metric-card .m-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;margin-bottom:10px;background:linear-gradient(135deg,var(--accent-wash),transparent);border:1px solid var(--border)}
 .metric-card p{margin:6px 0 0;color:var(--text-secondary)}
@@ -504,7 +556,7 @@ dl.glossary dt{font-weight:750} dl.glossary dd{margin:0;color:var(--text-seconda
 .metric-card .m-now b{color:var(--text-primary);font-size:14px}
 .metric-card .m-good{font-size:12px;color:var(--muted);margin-top:6px}
 .timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:step}
-.t-step{position:relative;background:var(--surface-1);border:1px solid var(--border);border-radius:18px;padding:20px 18px 18px;box-shadow:var(--shadow)}
+.t-step{position:relative;background:var(--sheen),var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px 18px 18px;box-shadow:var(--shadow)}
 .t-step::before{counter-increment:step;content:counter(step);position:absolute;top:-14px;left:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
   font-weight:800;color:#061033;background:linear-gradient(135deg,#7fe0f5,var(--brand-cyan));box-shadow:0 6px 16px rgba(62,190,223,.4)}
 .t-step .t-ico{font-size:24px;margin:6px 0 6px}
@@ -654,3 +706,40 @@ dl.glossary dt{font-weight:750} dl.glossary dd{margin:0;color:var(--text-seconda
 @media (min-width:721px){.sheet,.sheet-backdrop{display:none!important}}
 /* Tablets: the game cards sit two per row. */
 @media (min-width:641px) and (max-width:900px){.cards-sm tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}}
+
+/* ---------------------------------------------------------------- system light theme
+   Same light rules as [data-theme="light"], for visitors who haven't picked a theme. */
+@media (prefers-color-scheme:light){
+:root:not([data-theme="dark"]) .story-title{color:var(--accent)}
+:root:not([data-theme="dark"]) .viz-root{color-scheme:light;
+  --page:#f2f4f9;--surface-1:#ffffff;--surface-2:#f4f6fb;--surface-3:#e9edf7;
+  --text-primary:#0d1433;--text-secondary:#4a5272;--muted:#7c839e;
+  --grid:#e4e7f0;--axis:#c6cbdb;--border:rgba(15,29,88,.10);
+  --shadow:0 1px 2px rgba(15,29,88,.05),0 8px 24px rgba(15,29,88,.06);
+  --accent:#0033ff;--accent-strong:#0029cc;--accent-track:#d3dcff;--accent-wash:rgba(0,51,255,.06);
+  --neg:#e34948;--context:#c6cbdb;--good-text:#006300;--bad:#d03b3b;--bad-text:#b42626;
+  --gold-wash:rgba(245,197,66,.16);--crest-bg:transparent;--glow:rgba(0,51,255,.18);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 120px);--hairline:inset 0 1px 0 #fff}
+:root:not([data-theme="dark"]){scrollbar-color:#c6cbdb #f2f4f9}
+:root:not([data-theme="dark"]) tr.hit .pred b{color:#9a6b00}
+:root:not([data-theme="dark"]) .hof-foot b{color:#9a6b00}
+:root:not([data-theme="dark"]) .tick .t-result{border-color:rgba(176,124,0,.45)}
+}
+
+/* ---------------------------------------------------------------- touch, keyboard, motion
+   Lifts and glows only where there is a real pointer: on phones a tap must not leave a card
+   "hovered". Fingers get 40px+ targets. Keyboard users get a skip link to the content. */
+@media (hover:none){
+  .kpi:hover,.team-tile:hover,.hof-card:hover,.tick:hover,.btn:hover,.round-box:hover,.share-btn:hover{transform:none}
+  .card:hover{box-shadow:var(--hairline),var(--shadow)}
+  .team-tile:hover::before{opacity:0}}
+a,button,select,summary{-webkit-tap-highlight-color:transparent}
+.card:active,.tick:active,.hof-card:active,.team-tile:active{transform:scale(.99)}
+@media (pointer:coarse){
+  .seg-ctrl button{padding:10px 14px}
+  .pg{min-width:40px;height:40px}
+  .share-btn{width:40px;height:40px}
+  .tab{padding:12px 16px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.skip-link{position:fixed;left:16px;top:-60px;z-index:60;padding:10px 16px;border-radius:var(--r-sm);background:var(--brand-cyan);color:#061033;font-weight:700;transition:top .2s}
+.skip-link:focus{top:12px}
