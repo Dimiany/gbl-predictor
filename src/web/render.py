@@ -277,7 +277,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         ),
         page(
             page_path("model"),
-            "Πόσο εύστοχο είναι το μοντέλο",
+            "Μοντέλο πρόβλεψης: πόσο εύστοχο είναι",
             "Η απόδοση του μοντέλου σε αγώνες που δεν χρησιμοποιήθηκαν για την εκπαίδευσή του: "
             "ποσοστό σωστών προβλέψεων, log-loss, Brier και βαθμονόμηση.",
         ),
@@ -396,7 +396,7 @@ def english_pages(data: dict) -> list[Page]:
         ),
         page(
             path("model"),
-            "Model Performance",
+            "Prediction Model: How Accurate It Is",
             "Model performance evaluated on games it had not been trained on: prediction accuracy, log loss, Brier score and calibration.",
         ),
         page(

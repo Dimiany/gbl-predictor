@@ -55,7 +55,7 @@ function howTab() {
 }
 
 pages.model = ({tab}) => [
-  pageBanner(T('Το μοντέλο', 'The model'), T(`Έκδοση ${M.version} · πόσο εύστοχο είναι, τι σημαίνουν οι δείκτες και πώς γίνονται οι προβλέψεις`, `Version ${M.version} · how accurate it is, what the metrics mean, and how predictions are made`)),
+  pageBanner(T('Μοντέλο πρόβλεψης', 'Prediction model'), T(`Έκδοση ${M.version} · πόσο εύστοχο είναι, τι σημαίνουν οι δείκτες και πώς γίνονται οι προβλέψεις`, `Version ${M.version} · how accurate it is, what the metrics mean, and how predictions are made`)),
   tabs('model', [
     {key: 'performance', label: T('Απόδοση', 'Performance'), render: performanceTab},
     {key: 'metrics', label: T('Οδηγός δεικτών', 'Metrics guide'), count: Object.keys(METRICS).length, render: metricsTab},
