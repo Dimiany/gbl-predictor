@@ -238,7 +238,9 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   360 px with CDP mobile emulation; nothing may overflow sideways.
 - DOM via `h()` / `s()` (text nodes only, never innerHTML with data). The CSP
   allows scripts only from our own files (`script-src 'self'`): no inline
-  scripts or handlers, no eval, no external scripts. Images: our own files
+  scripts or handlers, no eval, no external scripts (one exception, live site only: the
+  Cloudflare Web Analytics beacon, `render.analytics_tag`, cookieless so no consent banner;
+  user's account since 29/11/2026, stats at dash.cloudflare.com → Web Analytics). Images: our own files
   (crests, icons) or data URIs. Network: same origin + Firestore only.
 - Site-mode flags in `01-core.js`: `SITE`, `PUBLIC`, `SERVED`. Anything that needs
   the local server must check `SERVED`; public-only text checks `PUBLIC`.
