@@ -668,3 +668,27 @@ def test_match_pages_have_their_own_address_title_and_sports_event():
     assert "en/matches/2026-12-05-aek-paok.html" in files
     assert "matches/2025-11-22-paok-aek.html" not in files  # older seasons: no page
     assert match_path("2026-12-05", "AEK", "PAOK", "en") == "/en/matches/2026-12-05-aek-paok"
+
+
+def test_match_pages_share_their_own_image(tmp_path):
+    from PIL import Image
+
+    from src.web.cards import write_match_cards
+
+    nxt = {
+        "d": "2026-12-05",
+        "t": "16:00",
+        "home": "AEK",
+        "away": "PAOK",
+        "phs": 80,
+        "pas": 84,
+        "p": 0.125,
+        "w": "PAOK",
+    }
+    data = {**SITE_DATA, "site": {"mode": "live"}, "games": [], "next": [nxt]}
+    page = render_site(data)["matches/2026-12-05-aek-paok.html"]
+    assert f'content="{cfg.SITE_URL}/og/matches/2026-12-05-aek-paok.jpg?v=' in page
+    assert f'content="{cfg.SITE_URL}/{cfg.SHARE_CARD_FILE}"' in render_site(data)["standings.html"]
+    assert write_match_cards(tmp_path, data) == 2  # Greek + English
+    with Image.open(tmp_path / "og" / "en" / "matches" / "2026-12-05-aek-paok.jpg") as img:
+        assert img.size == (1200, 630)

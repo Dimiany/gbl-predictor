@@ -231,6 +231,20 @@ def season_matches(data: dict) -> list[dict]:
     return out
 
 
+def match_card_file(m: dict, lang: str = "el") -> str:
+    """Where a match's share image is written: "og/matches/<slug>.jpg" (+ "og/en/...")."""
+    return f"og{match_path(m['d'], m['home'], m['away'], lang)}.jpg"
+
+
+def _card_version(m: dict) -> str:
+    """Changes when the card's content does, so link previews don't keep a stale image."""
+    pick = m.get("pick") or {}
+    key = "|".join(
+        str(x) for x in (m.get("hs"), m.get("as"), pick.get("phs"), pick.get("pas"), pick.get("p"))
+    )
+    return hashlib.sha1(key.encode()).hexdigest()[:8]
+
+
 def _fav_pct(p: float) -> int:
     """The favourite's whole percentage, rounded half up and never 100 (JS: pctProb)."""
     return max(1, min(99, int(max(p, 1 - p) * 100 + 0.5)))
@@ -291,6 +305,7 @@ def match_page(m: dict, league: str, lang: str = "el") -> Page:
         f"{title} · {cfg.SITE_NAME}",
         description,
         ld=event,
+        image=f"{match_card_file(m, lang)}?v={_card_version(m)}",
     )
 
 
@@ -344,6 +359,8 @@ class Page:
     description: str
     # Extra schema.org object for the page (a match's SportsEvent), next to the breadcrumbs.
     ld: dict | None = None
+    # Share image (path under the site root, may carry ?v=); None = the generic og-card.jpg.
+    image: str | None = None
 
 
 def site_pages(data: dict, lang: str = "el") -> list[Page]:
@@ -697,7 +714,8 @@ def share_meta(page: Page, mode: str | None, lang: str = "el") -> str:
     title = html.escape(page.title, quote=True)
     desc = html.escape(page.description, quote=True)
     address = url + ("/" if page.path == "/" else page.path)
-    image = f"{url}/{cfg.SHARE_CARD_FILE}"
+    image = f"{url}/{page.image or cfg.SHARE_CARD_FILE}"
+    image_alt = page.title if page.image else name
     locale = "en_US" if lang == "en" else "el_GR"
     tags = [
         '<meta property="og:type" content="website">',
@@ -708,7 +726,7 @@ def share_meta(page: Page, mode: str | None, lang: str = "el") -> str:
         f'<meta property="og:image" content="{image}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        f'<meta property="og:image:alt" content="{html.escape(name, quote=True)}">',
+        f'<meta property="og:image:alt" content="{html.escape(image_alt, quote=True)}">',
         f'<meta property="og:locale" content="{locale}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{title}">',
