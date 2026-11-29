@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -28,7 +29,14 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     """
     lines = []
     if pull:
+        before = _head()
         lines.append(pull_latest())
+        if _code_changed(before):
+            # The pull brought new Python code, but this process still runs the old
+            # modules: build in a fresh process instead of mixing old and new until
+            # the app restarts (bug hunt #35).
+            lines.append(_build_in_subprocess(log))
+            return "\n".join(lines)
     if sync:
         lines.append(safe_sync())
     if (sync or pull) and not failed(lines):
@@ -46,8 +54,8 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
         # before today keeps its pre-game row: after a failed sync it is still listed
         # as upcoming, and overwriting it would turn a real pre-game prediction into a
         # retroactive one for good (bug hunt #15).
-        today = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).tz_localize(None).normalize()
-        is_past = [pd.to_datetime(p.date, dayfirst=True) < today for p in preds]
+        now = pd.Timestamp.now(tz=cfg.SITE_TIMEZONE).tz_localize(None)
+        is_past = [has_started(p.date, p.time, now) for p in preds]
         append_predictions([p for p, past in zip(preds, is_past, strict=True) if not past])
         append_predictions(
             [p for p, past in zip(preds, is_past, strict=True) if past], overwrite=False
@@ -63,6 +71,60 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
     return "\n".join(lines)
 
 
+def has_started(date: str, time: str, now: pd.Timestamp) -> bool:
+    """Whether a game (dd/mm/yyyy, "HH:MM" Athens or blank) has begun by ``now``.
+
+    Without a tip-off time the whole game day counts as not started: a game-day
+    change logged in the morning still reaches the log (bug hunt #34).
+    """
+    day = pd.to_datetime(date, dayfirst=True)
+    if not time:
+        return day < now.normalize()
+    hours, minutes = (int(x) for x in time.split(":")[:2])
+    return day + pd.Timedelta(hours=hours, minutes=minutes) <= now
+
+
+_code_marker: dict[str, bool] = {"stale": False}
+
+
+def _head() -> str:
+    try:
+        result = _git("rev-parse", "HEAD")
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def _code_changed(before: str) -> bool:
+    """Whether src/ changed between ``before`` and HEAD (or in an earlier pull)."""
+    after = _head()
+    if before and after and before != after:
+        try:
+            diff = _git("diff", "--name-only", before, after, "--", "src")
+        except (OSError, subprocess.TimeoutExpired):
+            diff = None
+        if diff is not None and diff.stdout.strip():
+            _code_marker["stale"] = True
+    return _code_marker["stale"]
+
+
+def _build_in_subprocess(log: bool) -> str:
+    args = [sys.executable, str(cfg.PROJECT_ROOT / "scripts" / "build_dashboard.py"), "--no-sync"]
+    if not log:
+        args.append("--no-log")
+    try:
+        result = subprocess.run(
+            args, cwd=cfg.PROJECT_ROOT, capture_output=True, text=True, timeout=600
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return f"Build: skipped — {exc}"
+    lines = (result.stdout or result.stderr).strip().splitlines()
+    status = next((x for x in reversed(lines) if x.startswith("Site written")), None)
+    if result.returncode != 0 or status is None:
+        return "Build: skipped — " + (lines[-1] if lines else "error")
+    return status + " (new code: restart the app when convenient)"
+
+
 def failed(lines: Iterable[str]) -> bool:
     """Whether a status from update_site reports a failed pull or sync.
 
@@ -70,7 +132,7 @@ def failed(lines: Iterable[str]) -> bool:
     mention "tied game(s) skipped (retry next sync)" (bug hunt #25).
     """
     return any(
-        line.startswith(("Sync: skipped", "Pull: skipped"))
+        line.startswith(("Sync: skipped", "Pull: skipped", "Build: skipped"))
         for text in lines
         for line in text.splitlines()
     )

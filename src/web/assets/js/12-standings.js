@@ -2,10 +2,10 @@
 
 pages.standings = () => [
   pageBanner(T('Βαθμολογία', 'Standings'), T(`${roundNo - 1} ${roundNo === 2 ? 'αγωνιστική' : 'αγωνιστικές'} · Κάντε κλικ στις επικεφαλίδες για ταξινόμηση`, `${roundNo - 1} round${roundNo === 2 ? '' : 's'} · click a heading to sort`)),
-  h('section', {class: 'panel'}, sectionHead(T('Πίνακας', 'Table'), T(`${season} · σειρά με ποσοστό νικών, μετά διαφορά πόντων · Ν-Η = νίκες-ήττες`, `${season} · ranked by win percentage, then point difference · W-L = wins-losses`), infoDot('form')),
+  h('section', {class: 'panel'}, sectionHead(T('Πίνακας', 'Table'), T(`${season} · σειρά με ποσοστό νικών, στην ισοβαθμία τα μεταξύ τους · Ν-Η = νίκες-ήττες`, `${season} · ranked by win percentage, ties by head-to-head · W-L = wins-losses`), infoDot('form')),
     h('p', {class: 'foot-note'}, T('Η βαθμολογία βγαίνει μόνο από τα φετινά αποτελέσματα, χωρίς τυχόν αφαιρέσεις βαθμών λόγω ποινών.', 'The standings use only this season\'s results, without any point deductions for penalties.')),
     standingsTable(false),
-    h('p', {class: 'foot-note'}, T('Η σειρά καθορίζεται πρώτα από το ποσοστό νικών και έπειτα από τη διαφορά πόντων. Στην επίσημη βαθμολογία, οι ισοβαθμίες κρίνονται και από τα αποτελέσματα μεταξύ των ομάδων.', 'The order is set by win percentage first, then by point difference. In the official standings, ties are also decided by head-to-head results.'))),
+    h('p', {class: 'foot-note'}, T('Η σειρά καθορίζεται από το ποσοστό νικών. Όταν ομάδες ισοβαθμούν, μετρούν πρώτα οι νίκες και η διαφορά πόντων στα μεταξύ τους παιχνίδια, όπως στην επίσημη βαθμολογία, και μετά η συνολική διαφορά πόντων. Τα playoffs δεν μπαίνουν στη βαθμολογία.', 'The order is set by win percentage. Between teams level on it, the games among them count first (wins, then point difference), as in the official standings, then the overall point difference. Playoff games are left out.'))),
   h('div', {class: 'grid-2-even'},
     h('section', {class: 'panel'}, sectionHead('Elo', T('δύναμη σε σχέση με το 1500', 'strength relative to 1500'), infoDot('elo')), h('div', {class: 'chart', 'data-chart': 'bars'}),
       h('p', {class: 'foot-note'}, T('Κάντε κλικ σε μια μπάρα για να δείτε τη σελίδα της ομάδας.', 'Click a bar for the team page.'))),

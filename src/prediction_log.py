@@ -52,6 +52,9 @@ LEGACY_MODEL_VERSION = "ensemble-v1"
 # A logged fixture still matches its result if the game was moved by up to
 # this many days (FlashScore schedules shift; the teams are what identify it).
 RESCHEDULE_TOLERANCE_DAYS = 3
+# A logged game played up to this many days LATER is the same game, postponed (European
+# commitments move GBL games by weeks). A home-away pairing meets once per regular season.
+POSTPONE_MAX_DAYS = 60
 
 _KEY_COLS = ["fixture_date", "home", "away"]
 
@@ -161,21 +164,29 @@ def _match_rescheduled(log: pd.DataFrame, actuals: pd.DataFrame) -> pd.DataFrame
             strict=True,
         )
     )
+    tolerance = pd.Timedelta(days=RESCHEDULE_TOLERANCE_DAYS)
+    postpone = pd.Timedelta(days=POSTPONE_MAX_DAYS)
     stale = []
     for i in log.index[missing]:
-        same = actuals[
-            (actuals["home"] == log.at[i, "home"]) & (actuals["away"] == log.at[i, "away"])
-        ]
+        home, away, when = log.at[i, "home"], log.at[i, "away"], log.at[i, "_fixture_date_dt"]
+        pairing = (log["home"] == home) & (log["away"] == away)
+        # The game moved and was logged again under its new date: that row supersedes
+        # this one, which would otherwise stay «εκκρεμεί» for ever (bug hunt #31).
+        later = log.loc[pairing, "_fixture_date_dt"] - when
+        if ((later > pd.Timedelta(0)) & (later <= postpone)).any():
+            stale.append(i)
+            continue
+        same = actuals[(actuals["home"] == home) & (actuals["away"] == away)]
+        gap = same["_fixture_date_dt"] - when
+        same = same[(gap.abs() <= tolerance) | ((gap > pd.Timedelta(0)) & (gap <= postpone))]
         if same.empty:
             continue
-        gap = (same["_fixture_date_dt"] - log.at[i, "_fixture_date_dt"]).abs()
-        best = gap.idxmin()
-        if gap[best] <= pd.Timedelta(days=RESCHEDULE_TOLERANCE_DAYS):
-            if (same.at[best, "_fixture_date_dt"], log.at[i, "home"], log.at[i, "away"]) in exact:
-                stale.append(i)
-                continue
-            log.at[i, "actual_home_score"] = same.at[best, "actual_home_score"]
-            log.at[i, "actual_away_score"] = same.at[best, "actual_away_score"]
+        best = (same["_fixture_date_dt"] - when).abs().idxmin()
+        if (same.at[best, "_fixture_date_dt"], home, away) in exact:
+            stale.append(i)
+            continue
+        log.at[i, "actual_home_score"] = same.at[best, "actual_home_score"]
+        log.at[i, "actual_away_score"] = same.at[best, "actual_away_score"]
     return log.drop(index=stale)
 
 

@@ -129,3 +129,77 @@ def test_28_with_no_fixture_known_the_check_runs_every_other_day():
     assert sum(r == "no fixture known for the coming week" for r in reasons) == 3
     # A known fixture next week: back to the normal schedule.
     assert build.sync_due(D("2026-10-14"), [D("2026-10-17")], []) is None
+
+
+# ---------------------------------------------------------------- 31-35
+
+
+def _games_csv(path, rows):
+    path.write_text(
+        "game_date,home_team,away_team,home_score,away_score\n"
+        + "".join(f"{d},{h},{a},{hs},{as_}\n" for d, h, a, hs, as_ in rows),
+        encoding="utf-8",
+    )
+
+
+def test_31_a_game_postponed_by_weeks_is_graded_and_shown_once(tmp_path):
+    log_path, games = tmp_path / "log.csv", tmp_path / "games.csv"
+    prediction_log.append_predictions([_pred("17/10/2026")], path=log_path)
+    _games_csv(games, [("04/11/2026", "PAOK", "AEK", 85, 80)])
+    view = prediction_log.build_accuracy_view(log_path, games)
+    assert view["winner_correct"].tolist() == [True]  # no «εκκρεμεί» for ever
+    # Re-logged under the new date before it was played: one pending row, not two.
+    prediction_log.append_predictions([_pred("04/11/2026")], path=log_path)
+    _games_csv(games, [("01/10/2026", "AEK", "PAOK", 70, 60)])
+    view = prediction_log.build_accuracy_view(log_path, games)
+    assert view["fixture_date"].tolist() == ["04/11/2026"]
+
+
+def _season_history(rows):
+    frame = pd.DataFrame(
+        rows,
+        columns=[cfg.COL_DATE, cfg.COL_HOME, cfg.COL_AWAY, cfg.COL_HOME_SCORE, cfg.COL_AWAY_SCORE],
+    )
+    frame[cfg.COL_DATE] = pd.to_datetime(frame[cfg.COL_DATE])
+    frame["_season"] = 2026
+    return frame
+
+
+def test_32_33_standings_skip_playoffs_and_break_ties_head_to_head():
+    from src.web.data import _standings
+
+    # Three teams, double round-robin = 6 games. A and B both 2-2; B beat A twice
+    # but A has the better overall point difference.
+    regular = [
+        ("2026-10-01", "A", "C", 120, 60),
+        ("2026-10-02", "B", "A", 80, 79),
+        ("2026-10-03", "C", "B", 70, 60),
+        ("2026-10-04", "A", "B", 79, 80),
+        ("2026-10-05", "C", "A", 50, 90),
+        ("2026-10-06", "B", "C", 75, 70),
+    ]
+    playoff = [("2027-05-01", "A", "B", 100, 50)]
+    table = _standings(_season_history(regular + playoff), 2026, {})
+    assert [r["team"] for r in table] == ["B", "A", "C"]
+    assert {r["team"]: r["gp"] for r in table} == {"A": 4, "B": 4, "C": 4}
+
+
+def test_34_a_game_counts_as_started_only_from_tip_off():
+    now = D("2026-12-05 16:30")
+    assert build.has_started("05/12/2026", "16:00", now)
+    assert not build.has_started("05/12/2026", "17:30", now)
+    assert not build.has_started("05/12/2026", "", now)  # game day, time unknown
+    assert build.has_started("04/12/2026", "", now)
+
+
+def test_35_a_pull_that_changes_src_triggers_a_fresh_build(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(build, "_head", lambda: "after")
+    monkeypatch.setattr(
+        build, "_git", lambda *a: SimpleNamespace(returncode=0, stdout="src/web/data.py\n")
+    )
+    monkeypatch.setitem(build._code_marker, "stale", False)
+    assert build._code_changed("before")
+    monkeypatch.setitem(build._code_marker, "stale", False)
+    assert not build._code_changed("after")  # nothing pulled

@@ -589,7 +589,7 @@ def test_update_site_renders_the_log_it_just_wrote(tmp_path, monkeypatch):
 
     log: list = []
     rendered: dict = {}
-    upcoming = SimpleNamespace(date="05/12/2099")
+    upcoming = SimpleNamespace(date="05/12/2099", time="17:00")
     model = tmp_path / "model.joblib"
     model.write_bytes(b"x")
     monkeypatch.setattr(cfg, "MODEL_FILE", model)

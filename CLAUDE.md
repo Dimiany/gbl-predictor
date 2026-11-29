@@ -394,6 +394,22 @@ When the user says "στήσε το περιβάλλον" on another computer:
    session needs must live in this file.
 Never work on two machines at once without `git pull` first.
 
+## Bug hunt 13/10/2026 (fixed 29/11/2026)
+
+The 35 bugs in branch `docs/bug-hunt-2026-10-13` were fixed in PRs #43 (visible: 1-13, 30),
+#45 (data/log safety: 14-29) and #46 (31-35); regression tests in `tests/test_bug_hunt.py`.
+Rules that came out of it:
+- Only games not started yet (`build.has_started`, Athens tip-off) are re-logged; a started
+  or past game keeps its pre-game row (`overwrite=False`). Live no-sync builds (push, manual
+  run without sync) log too, so a game-day change reaches the log.
+- `next_round` anchors on today: a past-dated fixture never becomes the next round.
+- A logged game played up to `POSTPONE_MAX_DAYS` (60) later is the same game, postponed; a
+  newer log row for the same pairing supersedes an older pending one.
+- Standings: regular season only (`data.regular_season`, double round-robin), ties on win %
+  broken by the games among the tied teams, like the official table. Verified 29/11/2026
+  against the official 2026/27 table (only difference: Olympiacos' point deduction).
+- The history's record counts pre-game rows only (user's call); retroactive ones are noted.
+
 ## Known limits
 
 - Only one full season of data: the carry-over and promoted-start values rest on
