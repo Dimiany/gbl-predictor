@@ -19,7 +19,7 @@ function standingsTable(compact) {
     {label: T('Φόρμα', 'Form'), info: compact ? null : 'form', render: r => formChips(r.form)});
   if (!compact) cols.push({label: T('Σερί', 'Streak'), num: true, render: r => streakGr(r.streak)});
   cols.push({label: 'Elo', num: true, info: 'elo', sort: r => r.elo, render: r => r.elo});
-  return table(cols, D.standings, {sortIdx: 0, dir: 1, center: true, rowClass: r => r.team === state.focus ? 'is-focus' : null});
+  return table(cols, D.standings, {sortIdx: 0, dir: 1, center: true, compact, rowClass: r => r.team === state.focus ? 'is-focus' : null});
 }
 
 function nextRoundSection(link = true) {

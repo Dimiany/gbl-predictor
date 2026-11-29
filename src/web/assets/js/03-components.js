@@ -146,7 +146,7 @@ function table(cols, rows, opts = {}) {
   let sortIdx = opts.sortIdx ?? -1, dir = opts.dir ?? 1, page = 0;
   let size = PAGE_SIZES.includes(+store.get('gbl-page-size')) ? +store.get('gbl-page-size') : PAGE_SIZES[0];
   const paged = opts.paged && rows.length > PAGE_SIZES[0];
-  const wrap = h('div', {class: 'table-wrap' + (opts.cards ? ` cards-sm cards-${opts.cards}` : '') + (opts.center ? ' t-center' : '') + (opts.repeatHeader ? ' repeat-header-table' : '')});
+  const wrap = h('div', {class: 'table-wrap' + (opts.cards ? ` cards-sm cards-${opts.cards}` : '') + (opts.center ? ' t-center' : '') + (opts.compact ? ' t-compact' : '') + (opts.repeatHeader ? ' repeat-header-table' : '')});
   const pager = h('div', {class: 'pager', role: 'navigation', 'aria-label': T('Σελίδες πίνακα', 'Table pages')});
   const cellClass = (c, base) => [base, c.sticky ? `sticky-${c.sticky}` : '', c.hideSm ? 'hide-sm' : '', c.area ? `c-${c.area}` : ''].filter(Boolean).join(' ') || null;
   // A fade on the right edge says "there is more, swipe" while the table can still scroll.

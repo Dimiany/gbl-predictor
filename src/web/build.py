@@ -165,6 +165,8 @@ def write_site_files(out_dir: Path, mode: str | None = None, paths: Iterable[str
     mode = mode or cfg.SITE_MODE
     shutil.copytree(cfg.CRESTS_DIR, out_dir / cfg.CRESTS_DIR.name, dirs_exist_ok=True)
     shutil.copyfile(ASSETS_DIR / cfg.SHARE_CARD_FILE, out_dir / cfg.SHARE_CARD_FILE)
+    (out_dir / "fonts").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ASSETS_DIR / "fonts" / "inter.woff2", out_dir / "fonts" / "inter.woff2")
     for name, source in ICON_FILES.items():
         shutil.copyfile(ASSETS_DIR / source, out_dir / name)
     if mode == "live":

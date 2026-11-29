@@ -54,14 +54,18 @@ function parseRoute() {
 /** Go to an address inside the site without reloading the page. */
 function go(path) {
   if (path !== location.pathname + location.search) history.pushState(null, '', path);
-  route(true);
+  // Cross-fade to the new page where the browser supports it (and motion is welcome).
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.startViewTransition(() => route(true, true));
+  } else route(true);
 }
 
-function route(scrollTop) {
+function route(scrollTop, viewTransition = false) {
   hideTip();
   const r = parseRoute();
   app.replaceChildren(...[].concat(pages[r.page](r)).filter(Boolean));
-  app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
+  app.classList.remove('enter');
+  if (!viewTransition) { void app.offsetWidth; app.classList.add('enter'); }
   const active = r.page === 'team' ? 'teams' : r.page === 'match' ? 'predictions' : r.page;
   document.querySelectorAll('#nav a, .tabbar a, .sheet a').forEach(a => {
     const on = a.dataset.k === active;
@@ -130,13 +134,19 @@ const focusSel = document.getElementById('focus');
 focusSel.replaceChildren(...teamOptions().map(([t, label]) => h('option', {value: t, selected: t === state.focus}, label)));
 focusSel.addEventListener('change', e => setFocus(e.target.value));
 
-// Theme: dark by default; the toggle wins and is remembered.
-root.dataset.theme = store.get('gbl-theme') || 'dark';
+// Theme: the visitor's system setting (CSS prefers-color-scheme) until they press ◐; their
+// choice is then remembered. A remembered choice is applied here, before anything is drawn.
+const systemLight = matchMedia('(prefers-color-scheme: light)');
+const savedTheme = store.get('gbl-theme');
+if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
+const currentTheme = () => root.dataset.theme || (systemLight.matches ? 'light' : 'dark');
 document.getElementById('theme').addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = currentTheme() === 'dark' ? 'light' : 'dark';
   store.set('gbl-theme', root.dataset.theme);
   drawCharts(app);
 });
+// Following the system: redraw the charts (their colours come from CSS) when it switches.
+systemLight.addEventListener?.('change', () => { if (!root.dataset.theme) drawCharts(app); });
 
 // Refresh: sync + retrain + predict + rebuild through scripts/serve.py.
 // The public site updates itself (GitHub Actions), so it has no Refresh button.
