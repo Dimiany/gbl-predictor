@@ -140,13 +140,28 @@ const systemLight = matchMedia('(prefers-color-scheme: light)');
 const savedTheme = store.get('gbl-theme');
 if (savedTheme === 'light' || savedTheme === 'dark') root.dataset.theme = savedTheme;
 const currentTheme = () => root.dataset.theme || (systemLight.matches ? 'light' : 'dark');
-document.getElementById('theme').addEventListener('click', () => {
+const themeBtn = document.getElementById('theme');
+/** Sun in the dark theme (press for light), moon in the light one. */
+function paintThemeButton() {
+  const dark = currentTheme() === 'dark';
+  const svg = s('svg', {viewBox: '0 0 24 24', width: 18, height: 18, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round'});
+  if (dark) {
+    s('circle', {cx: 12, cy: 12, r: 4}, svg);
+    ['M12 2v2', 'M12 20v2', 'M4.9 4.9l1.4 1.4', 'M17.7 17.7l1.4 1.4', 'M2 12h2', 'M20 12h2', 'M4.9 19.1l1.4-1.4', 'M17.7 6.3l1.4-1.4'].forEach(d => s('path', {d}, svg));
+  } else s('path', {d: 'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z'}, svg);
+  themeBtn.replaceChildren(svg);
+  themeBtn.setAttribute('aria-label', dark ? T('Φωτεινό θέμα', 'Light theme') : T('Σκοτεινό θέμα', 'Dark theme'));
+  themeBtn.title = themeBtn.getAttribute('aria-label');
+}
+paintThemeButton();
+themeBtn.addEventListener('click', () => {
   root.dataset.theme = currentTheme() === 'dark' ? 'light' : 'dark';
   store.set('gbl-theme', root.dataset.theme);
+  paintThemeButton();
   drawCharts(app);
 });
 // Following the system: redraw the charts (their colours come from CSS) when it switches.
-systemLight.addEventListener?.('change', () => { if (!root.dataset.theme) drawCharts(app); });
+systemLight.addEventListener?.('change', () => { if (!root.dataset.theme) { paintThemeButton(); drawCharts(app); } });
 
 // Refresh: sync + retrain + predict + rebuild through scripts/serve.py.
 // The public site updates itself (GitHub Actions), so it has no Refresh button.

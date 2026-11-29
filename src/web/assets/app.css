@@ -59,7 +59,7 @@ a.tlink:hover .tname{background-size:100% 1px}
 
 /* ---------------------------------------------------------------- header */
 .site-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:0 clamp(16px,4vw,40px);height:64px;
-  background:linear-gradient(90deg,rgba(6,11,36,.86),rgba(26,45,111,.84));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);color:#fff;
+  background:linear-gradient(90deg,rgba(6,11,36,.94),rgba(26,45,111,.93));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);color:#fff;
   border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 28px rgba(0,0,0,.22);view-transition-name:site-head}
 .scroll-progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);
   background:linear-gradient(90deg,var(--brand-cyan),var(--brand-blue))}
