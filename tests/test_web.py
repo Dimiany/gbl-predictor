@@ -308,6 +308,18 @@ def test_csp_allows_only_our_own_script_files():
     assert re.search(r"<script(?![^>]*(src=|application/ld\+json))", page) is None
 
 
+def test_cloudflare_analytics_only_on_the_live_site():
+    def page(mode):
+        return render_html({"season": "2026/27", "games": [], "site": {"mode": mode}})
+
+    live = page("live")
+    assert f'src="{cfg.CLOUDFLARE_BEACON_URL}"' in live and cfg.CLOUDFLARE_ANALYTICS_TOKEN in live
+    assert "script-src 'self' https://static.cloudflareinsights.com;" in live
+    assert "https://cloudflareinsights.com" in live
+    for mode in ("preview", "local"):
+        assert "cloudflareinsights" not in page(mode)
+
+
 def test_only_preview_builds_are_noindex():
     def page(mode):
         return render_html({"season": "2026/27", "games": [], "site": {"mode": mode}})

@@ -75,21 +75,27 @@ def icon_links() -> str:
     )
 
 
-def content_security_policy() -> str:
+def content_security_policy(mode: str | None = None) -> str:
     """CSP for every page: only our own files (app.js, data.js) may run.
 
     There is no inline script, so no hash to keep in sync. Inline style
     attributes are used by the DOM builders, hence ``'unsafe-inline'`` for styles
     only. Network access is limited to this origin (the local Refresh/contact
-    API) and Firestore (the public form).
+    API) and Firestore (the public form). The live site alone also loads the
+    Cloudflare Web Analytics beacon, which reports to cloudflareinsights.com.
     """
+    analytics = mode == "live" and bool(cfg.CLOUDFLARE_ANALYTICS_TOKEN)
+    script = "script-src 'self'" + (" https://static.cloudflareinsights.com" if analytics else "")
+    connect = "connect-src 'self' https://firestore.googleapis.com" + (
+        " https://cloudflareinsights.com" if analytics else ""
+    )
     return "; ".join(
         [
             "default-src 'none'",
-            "script-src 'self'",
+            script,
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data:",
-            "connect-src 'self' https://firestore.googleapis.com",
+            connect,
             "base-uri 'none'",
             "form-action 'none'",
         ]
@@ -488,6 +494,16 @@ def static_nav(path: str, lang: str = "el") -> str:
     )
 
 
+def analytics_tag(mode: str | None) -> str:
+    """Cloudflare Web Analytics beacon: cookieless, live site only (so test and
+    desktop visits never count). It also follows our in-page navigation."""
+    if mode != "live" or not cfg.CLOUDFLARE_ANALYTICS_TOKEN:
+        return ""
+    beacon = html.escape(json.dumps({"token": cfg.CLOUDFLARE_ANALYTICS_TOKEN}), quote=True)
+    tag = f'<script defer src="{cfg.CLOUDFLARE_BEACON_URL}" data-cf-beacon="{beacon}"></script>'
+    return "\n" + tag
+
+
 def structured_data(page: Page, labels: dict[str, str], lang: str = "el") -> str:
     """schema.org JSON-LD: the site's name for Google's results (home) and the
     breadcrumb trail (every other page). Data only: browsers never execute it,
@@ -614,7 +630,7 @@ def render_page(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta http-equiv="Content-Security-Policy" content="{content_security_policy()}">{robots}
+<meta http-equiv="Content-Security-Policy" content="{content_security_policy(mode)}">{robots}
 <meta name="description" content="{html.escape(page.description, quote=True)}">
 <title>{html.escape(page.title)}</title>
 {icon_links()}
@@ -622,7 +638,7 @@ def render_page(
 {structured_data(page, labels, lang) if found else ""}
 <link rel="stylesheet" href="/app.css">
 <script src="/{"data-en.js" if lang == "en" else "data.js"}" defer></script>
-<script src="/app.js" defer></script>
+<script src="/app.js" defer></script>{analytics_tag(mode)}
 </head>
 <body>
 <div class="viz-root">
