@@ -414,6 +414,13 @@ a.pchip{text-decoration:none}a.pchip:hover{border-color:var(--accent);color:var(
 a.score-cell{color:inherit;text-decoration:none}a.score-cell:hover{color:var(--accent)}
 .card-more{display:block;margin:10px 16px 14px;font-size:12.5px;font-weight:650;color:var(--accent);text-decoration:none}
 .card-more:hover{text-decoration:underline}
+/* ---------------------------------------------------------------- share */
+.share-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.share-btn{font:inherit;font-size:13px;font-weight:650;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface-1);color:var(--text-primary);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,transform .15s}
+.share-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.share-btn::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.share-btn.viber::before{background:#7360f2}.share-btn.wa::before{background:#25d366}.share-btn.fb::before{background:#1877f2}.share-btn.x::before{background:var(--text-primary)}
+.share-native{background:var(--accent);border-color:transparent;color:#061033}.share-native::before{display:none}
 /* ---------------------------------------------------------------- match page */
 .versus{width:100%;border-collapse:collapse;font-size:13.5px}
 .versus th,.versus td{padding:9px 6px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle}
