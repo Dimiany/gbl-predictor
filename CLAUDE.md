@@ -283,6 +283,14 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   hash of app.css/app.js/data*.js, never `/api/`). Registered by 90-app.js on the
   public site over https only: the desktop app must never cache. Icons `icon-192/512.png`
   are rasterised from favicon.svg (headless Edge); regenerate them if the favicon changes.
+- Design system (29/11/2026, branch `design/state-of-the-art`): Inter, self-hosted
+  (`assets/fonts/inter.woff2`, Latin + Greek subset, weights 400-800, 42 KB, OFL; rebuild with
+  fonttools `varLib.instancer wght=400:800 opsz=drop` + `pyftsubset --flavor=woff2`), preloaded,
+  CSP `font-src 'self'`. Tokens `--font`, `--r-sm/md/lg`, `--sheen` + `--hairline` on surfaces.
+  Theme follows the system until the visitor presses the sun/moon button (no data-theme in the
+  HTML; every light rule is mirrored inside `@media (prefers-color-scheme: light)` for
+  `:root:not([data-theme="dark"])`). Page changes cross-fade (View Transitions). Hover lifts only
+  with `(hover:hover)`; 40px targets on `(pointer:coarse)`.
 - Every metric shown gets an entry in `02-metrics.js` (ⓘ tooltip + guide card).
 - Every section gets a `sectionHead(title, plain-Greek explanation)`; the user asked
   for explanatory headings. The footer carries only the user-approved disclaimer
