@@ -146,7 +146,7 @@ def test_every_address_is_unique_and_has_its_own_title():
     assert all(p.description for p in pages)
     files = render_site({**SITE_DATA, "site": {"mode": "live"}})
     page = files["teams/paok/schedule.html"]
-    assert "<title>PAOK: πρόγραμμα αγώνων 2026/27 · TipOff</title>" in page
+    assert "<title>ΠΑΟΚ: πρόγραμμα αγώνων 2026/27 · TipOff</title>" in page
     assert f'<link rel="canonical" href="{cfg.SITE_URL}/teams/paok/schedule">' in page
 
 
@@ -165,7 +165,7 @@ def test_every_page_has_crawlable_menu_heading_and_structured_data():
         assert '<a href="/standings" data-k="standings">Βαθμολογία</a>' in page
         assert page.count("<h1>") == 1
     assert '<a href="/teams" data-k="teams" class="active" aria-current="page">' in team
-    assert "<h1>PAOK: αποτελέσματα 2026/27</h1>" in team
+    assert "<h1>ΠΑΟΚ: αποτελέσματα 2026/27</h1>" in team
 
     def ld(page):
         block = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(
@@ -175,7 +175,7 @@ def test_every_page_has_crawlable_menu_heading_and_structured_data():
 
     assert {g["@type"] for g in ld(home)["@graph"]} == {"WebSite", "Organization"}
     trail = ld(team)["itemListElement"]
-    assert [i["name"] for i in trail] == ["Αρχική", "Ομάδες", "PAOK", "Αποτελέσματα"]
+    assert [i["name"] for i in trail] == ["Αρχική", "Ομάδες", "ΠΑΟΚ", "Αποτελέσματα"]
     assert trail[-1]["item"] == f"{cfg.SITE_URL}/teams/paok/results"
     assert "application/ld+json" not in files["404.html"]
 
@@ -524,3 +524,13 @@ def test_old_addresses_redirect_to_real_pages():
             assert r["destination"].replace(":team", "paok") in paths, r
             assert r["source"].replace(":team", "paok") not in paths, r
     assert sites[0]["redirects"] == sites[1]["redirects"]  # test site behaves like live
+
+
+def test_greek_team_names_cover_every_team():
+    teams = set(pd.read_csv(ROOT / "data" / "team_logos.csv")["team"])
+    assert teams <= set(cfg.TEAM_NAMES_EL)
+    assert cfg.team_name("PAOK") == "ΠΑΟΚ"
+    assert cfg.team_name("Unknown FC") == "Unknown FC"
+    files = render_site(SITE_DATA)
+    assert '"Ολυμπιακός"' in files["data.js"]
+    assert '"Ολυμπιακός"' not in files["data-en.js"]

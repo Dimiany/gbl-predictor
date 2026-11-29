@@ -42,7 +42,7 @@ function compareTeamPanel(name, tab) {
   if (tab && tab !== 'overview') return null;
   const box = h('div', {class: 'team-compare'});
   const draw = opponent => {
-    if (!opponent) { box.replaceChildren(h('p', {class: 'empty'}, T('Επίλεξε δεύτερη ομάδα για σύγκριση.', 'Choose a second team to compare.'))); return; }
+    if (!opponent) { box.replaceChildren(h('p', {class: 'empty'}, T('Επιλέξτε δεύτερη ομάδα για σύγκριση.', 'Choose a second team to compare.'))); return; }
     const teams = [name, opponent].map(team => [team, STANDING[team]]);
     const meetings = played.filter(g => (g.home === name && g.away === opponent) || (g.home === opponent && g.away === name)).slice(0, 6);
     box.replaceChildren(
@@ -55,7 +55,7 @@ function compareTeamPanel(name, tab) {
   };
   const select = selectEl([['', T('Επιλέξτε αντίπαλο', 'Choose an opponent')], ...teamOptions(TEAMS.filter(t => t !== name))], '', draw, T('Σύγκριση με ομάδα', 'Compare with team'));
   draw('');
-  return h('section', {class: 'panel'}, sectionHead(T('Σύγκριση ομάδων', 'Compare teams'), T('Σύγκρινε θέση, πόντους, Elo, φόρμα και πρόσφατα μεταξύ τους αποτελέσματα.', 'Compare position, points, Elo, form and recent head-to-head results.')),
+  return h('section', {class: 'panel'}, sectionHead(T('Σύγκριση ομάδων', 'Compare teams'), T('Συγκρίνετε θέση, πόντους, Elo, φόρμα και πρόσφατα μεταξύ τους αποτελέσματα.', 'Compare position, points, Elo, form and recent head-to-head results.')),
     h('div', {class: 'team-compare-select'}, select), box);
 }
 
@@ -75,7 +75,7 @@ pages.team = ({name, tab}) => {
           h('div', null, h('div', {class: 'eyebrow'}, `Stoiximan GBL · ${season}`), h('h1', null, tn(name)),
             h('p', {class: 'hero-sub'}, T(`${r.pos}ος στη βαθμολογία · ${r.w}-${r.l} · σερί ${streakGr(r.streak)}`, `${ordinal(r.pos)} in the standings · ${r.w}-${r.l} · streak ${r.streak}`))))),
       h('button', {class: 'btn btn-outline', type: 'button', onclick: () => setFocus(name), disabled: name === state.focus},
-        name === state.focus ? T('★ Η ομάδα μου', '★ My team') : T('☆ Ορισμός ως η ομάδα μου', '☆ Make this my team')))),
+        name === state.focus ? T('★ Η ομάδα σας', '★ Your team') : T('☆ Κάντε την ομάδα σας', '☆ Make it your team')))),
     h('section', null, sectionHead(T('Η εικόνα της ομάδας', 'Team overview'), T(`${season} · δύναμη, επίθεση και άμυνα, έδρα και πόσο εύστοχα προβλέπει το μοντέλο τους αγώνες της`, `${season} · strength, offence and defence, home record, and how well the model predicts its games`)),
       h('div', {class: 'kpis'},
       kpi('Elo', String(r.elo), T(`${signed(r.elo - 1500)} από τον μέσο όρο`, `${signed(r.elo - 1500)} from the average`), {info: 'elo', count: {to: r.elo}}),

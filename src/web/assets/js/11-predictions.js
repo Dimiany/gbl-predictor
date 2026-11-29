@@ -38,6 +38,7 @@ function historyTab() {
     return {...g, note};
   };
   const draw = () => {
+    bar.sync();
     const rows = D.log.filter(r => (!st.season || r.s === st.season) && (!st.team || r.home === st.team || r.away === st.team)
       && (!st.model || r.v === st.model)
       && (st.status === 'all' || (st.status === 'ok' && r.ok === true) || (st.status === 'bad' && r.ok === false)
@@ -50,15 +51,15 @@ function historyTab() {
     const totalMae = totalErrs.length ? (totalErrs.reduce((a, b) => a + b, 0) / totalErrs.length).toFixed(1) : null;
     box.replaceChildren(
       h('p', {class: 'summary-line'}, graded.length
-        ? T(`${ok}/${graded.length} αγώνες με σωστή πρόβλεψη νικητή (${pct(ok / graded.length)}) · μέσο σφάλμα διαφοράς ${mae} πόντοι · ${rows.length - graded.length} σε αναμονή`,
+        ? T(`${ok}/${graded.length} αγώνες με σωστή πρόβλεψη νικητή (${pct(ok / graded.length)}) · μέση απόκλιση διαφοράς ${mae} πόντοι · ${rows.length - graded.length} σε αναμονή`,
           `${ok}/${graded.length} correctly predicted winners (${pct(ok / graded.length)}) · average margin error ${mae} points · ${rows.length - graded.length} pending`)
         : T(`${rows.length} προβλέψεις σε αναμονή`, `${rows.length} predictions pending`)),
       h('p', {class: 'summary-line'}, totalMae == null ? '' : T(`Μέσο σφάλμα συνολικού σκορ: ${totalMae} πόντοι.`, `Average total-score error: ${totalMae} points.`)),
       table([
         {label: T('Ημέρα', 'Date'), area: 'date', sort: r => r.d, render: r => dayLabel(r.d)},
-        {label: T('Αγώνας', 'Game'), area: 'match', sort: r => r.home, render: r => h('span', {class: 'match-cell'}, h('span', {class: 'm-home'}, tlink(r.home)), h('span', {class: 'muted'}, '–'), h('span', {class: 'm-away'}, tlink(r.away)))},
+        {label: T('Αγώνας', 'Game'), area: 'match', sort: r => tn(r.home), render: r => h('span', {class: 'match-cell'}, h('span', {class: 'm-home'}, tlink(r.home)), h('span', {class: 'muted'}, '–'), h('span', {class: 'm-away'}, tlink(r.away)))},
         {label: h('span', {class: 'history-heading'}, T('Πρόβλεψη', 'Prediction'), h('small', null, T('σκορ · νικητής', 'score · winner'))), area: 'pred', cap: T('Πρόβλεψη · σκορ και νικητής', 'Prediction · score and winner'), sort: r => Math.max(r.p, 1 - r.p), render: r => h('span', {class: 'history-detail'}, h('b', null, `${r.phs}–${r.pas}`), h('small', {title: tn(r.w)}, `${winnerShort(r.w)} · ${pctProb(r.w === r.home ? r.p : 1 - r.p)}`))},
-        {label: h('span', {class: 'history-heading'}, T('Αποτέλεσμα', 'Result'), h('small', null, T('τελικό σκορ · απόκλιση', 'final score · margin error'))), area: 'result', cap: T('Αποτέλεσμα · τελικό σκορ και απόκλιση', 'Result · final score and margin error'), sort: r => r.ahs == null ? 999 : marginErr(r, r.ahs, r.aas), render: r => r.ahs == null ? h('span', {class: 'muted'}, '–') : h('span', {class: 'history-detail'}, h('b', null, `${r.ahs}–${r.aas}`), h('small', null, T(`Απόκλιση ${marginErr(r, r.ahs, r.aas)} π.`, `Off by ${marginErr(r, r.ahs, r.aas)} pts`)))},
+        {label: h('span', {class: 'history-heading'}, T('Αποτέλεσμα', 'Result'), h('small', null, T('τελικό σκορ · απόκλιση διαφοράς', 'final score · margin error'))), area: 'result', cap: T('Αποτέλεσμα · τελικό σκορ και απόκλιση διαφοράς', 'Result · final score and margin error'), sort: r => r.ahs == null ? 999 : marginErr(r, r.ahs, r.aas), render: r => r.ahs == null ? h('span', {class: 'muted'}, '–') : h('span', {class: 'history-detail'}, h('b', null, `${r.ahs}–${r.aas}`), h('small', null, T(`Απόκλιση διαφοράς ${marginErr(r, r.ahs, r.aas)} π.`, `Off by ${marginErr(r, r.ahs, r.aas)} pts`)))},
         {label: h('span', {class: 'total-heading'}, h('span', null, T('Πρόβλεψη συνολικών πόντων', 'Total-points prediction')), h('small', null, T('πρόβλεψη → τελικό', 'predicted → final'))), area: 'total', cap: T('Πρόβλεψη συνολικών πόντων · πρόβλεψη → τελικό', 'Total-points prediction · predicted → final'), sort: r => r.ahs == null || r.phs == null ? 999 : Math.abs((r.phs + r.pas) - (r.ahs + r.aas)), render: r => {
           if (r.ahs == null || r.phs == null) return '';
           const predicted = r.phs + r.pas, actual = r.ahs + r.aas, error = Math.abs(predicted - actual);
@@ -71,13 +72,13 @@ function historyTab() {
         group: {col: 0, of: roundGroup}, repeatHeader: true,
         rowClass: r => [isFocus(r.home, r.away) ? 'is-focus' : '', isHit(r) ? 'hit' : ''].join(' ').trim() || null}));
   };
-  const filters = h('div', {class: 'filters'},
+  const bar = filterBar(st, () => [
     selectEl([['', T('Όλες οι σεζόν', 'All seasons')], ...seasons.map(x => [x, x])], st.season, v => { st.season = v; draw(); }, T('Σεζόν', 'Season')),
     selectEl([['', T('Όλες οι ομάδες', 'All teams')], ...teamOptions()], st.team, v => { st.team = v; draw(); }, T('Ομάδα', 'Team')),
-    segCtrl([['all', T('Όλες', 'All')], ['hit', T('🔥 Σίγουρες', '🔥 Confident')], ['ok', T('Σωστές', 'Correct')], ['bad', T('Λάθος', 'Wrong')], ['pending', T('Σε αναμονή', 'Pending')]], st.status, v => { st.status = v; draw(); }),
-    versions.length > 1 ? selectEl([['', T('Όλα τα μοντέλα', 'All models')], ...versions.map(v => [v, v])], st.model, v => { st.model = v; draw(); }, T('Μοντέλο', 'Model')) : null);
+    segCtrl([['all', T('Όλες', 'All')], ['hit', T('🔥 Μεγάλα φαβορί', '🔥 Strong favourites')], ['ok', T('Σωστές', 'Correct')], ['bad', T('Λάθος', 'Wrong')], ['pending', T('Σε αναμονή', 'Pending')]], st.status, v => { st.status = v; draw(); }),
+    versions.length > 1 ? selectEl([['', T('Όλα τα μοντέλα', 'All models')], ...versions.map(v => [v, v])], st.model, v => { st.model = v; draw(); }, T('Μοντέλο', 'Model')) : null], draw);
   draw();
-  return [h('section', {class: 'panel'}, sectionHead(T('Ιστορικό προβλέψεων', 'Prediction history'), T('καταγράφηκαν πριν από τους αγώνες', 'recorded before the games'), infoDot('record')), filters, box,
+  return [h('section', {class: 'panel'}, sectionHead(T('Ιστορικό προβλέψεων', 'Prediction history'), T('καταγράφηκαν πριν από τους αγώνες', 'recorded before the games'), infoDot('record')), bar.el, box,
     h('p', {class: 'foot-note'}, T('Κάθε γραμμή δείχνει την πρόβλεψη και το τελικό σκορ. Η φλόγα 🔥 δείχνει ότι το φαβορί είχε πιθανότητα ≥80% και κέρδισε. 🎯 σημαίνει ότι η προβλεπόμενη διαφορά απείχε έως 3 πόντους από την πραγματική. Το «ensemble-v1» είναι το παλιό μοντέλο (μέχρι 05/10/2026).', 'Each row shows the prediction and the final score. The flame 🔥 means the favourite had a ≥80% chance and won. 🎯 means the predicted margin was within 3 points of the real one. "ensemble-v1" is the old model (until 5 Oct 2026).')))];
 }
 
@@ -88,10 +89,10 @@ function hitsTab() {
   return [
     h('section', {class: 'kpis'},
       kpi(T('🔥 Επιτυχίες ≥80%', '🔥 Hits ≥80%'), String(hits.length), T(`από ${conf.length} προβλέψεις με πιθανότητα ≥80% (${conf.length ? pct(hits.length / conf.length) : '–'})`, `of ${conf.length} predictions at ≥80% probability (${conf.length ? pct(hits.length / conf.length) : '–'})`), {gold: true, info: 'hit', count: {to: hits.length}}),
-      kpi(T('🎯 Ακριβείς διαφορές', '🎯 Accurate margins'), String(sharp.length), T(`σωστός νικητής και διαφορά μέσα σε ±${SHARP_POINTS} πόντους`, `right winner and margin within ±${SHARP_POINTS} points`), {count: {to: sharp.length}, info: 'mae'}),
+      kpi(T('🎯 Ακριβείς διαφορές', '🎯 Accurate margins'), String(sharp.length), T(`σωστός νικητής και διαφορά έως ${SHARP_POINTS} πόντους`, `right winner and margin within ±${SHARP_POINTS} points`), {count: {to: sharp.length}, info: 'mae'}),
       kpi(T('Υψηλότερη πιθανότητα', 'Highest probability'), hits.length ? pctProb(favProb(hits[0].pick)) : '–', hits.length ? `${tn(hits[0].home)} – ${tn(hits[0].away)}, ${dayLabel(hits[0].d)}` : '')),
     hits.length ? h('div', {class: 'hof'}, hits.map(hofCard)) : h('p', {class: 'empty'}, T('Δεν υπάρχει ακόμη επιτυχία σε πρόβλεψη υψηλής πιθανότητας.', 'No high-confidence hits yet.')),
-    sharp.length ? h('section', {class: 'panel'}, sectionHead(T('🎯 Μικρό σφάλμα διαφοράς', '🎯 Small margin error'), T(`ο νικητής προβλέφθηκε σωστά και η διαφορά απείχε έως ${SHARP_POINTS} πόντους`, `the winner was right and the margin was within ${SHARP_POINTS} points`)), resultsTable(sharp)) : null,
+    sharp.length ? h('section', {class: 'panel'}, sectionHead(T('🎯 Ακριβείς διαφορές', '🎯 Accurate margins'), T(`σωστός νικητής και διαφορά έως ${SHARP_POINTS} πόντους`, `the winner was right and the margin was within ${SHARP_POINTS} points`)), resultsTable(sharp)) : null,
   ];
 }
 

@@ -75,6 +75,8 @@ select{color:var(--text-primary);background:var(--surface-1);border:1px solid va
 .btn:hover{transform:translateY(-1px)}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn:disabled{cursor:default;transform:none}
+.filter-reset{margin-left:auto;font-weight:600}
+.filter-reset:disabled{opacity:.45}
 .btn-primary{background:linear-gradient(135deg,#5fd3ef,var(--brand-cyan));border-color:transparent;color:#061033;font-weight:780;box-shadow:0 6px 18px rgba(62,190,223,.3)}
 .btn-primary:hover{box-shadow:0 8px 24px rgba(62,190,223,.45)}
 .btn-primary:disabled{opacity:.8;cursor:progress}

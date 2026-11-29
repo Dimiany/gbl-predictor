@@ -193,6 +193,21 @@ function segCtrl(options, value, onChange) {
   return box;
 }
 
+/** A filter bar with a reset button. `build()` makes the controls from the current
+ *  state `st`; reset restores `st` to its values at creation, rebuilds the controls and
+ *  calls `onReset`. Call `sync()` after every change so the button greys out when the
+ *  filters are already at their defaults. */
+function filterBar(st, build, onReset) {
+  const defaults = {...st};
+  const bar = h('div', {class: 'filters'});
+  const reset = h('button', {type: 'button', class: 'btn filter-reset', onclick: () => { Object.assign(st, defaults); fill(); onReset(); }},
+    T('↺ Καθαρισμός φίλτρων', '↺ Reset filters'));
+  const sync = () => { reset.disabled = Object.keys(defaults).every(k => st[k] === defaults[k]); };
+  const fill = () => { bar.replaceChildren(...build().filter(Boolean), reset); sync(); };
+  fill();
+  return {el: bar, sync};
+}
+
 function selectEl(options, value, onChange, label) {
   return h('select', {'aria-label': label, onchange: e => onChange(e.target.value)},
     options.map(([v, t]) => h('option', {value: v, selected: v === value}, t)));
@@ -269,11 +284,11 @@ function outcomeCell(g) {
 function resultsTable(games, opts = {}) {
   return table([
     {label: T('Ημέρα', 'Date'), area: 'date', sort: g => g.d, render: g => dayLabel(g.d)},
-    {label: T('Γηπεδούχος', 'Home'), area: 'home', sort: g => g.home, render: g => h('span', {class: g.hs > g.as ? 'strong' : null}, tlink(g.home))},
+    {label: T('Γηπεδούχος', 'Home'), area: 'home', sort: g => tn(g.home), render: g => h('span', {class: g.hs > g.as ? 'strong' : null}, tlink(g.home))},
     {label: T('Σκορ', 'Score'), area: 'score', num: true, render: g => h('span', {class: 'score-cell'}, h('span', null, g.hs), h('i', null, ' – '), h('span', null, g.as))},
-    {label: T('Φιλοξενούμενος', 'Away'), area: 'away', sort: g => g.away, render: g => h('span', {class: g.as > g.hs ? 'strong' : null}, tlink(g.away))},
+    {label: T('Φιλοξενούμενος', 'Away'), area: 'away', sort: g => tn(g.away), render: g => h('span', {class: g.as > g.hs ? 'strong' : null}, tlink(g.away))},
     {label: T('Πρόβλεψη μοντέλου', 'Model prediction'), area: 'pred', cap: T('Πρόβλεψη', 'Prediction'), render: g => predCell(g.pick, g.home)},
-    {label: T('Σφάλμα διαφοράς', 'Margin error'), area: 'err', cap: true, num: true, info: 'mae', sort: g => g.pick ? marginErr(g.pick, g.hs, g.as) : 999, render: g => g.pick ? marginErr(g.pick, g.hs, g.as) + T(' π.', ' pts') : ''},
+    {label: T('Απόκλιση διαφοράς', 'Margin error'), area: 'err', cap: true, num: true, info: 'mae', sort: g => g.pick ? marginErr(g.pick, g.hs, g.as) : 999, render: g => g.pick ? marginErr(g.pick, g.hs, g.as) + T(' π.', ' pts') : ''},
     {label: T('Αποτέλεσμα', 'Result'), area: 'out', sort: g => g.pick ? (outcome(g).hit ? 2 : outcome(g).ok ? 1 : 0) : -1, render: outcomeCell},
   ], games, {sortIdx: 0, dir: -1, empty: opts.empty, cards: 'results', paged: true,
     rowClass: g => [isFocus(g.home, g.away) ? 'is-focus' : '', outcome(g)?.hit ? 'hit' : ''].join(' ').trim() || null});
@@ -310,7 +325,7 @@ function hofCard(g) {
       h('div', {class: 'hof-row' + (hw ? ' won' : '')}, h('span', {style: 'display:flex;gap:8px;align-items:center'}, crest(g.home, 22), tn(g.home)), h('b', null, g.hs)),
       h('div', {class: 'hof-row' + (hw ? '' : ' won')}, h('span', {style: 'display:flex;gap:8px;align-items:center'}, crest(g.away, 22), tn(g.away)), h('b', null, g.as))),
     h('div', {class: 'hof-foot'}, h('span', null, T('Πρόβλεψη ', 'Prediction '), h('b', null, `${g.pick.phs}–${g.pick.pas}`)),
-      o.sharp ? sharpBadge(o.err) : h('span', null, T(`απόκλιση ${o.err} π.`, `margin error ${o.err} pts`))));
+      o.sharp ? sharpBadge(o.err) : h('span', null, T(`απόκλιση διαφοράς ${o.err} π.`, `margin error ${o.err} pts`))));
 }
 
 // ---------------------------------------------------------------- hero

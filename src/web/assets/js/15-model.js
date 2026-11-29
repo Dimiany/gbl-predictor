@@ -10,7 +10,7 @@ function performanceTab() {
       kpi(T('🔥 Υψηλή πιθανότητα (≥80%)', '🔥 High confidence (≥80%)'), conf.length ? `${confOk}/${conf.length}` : '–', conf.length ? T(`${pct(confOk / conf.length)} σωστές`, `${pct(confOk / conf.length)} correct`) : '', {info: 'hit', gold: true}),
       kpi('Log-loss', fx(M.ll), T(`χαμηλότερο = καλύτερο · Elo μόνο ${fx(M.elo_ll)}`, `lower = better · Elo alone ${fx(M.elo_ll)}`), {info: 'logloss', count: {to: M.ll, dec: 3}}),
       kpi('Brier', fx(M.brier), T(`0.25 = κορόνα-γράμματα · Elo ${fx(M.elo_brier)}`, `0.25 = a coin flip · Elo ${fx(M.elo_brier)}`), {info: 'brier', count: {to: M.brier, dec: 3}}),
-      kpi(T('Μέσο σφάλμα διαφοράς', 'Average margin error'), `${M.margin_mae}`, T(`πόντοι · R² ${fx(M.margin_r2, 2)}`, `points · R² ${fx(M.margin_r2, 2)}`), {info: 'mae', count: {to: M.margin_mae, dec: 1}})),
+      kpi(T('Μέση απόκλιση διαφοράς', 'Average margin error'), `${M.margin_mae}`, T(`πόντοι · R² ${fx(M.margin_r2, 2)}`, `points · R² ${fx(M.margin_r2, 2)}`), {info: 'mae', count: {to: M.margin_mae, dec: 1}})),
     h('div', {class: 'grid-2-even'},
       h('section', {class: 'panel'}, sectionHead(T('Βαθμονόμηση', 'Calibration'), T('αληθεύουν τα ποσοστά;', 'do the percentages hold up?'), infoDot('calibration')), h('div', {class: 'chart', 'data-chart': 'cal'}),
         h('p', {class: 'foot-note'}, T('Κάθε σημείο ομαδοποιεί αγώνες όπου το φαβορί είχε παρόμοια πιθανότητα νίκης· ο αριθμός δείχνει πόσοι αγώνες περιλαμβάνονται. Για παράδειγμα, σε αγώνες με πιθανότητα 70%, το φαβορί θα πρέπει να κερδίζει περίπου 7 στους 10. Όσο πιο κοντά βρίσκονται τα σημεία στη διαγώνιο, τόσο καλύτερα ταιριάζουν οι πιθανότητες του μοντέλου με τα αποτελέσματα.', 'Each point groups games where the favourite had a similar chance of winning; the number shows how many games it holds. In games at 70%, for example, the favourite should win about 7 in 10. The closer the points are to the diagonal, the better the model\'s probabilities match the results.'))),
@@ -27,7 +27,7 @@ function performanceTab() {
 
 function metricsTab() {
   return [
-    h('p', {class: 'lede'}, T('Τι σημαίνει κάθε νούμερο του site, με απλά λόγια, και πού βρίσκεται τώρα το μοντέλο. Σε όλο το site, το κουμπί ⓘ σε φέρνει εδώ.', 'What every number on the site means, in plain words, and where the model stands now. Anywhere on the site, the ⓘ button brings you here.')),
+    h('p', {class: 'lede'}, T('Τι σημαίνει κάθε νούμερο του site, με απλά λόγια, και πού βρίσκεται τώρα το μοντέλο. Σε όλο το site, το κουμπί ⓘ σας φέρνει εδώ.', 'What every number on the site means, in plain words, and where the model stands now. Anywhere on the site, the ⓘ button brings you here.')),
     h('div', {class: 'grid-3'}, Object.entries(METRICS).map(([key, m]) => h('article', {class: 'metric-card', id: `metric-${key}`},
       h('div', {class: 'm-icon', 'aria-hidden': 'true'}, m.icon), h('h3', null, m.title), h('p', null, m.long),
       m.good ? h('div', {class: 'm-good'}, m.good) : null,

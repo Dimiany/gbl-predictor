@@ -46,7 +46,7 @@ const METRICS = {
     now: () => T(`${M.total_mae} πόντοι`, `${M.total_mae} points`),
   },
   mae: {
-    icon: '📏', title: T('Μέσο σφάλμα διαφοράς (MAE)', 'Average margin error (MAE)'),
+    icon: '📏', title: T('Μέση απόκλιση διαφοράς (MAE)', 'Average margin error (MAE)'),
     short: T('Πόσους πόντους απέχει κατά μέσο όρο η προβλεπόμενη διαφορά από την πραγματική.', 'How many points, on average, the predicted margin is from the real one.'),
     long: T('Αν το μοντέλο λέει «γηπεδούχος +6» και τελειώνει +10, το σφάλμα είναι 4. Ο μέσος όρος αυτών των σφαλμάτων είναι το MAE. Ακόμα και τα στοιχηματικά γραφεία έχουν ~10 πόντους στο μπάσκετ.',
       'If the model says "home +6" and the game ends +10, the error is 4. The average of these errors is the MAE. Even bookmakers are ~10 points off in basketball.'),
@@ -91,7 +91,7 @@ const METRICS = {
     short: T(`Φ(διαφορά / ${M.sigma}): πόσο πιθανό είναι να νικήσει κάθε ομάδα.`, `Φ(margin / ${M.sigma}): how likely each team is to win.`),
     long: T(`Το μοντέλο προβλέπει τη διαφορά πόντων και τη μετατρέπει σε πιθανότητα με την κανονική κατανομή (σ = ${M.sigma} πόντοι). Διαφορά +6 ≈ 69%, +12 ≈ 83%, +20 ≈ 95%. Το σκορ και η πιθανότητα βγαίνουν από τον ίδιο αριθμό, γι' αυτό συμφωνούν πάντα.`,
       `The model predicts the point margin and turns it into a probability with the normal distribution (σ = ${M.sigma} points). A margin of +6 ≈ 69%, +12 ≈ 83%, +20 ≈ 95%. The score and the probability come from the same number, so they always agree.`),
-    good: T('Κάτω από 60% = ανοιχτός αγώνας. 60–80% = φαβορί. Πάνω από 80% = φαβορί με υψηλή πιθανότητα νίκης (ένδειξη 🔥).', 'Under 60% = an open game. 60–80% = a favourite. Over 80% = a strong favourite (marked 🔥).'),
+    good: T('Κάτω από 60% = ανοιχτός αγώνας. 60–80% = φαβορί. Πάνω από 80% = μεγάλο φαβορί 🔒. Αν κερδίσει, παίρνει τη φλόγα 🔥.', 'Under 60% = an open game. 60–80% = a favourite. Over 80% = a strong favourite 🔒. If it wins, it gets the flame 🔥.'),
     now: () => `σ = ${M.sigma}`,
   },
   band: {
@@ -116,7 +116,7 @@ const METRICS = {
     short: T('Κάθε αγώνας προβλέπεται με βάση μόνο τα αποτελέσματα που είχαν προηγηθεί.', 'Each game is predicted only from the results that came before it.'),
     long: T(`Μετά τους πρώτους ${M.warmup} αγώνες, το μοντέλο εκπαιδεύεται μόνο με προηγούμενα αποτελέσματα και προβλέπει τους επόμενους αγώνες. Κάθε αγώνας αξιολογείται με μοντέλο εκπαιδευμένο στα αποτελέσματα που προηγήθηκαν.`,
       `After the first ${M.warmup} games, the model is trained only on earlier results and predicts the games that follow. Every game is graded with a model trained on the results before it.`),
-    good: T('Έτσι βγήκαν οι προβλέψεις της προηγούμενης σεζόν που βλέπεις στα αποτελέσματα.', 'This is how the previous season\'s predictions in the results were made.'),
+    good: T('Έτσι βγήκαν οι προβλέψεις της προηγούμενης σεζόν που βλέπετε στα αποτελέσματα.', 'This is how the previous season\'s predictions in the results were made.'),
     now: () => T(`${M.n_test} αγώνες`, `${M.n_test} games`),
   },
   form: {

@@ -3,7 +3,7 @@
 function standingsTable(compact) {
   const cols = [
     {label: '#', num: true, sticky: 1, sort: r => r.pos, render: r => h('span', {class: 'pos' + (r.pos <= 8 ? ' top' : '')}, r.pos)},
-    {label: T('Ομάδα', 'Team'), sticky: 2, sort: r => r.team, render: r => tlink(r.team)},
+    {label: T('Ομάδα', 'Team'), sticky: 2, sort: r => tn(r.team), render: r => tlink(r.team)},
     {label: T('Αγ', 'GP'), num: true, title: T('Αγώνες', 'Games played'), sort: r => r.gp, render: r => r.gp},
     {label: T('Ν', 'W'), num: true, title: T('Νίκες', 'Wins'), sort: r => r.w, render: r => r.w},
     {label: T('Η', 'L'), num: true, title: T('Ήττες', 'Losses'), sort: r => r.l, render: r => r.l},
@@ -53,7 +53,7 @@ pages.home = () => {
       kpi(T('Ακρίβεια μοντέλου', 'Model accuracy'), pct(M.acc), T(`σε ${M.n_test} αγώνες που δεν είχε δει · Elo μόνο ${pct(M.elo_acc)}`, `over ${M.n_test} games it hadn't seen · Elo alone ${pct(M.elo_acc)}`), {info: 'acc', count: {to: Math.round(M.acc * 100), fmt: 'pct'}}),
       kpi(T('🔥 Υψηλή πιθανότητα', '🔥 High confidence'), conf.length ? `${confOk}/${conf.length}` : '–', conf.length ? T(`${pct(confOk / conf.length)} σωστές προβλέψεις με πιθανότητα ≥ ${HIT_THRESHOLD * 100}%`, `${pct(confOk / conf.length)} correct at ≥ ${HIT_THRESHOLD * 100}% probability`) : T('καμία ακόμα', 'none yet'), {info: 'hit', gold: true}),
       kpi(T(`Τρέχουσα σεζόν ${seasonFull}`, `Season ${seasonFull}`), seasonLog.length ? `${seasonOk}/${seasonLog.length}` : '–', seasonLog.length ? T('Σωστές προβλέψεις', 'Correct predictions') : T('η σεζόν μόλις ξεκίνησε', 'the season has just started'), {info: 'season', count: seasonLog.length ? {to: seasonOk, of: seasonLog.length} : null}),
-      kpi(T('Μέσο σφάλμα διαφοράς', 'Average margin error'), `${M.margin_mae}`, T(`πόντοι · συνολικού σκορ: ${M.total_mae} πόντοι`, `points · total score: ${M.total_mae} points`), {info: 'mae', count: {to: M.margin_mae, dec: 1}}))),
+      kpi(T('Μέση απόκλιση διαφοράς', 'Average margin error'), `${M.margin_mae}`, T(`πόντοι · συνολικού σκορ: ${M.total_mae} πόντοι`, `points · total score: ${M.total_mae} points`), {info: 'mae', count: {to: M.margin_mae, dec: 1}}))),
     nextRoundSection(),
     hits.length ? h('section', null,
       sectionHead(T('🔥 Επιτυχίες υψηλής πιθανότητας', '🔥 High-confidence hits'), T(`${hits.length} επιτυχημένες προβλέψεις με πιθανότητα ≥80%`, `${hits.length} successful predictions at ≥80% probability`), h('a', {href: url('predictions', 'hits')}, T('Όλες →', 'All →'))),
@@ -68,7 +68,7 @@ pages.home = () => {
           focusNext ? h('div', {class: 'tile-row'}, h('span', null, T('Επόμενος αγώνας', 'Next game')), h('span', null, `${dayLabel(focusNext.d)} · ${focusNext.home === state.focus ? T('εντός έδρας με ', 'home vs ') + tn(focusNext.away) : T('εκτός έδρας με ', 'away at ') + tn(focusNext.home)}`)) : null,
           focusPred ? h('div', {class: 'tile-row'}, h('span', null, T('Πρόβλεψη', 'Prediction')), h('b', null, `${focusPred.phs}–${focusPred.pas} · ${tn(state.focus)} ${pct(focusPred.home === state.focus ? focusPred.p : 1 - focusPred.p)}`)) : null) : null,
         h('section', {class: 'panel'}, sectionHead('Elo', T('δύναμη σε σχέση με το 1500', 'strength relative to 1500'), infoDot('elo')), h('div', {class: 'chart', 'data-chart': 'bars'})))),
-    h('section', {class: 'panel'}, sectionHead(T('Πρόβλεψη και αποτέλεσμα, αναλυτικά', 'Predictions and results in detail'), T('οι 10 τελευταίοι αγώνες · 🔥 = επιτυχία με πιθανότητα ≥80% · 🎯 = σφάλμα διαφοράς έως 3 πόντους', 'the last 10 games · 🔥 = a hit at ≥80% probability · 🎯 = margin error of 3 points or less'), h('a', {href: url('predictions', 'all')}, T('Όλοι οι αγώνες →', 'All games →'))),
+    h('section', {class: 'panel'}, sectionHead(T('Πρόβλεψη και αποτέλεσμα, αναλυτικά', 'Predictions and results in detail'), T('οι 10 τελευταίοι αγώνες · 🔥 = επιτυχία με πιθανότητα ≥80% · 🎯 = ακριβής διαφορά, απόκλιση έως 3 πόντους', 'the last 10 games · 🔥 = a hit at ≥80% probability · 🎯 = margin error of 3 points or less'), h('a', {href: url('predictions', 'all')}, T('Όλοι οι αγώνες →', 'All games →'))),
       resultsTable(played.slice(0, 10))),
   ];
 };

@@ -117,7 +117,7 @@ const tabFromSlug = (group, part) => Object.keys(ROUTES.tabs[group] || {}).find(
 /** Site text in the page's language: T('Βαθμολογία', 'Standings'). Both languages sit
  *  side by side at every call, so a page never mixes them. The Greek edition is the original. */
 const T = (el, en) => ENGLISH ? en : el;
-/** English display names (config.TEAM_NAMES_EN, only in data-en.js). The data and the
+/** Display names: Greek in data.js (config.TEAM_NAMES_EL), English in data-en.js. The data and the
  *  addresses keep the canonical names; only the visible text changes. */
 const TEAM_NAMES = D.team_names || {};
 /** A team's name as shown on the page. */

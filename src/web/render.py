@@ -188,9 +188,7 @@ def address_labels(teams: list[str], lang: str = "el") -> dict[str, str]:
     for group in ("predictions", "model"):
         labels |= {page_path(group, t, lang=lang): v for t, v in tab_labels[group].items()}
     for team in teams:
-        labels[page_path("team", team=team, lang=lang)] = (
-            cfg.TEAM_NAMES_EN.get(team, team) if lang == "en" else team
-        )
+        labels[page_path("team", team=team, lang=lang)] = cfg.team_name(team, lang)
         labels |= {page_path("team", t, team, lang=lang): v for t, v in tab_labels["team"].items()}
     return labels
 
@@ -312,23 +310,25 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         ),
     ]
     for team in teams:
+        # No article before the name: ο ΠΑΟΚ, η ΑΕΚ, το Περιστέρι differ in gender.
+        shown = cfg.team_name(team)
         pages += [
             page(
                 page_path("team", team=team),
-                f"{team}: αποτελέσματα, πρόγραμμα, προβλέψεις",
-                f"{team} στη {league}: ρεκόρ, φόρμα, Elo και οι προβλέψεις του "
+                f"{shown}: αποτελέσματα, πρόγραμμα, προβλέψεις",
+                f"{shown} στη {league}: ρεκόρ, φόρμα, Elo και οι προβλέψεις του "
                 "μοντέλου για τους επόμενους αγώνες.",
             ),
             page(
                 page_path("team", "results", team),
-                f"{team}: αποτελέσματα {season}",
-                f"Όλα τα αποτελέσματα της {team} στη {league}, με την πρόβλεψη "
+                f"{shown}: αποτελέσματα {season}",
+                f"{shown}: όλα τα αποτελέσματα στη {league}, με την πρόβλεψη "
                 "του μοντέλου για κάθε αγώνα.",
             ),
             page(
                 page_path("team", "schedule", team),
-                f"{team}: πρόγραμμα αγώνων {season}",
-                f"Οι επόμενοι αγώνες της {team} στη {league}.",
+                f"{shown}: πρόγραμμα αγώνων {season}",
+                f"{shown}: οι επόμενοι αγώνες στη {league}.",
             ),
         ]
     if lang == "en":
@@ -625,7 +625,7 @@ def render_page(
     <div class="head-tools">
       <a class="lang-switch" href="{language_url}" hreflang="{other}" lang="{other}" aria-label="{t("English", "Ελληνικά")}" title="{t("English", "Ελληνικά")}"><img class="flag" src="/flag-{t("gb", "gr")}.svg" alt="" width="21" height="14">{t("EN", "ΕΛ")}</a>
       <button id="refresh" class="btn btn-primary" type="button" title="{t("Φέρνει τα πιο πρόσφατα αποτελέσματα και ενημερώνει τις προβλέψεις", "Gets the latest results and updates the predictions")}"><span class="spin" aria-hidden="true">⟳</span> {t("Ανανέωση", "Refresh")}</button>
-      <label class="focus-pick"><span>{t("Η ομάδα μου", "My team")}</span><select id="focus" aria-label="{t("Η ομάδα μου", "My team")}"></select></label>
+      <label class="focus-pick"><span>{t("Η ομάδα σας", "Your team")}</span><select id="focus" aria-label="{t("Η ομάδα σας", "Your team")}"></select></label>
       <a class="icon-btn" href="{page_path("help", lang=lang)}" aria-label="{t("Οδηγίες", "Help")}" title="{t("Οδηγίες", "Help")}">?</a>
       <button id="theme" class="icon-btn" type="button" aria-label="{t("Αλλαγή θέματος", "Change theme")}" title="{t("Σκοτεινό / φωτεινό", "Dark / light")}">◐</button>
     </div>
@@ -653,7 +653,14 @@ def render_site(data: dict) -> dict[str, str]:
     en_pages = site_pages(data, lang="en")
     labels = address_labels([r["team"] for r in data.get("standings", [])])
     en_labels = address_labels([r["team"] for r in data.get("standings", [])], lang="en")
-    payload = json_payload({**data, "lang": "el", "routes": route_table(pages)})
+    payload = json_payload(
+        {
+            **data,
+            "lang": "el",
+            "team_names": cfg.TEAM_NAMES_EL,
+            "routes": route_table(pages),
+        }
+    )
     en_brand = {**data.get("brand", {}), "slogan": cfg.SITE_SLOGAN_EN}
     en_payload = json_payload(
         {

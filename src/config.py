@@ -157,6 +157,33 @@ TEAM_NAMES_EN: dict[str, str] = {
     "Promitheas Vikos Cola": "Promitheas Patras",
     "Vikos Falcons Ioanninon": "Vikos Falcons Ioannina",
 }
+# Team names as the Greek edition shows them (29/11/2026, from the user's official
+# table, without the sponsors). Addresses and data keep the canonical names.
+TEAM_NAMES_EL: dict[str, str] = {
+    "AEK": "ΑΕΚ",
+    "AS Karditsas Iaponiki": "Καρδίτσα Ιαπωνική",
+    "Aris": "Άρης",
+    "Doxa Lefkadas": "Δόξα Λευκάδας",
+    "Iraklis": "Ηρακλής",
+    "Kolossos Rodou": "Κολοσσός",
+    "Maroussi": "Μαρούσι",
+    "Mykonos": "Μύκονος",
+    "Olympiacos": "Ολυμπιακός",
+    "PAOK": "ΠΑΟΚ",
+    "Panathinaikos": "Παναθηναϊκός",
+    "Panionios": "Πανιώνιος",
+    "Peristeri": "Περιστέρι",
+    "Promitheas Vikos Cola": "Προμηθέας Πάτρας",
+    "Vikos Falcons Ioanninon": "Βίκος Falcons",
+}
+
+
+def team_name(team: str, lang: str = "el") -> str:
+    """The name a page shows for ``team`` (canonical name if none is set)."""
+    names = TEAM_NAMES_EN if lang == "en" else TEAM_NAMES_EL
+    return names.get(team, team)
+
+
 SITE_URL: str = "https://tipoff.gr"
 # Share card (Open Graph image) shipped next to index.html; 1200x630.
 SHARE_CARD_FILE: str = "og-card.jpg"
