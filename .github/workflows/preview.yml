@@ -50,7 +50,7 @@ jobs:
       - name: Build the page (no API, no logging)
         run: python scripts/build_dashboard.py --no-sync --no-log
 
-      - name: Sign in to Google Cloud (keyless: a short-lived token, no stored key)
+      - name: Sign in to Google Cloud (keyless, short-lived token, no stored key)
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}

@@ -101,7 +101,7 @@ jobs:
             git push
           fi
 
-      - name: Sign in to Google Cloud (keyless: a short-lived token, no stored key)
+      - name: Sign in to Google Cloud (keyless, short-lived token, no stored key)
         if: steps.build.outputs.built == 'true'
         uses: google-github-actions/auth@v2
         with:
