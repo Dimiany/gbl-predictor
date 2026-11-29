@@ -312,6 +312,11 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   is «Playoffs». Verified against 2025/26 (13 teams, byes: 26 rounds) and 2026/27.
 - `/teams` is ordered by Elo, not by the table (user's call, 12/10/2026): each card shows
   `#n Elo 1713` plus the league position in small print, under a short "what is Elo" panel.
+- Home "story" paragraphs (user's request, 30/11/2026): five short blocks between the home
+  sections (who we are, what TipOff does, transparency, numbers not betting, open method),
+  alternating left/right and sliding in from their side (`STORIES` / `story(i)` in
+  10-home.js, `.story` in app.css). Text written by Claude and accepted by the user; facts
+  only, no invented people or claims.
 - `tests/test_web.py` runs `node --check` on the bundle and checks the CSP, the
   addresses (unique, titled, same slug rule in Python and JS), the local server's
   clean addresses, site modes and rules/form consistency.

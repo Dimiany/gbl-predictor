@@ -35,6 +35,40 @@ function hitsSorted() {
   return played.filter(g => outcome(g)?.hit).sort((a, b) => favProb(b.pick) - favProb(a.pick) || b.d.localeCompare(a.d));
 }
 
+/**
+ * "Who we are" paragraphs between the home sections, alternating left and right.
+ * Each slides in from its own side as it scrolls into view (revealIn + .story CSS).
+ */
+const STORIES = [
+  {icon: '🏀', title: () => T('Ποιοι είμαστε', 'Who we are'),
+    text: () => T('Το TipOff είναι ένα ανεξάρτητο εγχείρημα, φτιαγμένο από φίλους του ελληνικού μπάσκετ. Δεν έχει σχέση με την ΕΣΑΚΕ, τη Stoiximan ή τις ομάδες: μόνο αγάπη για το άθλημα και για τους αριθμούς.',
+      'TipOff is an independent project made by fans of Greek basketball. It has no connection with ESAKE, Stoiximan or the clubs: just a love of the game and of numbers.')},
+  {icon: '📊', title: () => T('Τι κάνει το TipOff', 'What TipOff does'),
+    text: () => T('Για κάθε αγώνα της Stoiximan Basket League εκτιμά το σκορ και την πιθανότητα νίκης κάθε ομάδας, με βάση τα αποτελέσματα, τη φόρμα, τη δύναμη Elo και την έδρα. Οι προβλέψεις ανανεώνονται αυτόματα μετά από κάθε αγωνιστική.',
+      'For every Stoiximan Basket League game it estimates the score and each team’s chance of winning, from results, form, Elo strength and home court. The predictions update automatically after every round.')},
+  {icon: '🔍', title: () => T('Διαφάνεια', 'Transparency'),
+    text: () => T('Κάθε πρόβλεψη αποθηκεύεται πριν την έναρξη του αγώνα και ελέγχεται μετά τη λήξη. Δείχνουμε τις επιτυχίες και τις αποτυχίες μας, χωρίς να σβήνουμε τίποτα.',
+      'Every prediction is saved before tip-off and checked after the final buzzer. We show our hits and our misses, and we never delete anything.'),
+    link: () => [url('predictions', 'history'), T('Ιστορικό προβλέψεων →', 'Prediction history →')]},
+  {icon: '⚖️', title: () => T('Αριθμοί, όχι στοίχημα', 'Numbers, not betting'),
+    text: () => T('Οι πιθανότητες είναι εκτιμήσεις, όχι βεβαιότητες: ένα 80% σημαίνει ότι περίπου 1 στις 5 φορές το φαβορί θα χάσει. Το TipOff δεν είναι σε καμία περίπτωση συμβουλή στοιχηματισμού.',
+      'Probabilities are estimates, not certainties: 80% means the favourite will lose about 1 time in 5. TipOff is in no way betting advice.')},
+  {icon: '🧭', title: () => T('Ανοιχτή μέθοδος', 'An open method'),
+    text: () => T('Δεν κρύβουμε πώς δουλεύει. Στη σελίδα «Μοντέλο πρόβλεψης» εξηγούμε βήμα βήμα από πού βγαίνει κάθε αριθμός.',
+      'We don’t hide how it works. The Prediction model page explains, step by step, where every number comes from.'),
+    link: () => [url('model', 'how'), T('Πώς δουλεύει →', 'How it works →')]},
+];
+
+function story(i) {
+  const st = STORIES[i], link = st.link?.();
+  return h('section', {class: `story ${i % 2 ? 'story-r' : 'story-l'}`},
+    h('div', {class: 'story-icon', 'aria-hidden': 'true'}, st.icon),
+    h('div', {class: 'story-body'},
+      h('h2', {class: 'story-title'}, st.title()),
+      h('p', null, st.text()),
+      link ? h('a', {class: 'story-link', href: link[0]}, link[1]) : null));
+}
+
 pages.home = () => {
   const seasonOk = seasonLog.filter(r => r.ok).length;
   const conf = confidentPicks(), confOk = conf.filter(g => outcome(g).ok).length;
@@ -48,16 +82,20 @@ pages.home = () => {
     played.length ? h('section', null,
       sectionHead(T('Αποτέλεσμα και πρόβλεψη', 'Result and prediction'), null, h('a', {href: url('predictions', 'all')}, T('Όλοι οι αγώνες →', 'All games →'))),
       resultsTicker(played.slice(0, 14))) : null,
+    story(0),
     h('section', null, sectionHead(T('Πόσο εύστοχο είναι το μοντέλο', 'Model performance'), null, h('a', {href: url('model')}, T('Λεπτομέρειες →', 'Details →'))),
       h('div', {class: 'kpis'},
       kpi(T('Ακρίβεια μοντέλου', 'Model accuracy'), pct(M.acc), T(`σε ${M.n_test} αγώνες που δεν είχε δει · μόνο με το Elo: ${pct(M.elo_acc)}`, `over ${M.n_test} games it hadn't seen · Elo alone ${pct(M.elo_acc)}`), {info: 'acc', count: {to: Math.round(M.acc * 100), fmt: 'pct'}}),
       kpi(T('🔥 Υψηλή πιθανότητα', '🔥 High confidence'), conf.length ? `${confOk}/${conf.length}` : '–', conf.length ? T(`${pct(confOk / conf.length)} σωστές προβλέψεις με πιθανότητα ≥ ${HIT_THRESHOLD * 100}%`, `${pct(confOk / conf.length)} correct at ≥ ${HIT_THRESHOLD * 100}% probability`) : T('καμία ακόμα', 'none yet'), {info: 'hit', gold: true}),
       kpi(T(`Τρέχουσα σεζόν ${seasonFull}`, `Season ${seasonFull}`), seasonLog.length ? `${seasonOk}/${seasonLog.length}` : '–', seasonLog.length ? T('Σωστές προβλέψεις', 'Correct predictions') : T('η σεζόν μόλις ξεκίνησε', 'the season has just started'), {info: 'season', count: seasonLog.length ? {to: seasonOk, of: seasonLog.length} : null}),
       kpi(T('Μέση απόκλιση διαφοράς', 'Average margin error'), `${M.margin_mae}`, T(`πόντοι · στο σύνολο πόντων: ${M.total_mae}`, `points · total points: ${M.total_mae}`), {info: 'mae', count: {to: M.margin_mae, dec: 1}}))),
+    story(1),
     nextRoundSection(),
+    story(2),
     hits.length ? h('section', null,
       sectionHead(T('🔥 Μεγάλα φαβορί που κέρδισαν', '🔥 Strong favourites that won'), T(`${hits.length} επιτυχημένες προβλέψεις με πιθανότητα ≥80%`, `${hits.length} successful predictions at ≥80% probability`), h('a', {href: url('predictions', 'hits')}, T('Όλες →', 'All →'))),
       h('div', {class: 'hof'}, hits.slice(0, 6).map(hofCard))) : null,
+    story(3),
     h('div', {class: 'grid-2'},
       h('section', {class: 'panel'}, sectionHead(T('Βαθμολογία', 'Standings'), season, h('a', {href: url('standings')}, T('Όλη η βαθμολογία →', 'Full table →'))), standingsTable(true)),
       h('div', {class: 'stack'},
@@ -68,6 +106,7 @@ pages.home = () => {
           focusNext ? h('div', {class: 'tile-row'}, h('span', null, T('Επόμενος αγώνας', 'Next game')), h('span', null, `${dayLabel(focusNext.d)} · ${focusNext.home === state.focus ? T('εντός έδρας με ', 'home vs ') + tn(focusNext.away) : T('εκτός έδρας με ', 'away at ') + tn(focusNext.home)}`)) : null,
           focusPred ? h('div', {class: 'tile-row'}, h('span', null, T('Πρόβλεψη', 'Prediction')), h('b', null, `${focusPred.phs}–${focusPred.pas} · ${tn(state.focus)} ${pct(focusPred.home === state.focus ? focusPred.p : 1 - focusPred.p)}`)) : null) : null,
         h('section', {class: 'panel'}, sectionHead('Elo', T('δύναμη σε σχέση με το 1500', 'strength relative to 1500'), infoDot('elo')), h('div', {class: 'chart', 'data-chart': 'bars'})))),
+    story(4),
     h('section', {class: 'panel'}, sectionHead(T('Πρόβλεψη και αποτέλεσμα, αναλυτικά', 'Predictions and results in detail'), T('οι 10 τελευταίοι αγώνες · 🔥 = επιτυχία με πιθανότητα ≥80% · 🎯 = ακριβής διαφορά, απόκλιση έως 3 πόντους', 'the last 10 games · 🔥 = a hit at ≥80% probability · 🎯 = margin error of 3 points or less'), h('a', {href: url('predictions', 'all')}, T('Όλοι οι αγώνες →', 'All games →'))),
       resultsTable(played.slice(0, 10))),
   ];
