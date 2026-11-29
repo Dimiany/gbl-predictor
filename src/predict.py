@@ -188,7 +188,7 @@ def validate_team_names(
 
     This guards against the silent-typo failure mode: if you write "PAO"
     instead of "Panathinaikos", the Elo / form lookups would treat it as a
-    brand-new team (rating 1500, no form history) and quietly produce
+    brand-new team (default Elo, no form history) and quietly produce
     garbage predictions. Much better to refuse to predict and point at the
     likely fix.
     """
@@ -472,11 +472,11 @@ def _adjusted_win_prob(
 ) -> float:
     """Shift a win probability by the margin-implied probability delta.
 
-    Why not just re-run the classifier? Because the classifier doesn't see
-    the adjustment. Instead, we compute how much a margin-based model WOULD
-    have shifted its probability and apply the same delta to the ensemble
-    probability. Preserves what the classifier already knows about
-    form/Elo/H2H, adjusts for the new margin belief.
+    The model never sees an adjustment (absences, manual notes), so the
+    predicted margin is shifted by it afterwards and the probability moves by
+    the same amount Phi(margin / sigma) would: Phi((m + shift) / sigma) -
+    Phi(m / sigma). With the margin-v3 model that equals recomputing the
+    probability from the shifted margin.
     """
     if margin_shift == 0.0 or sigma <= 0.0:
         return base_prob
@@ -518,7 +518,8 @@ def predict_fixtures(
         missing or empty).
     promoted
         Real teams with no games in ``history`` yet (newly promoted). They
-        pass the typo check and start from a fresh Elo 1500 state.
+        pass the typo check and start at cfg.ELO_PROMOTED_START (1400, see
+        features.enter_season), or 1500 when the history has no earlier season.
     """
     if bundle is None:
         bundle = PredictorBundle.load()
