@@ -3,7 +3,7 @@
 pages.standings = () => [
   pageBanner(T('Βαθμολογία', 'Standings'), T(`${roundNo - 1} ${roundNo === 2 ? 'αγωνιστική' : 'αγωνιστικές'} · Κάντε κλικ στις επικεφαλίδες για ταξινόμηση`, `${roundNo - 1} round${roundNo === 2 ? '' : 's'} · click a heading to sort`)),
   h('section', {class: 'panel'}, sectionHead(T('Πίνακας', 'Table'), T(`${season} · σειρά με ποσοστό νικών, μετά διαφορά πόντων · Ν-Η = νίκες-ήττες`, `${season} · ranked by win percentage, then point difference · W-L = wins-losses`), infoDot('form')),
-    h('p', {class: 'foot-note'}, T('Η βαθμολογία περιλαμβάνει προς το παρόν μόνο τα αποτελέσματα της τρέχουσας σεζόν. Δεν υπολογίζονται τυχόν διοικητικές ποινές αφαίρεσης βαθμών.', 'For now, the standings include only results from the current season. Any administrative point deductions are not included.')),
+    h('p', {class: 'foot-note'}, T('Η βαθμολογία βγαίνει μόνο από τα φετινά αποτελέσματα, χωρίς τυχόν αφαιρέσεις βαθμών λόγω ποινών.', 'The standings use only this season\'s results, without any point deductions for penalties.')),
     standingsTable(false),
     h('p', {class: 'foot-note'}, T('Η σειρά καθορίζεται πρώτα από το ποσοστό νικών και έπειτα από τη διαφορά πόντων. Στην επίσημη βαθμολογία, οι ισοβαθμίες κρίνονται και από τα αποτελέσματα μεταξύ των ομάδων.', 'The order is set by win percentage first, then by point difference. In the official standings, ties are also decided by head-to-head results.'))),
   h('div', {class: 'grid-2-even'},
@@ -20,7 +20,7 @@ function eloTable() {
     return vals.length ? {team, start: vals[0], hi: Math.max(...vals), lo: Math.min(...vals), now: vals[vals.length - 1]} : null;
   }).filter(Boolean);
   return h('details', null, h('summary', null, T('Elo ανά σεζόν', 'Season Elo table')), table([
-    {label: T('Ομάδα', 'Team'), sticky: 1, sort: r => r.team, render: r => tlink(r.team)},
+    {label: T('Ομάδα', 'Team'), sticky: 1, sort: r => tn(r.team), render: r => tlink(r.team)},
     {label: T('Αρχικό', 'Start'), title: T('Elo στην αρχή της σεζόν', 'Elo at the start of the season'), num: true, sort: r => r.start, render: r => Math.round(r.start)},
     {label: T('Μέγιστο', 'Peak'), title: T('Υψηλότερο Elo στη σεζόν', 'Highest Elo this season'), num: true, sort: r => r.hi, render: r => Math.round(r.hi)},
     {label: T('Ελάχιστο', 'Low'), title: T('Χαμηλότερο Elo στη σεζόν', 'Lowest Elo this season'), num: true, sort: r => r.lo, render: r => Math.round(r.lo)},

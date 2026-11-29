@@ -9,7 +9,7 @@ const TOPIC_EN = {'Πρόταση': 'Suggestion', 'Πρόβλημα': 'Problem',
 const FAQ = [
   [T('Πόσο συχνά ενημερώνεται;', 'How often is it updated?'), PUBLIC
     ? T('Κάθε μέρα ελέγχει για νέα αποτελέσματα και αγώνες. Όταν χρειάζεται, ενημερώνει τα αποτελέσματα και καταγράφει προβλέψεις πριν από το τζάμπολ.', 'The site checks daily for new results and fixtures, then records predictions for upcoming games.')
-    : T('Όποτε πατάς «⟳ Ανανέωση», και αυτόματα όταν ανοίγεις την εφαρμογή αν έχουν περάσει πάνω από 6 ώρες.', 'Whenever you press "⟳ Refresh", and automatically when you open the app if more than 6 hours have passed.')],
+    : T('Όποτε πατάτε «⟳ Ανανέωση», και αυτόματα όταν ανοίγετε την εφαρμογή αν έχουν περάσει πάνω από 6 ώρες.', 'Whenever you press "⟳ Refresh", and automatically when you open the app if more than 6 hours have passed.')],
   [T('Γιατί μια ομάδα που κέρδισε έχει ακόμα χαμηλό Elo;', 'Why does a team that won still have a low Elo?'), T('Το Elo ανανεώνεται μετά από κάθε αγώνα. Μια νίκη απέναντι σε ισχυρότερη ομάδα ανεβάζει περισσότερο το Elo από μια νίκη που αναμενόταν. Η βαθμολογία διαμορφώνεται σταδιακά, μέσα από τα αποτελέσματα πολλών αγώνων.', 'Elo is updated after every game. A win against a stronger team lifts Elo more than an expected win. The rating builds up gradually, over the results of many games.')],
   [T('Λαμβάνονται υπόψη οι τραυματισμοί;', 'Are injuries taken into account?'), T('Όχι προς το παρόν. Οι τραυματισμοί και οι απουσίες παικτών δεν συνυπολογίζονται στις προβλέψεις.', 'Not at the moment. Injuries and missing players are not part of the predictions.')],
   [T('Τι σημαίνει η φλόγα 🔥;', 'What does the flame 🔥 mean?'), T(`Το φαβορί είχε πιθανότητα νίκης ≥ ${HIT_THRESHOLD * 100}% και κέρδισε. Το 🎯 σημαίνει ότι η προβλεπόμενη διαφορά απείχε έως ${SHARP_POINTS} πόντους από την πραγματική.`, `The favourite had a ≥ ${HIT_THRESHOLD * 100}% chance of winning and won. 🎯 means the predicted margin was within ${SHARP_POINTS} points of the real one.`)],
@@ -44,7 +44,7 @@ async function sendMessage(msg) {
       updateTransforms: [{fieldPath: 'created', setToServerValue: 'REQUEST_TIME'}],
       currentDocument: {exists: false},
     }]})});
-  if (!res.ok) throw new Error(res.status === 403 ? T('το μήνυμα δεν έγινε δεκτό (έλεγξε τα πεδία)', 'the message was not accepted (check the fields)') : T(`σφάλμα δικτύου ${res.status}`, `network error ${res.status}`));
+  if (!res.ok) throw new Error(res.status === 403 ? T('το μήνυμα δεν στάλθηκε. Ελέγξτε τα πεδία και δοκιμάστε ξανά.', 'the message was not sent. Check the fields and try again.') : T(`σφάλμα δικτύου ${res.status}`, `network error ${res.status}`));
 }
 
 pages.contact = () => {
@@ -59,8 +59,8 @@ pages.contact = () => {
   const trap = h('input', {name: 'website', tabindex: '-1', autocomplete: 'off'});
   const submit = h('button', {class: 'btn btn-primary', type: 'submit', style: 'padding:11px 22px'}, T('Αποστολή →', 'Send →'));
 
-  const thanks = () => formBox.replaceChildren(h('div', {class: 'sent'}, h('div', {class: 'check'}, '✓'), h('h2', null, T(`Ευχαριστούμε που επικοινώνησες με την ομάδα του ${BRAND.name}!`, `Thanks for contacting the ${BRAND.name} team!`)),
-    h('p', {class: 'sub'}, T('Σύντομα θα σας απαντήσουμε.', 'We\'ll get back to you soon.')),
+  const thanks = () => formBox.replaceChildren(h('div', {class: 'sent'}, h('div', {class: 'check'}, '✓'), h('h2', null, T('Ευχαριστούμε για το μήνυμά σας!', 'Thank you for your message!')),
+    h('p', {class: 'sub'}, T('Θα σας απαντήσουμε σύντομα.', 'We\'ll get back to you soon.')),
     h('button', {class: 'btn', type: 'button', style: 'margin-top:14px', onclick: () => route(false)}, T('Νέο μήνυμα', 'New message'))));
 
   const form = h('form', {novalidate: true, onsubmit: async e => {
@@ -70,7 +70,7 @@ pages.contact = () => {
     // Bots fill the hidden field or post within a moment of loading: pretend it worked.
     if (trap.value || Date.now() - shownAt < MIN_FORM_MS) { thanks(); return; }
     if ((message.value.match(/https?:\/\/|www\./gi) || []).length > MAX_LINKS) {
-      showToast(T(`Το μήνυμα έχει πολλούς συνδέσμους (μέχρι ${MAX_LINKS}).`, `The message has too many links (at most ${MAX_LINKS}).`), 'bad', 5000); return;
+      showToast(T(`Το μήνυμα έχει πάρα πολλούς συνδέσμους (επιτρέπονται έως ${MAX_LINKS}).`, `The message has too many links (at most ${MAX_LINKS}).`), 'bad', 5000); return;
     }
     const last = +(localStorage.getItem(SENT_KEY) || 0);
     if (Date.now() - last < COOLDOWN_MS) { showToast(T('Μόλις στείλατε μήνυμα. Δοκιμάστε ξανά σε ένα λεπτό.', 'You just sent a message. Try again in a minute.'), 'bad', 5000); return; }

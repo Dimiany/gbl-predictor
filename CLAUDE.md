@@ -243,7 +243,8 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
 - Every visible string is written in both languages at the call: `T('Βαθμολογία', 'Standings')`
   (JS, 01-core) / `t(...)` in `render_page`. No word-by-word dictionaries. Team names on the page
   go through `tn(team)` (English names: `config.TEAM_NAMES_EN`, chosen by Claude with the user's
-  OK, 11/10/2026); data and addresses keep the canonical names. English titles/descriptions for
+  OK, 11/10/2026; Greek names: `config.TEAM_NAMES_EL`, from the user's official table without
+  sponsors, 29/11/2026; never put an article before a team name in a sentence); data and addresses keep the canonical names. English titles/descriptions for
   search: `render.english_pages()`. The EN / ΕΛ link (`hreflang`) reloads the page (the router
   skips it); on phones it sits in the Menu sheet. Live pages carry hreflang alternates and the
   sitemap lists both languages. The desktop-only manual in `18-help.js` stays Greek.
@@ -253,6 +254,8 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
 - Every section gets a `sectionHead(title, plain-Greek explanation)`; the user asked
   for explanatory headings. The footer carries only the user-approved disclaimer
   (maths and algorithms, «σε καμία περίπτωση» betting advice): no data credits or timestamps there. Score boxes are labelled «Αποτέλεσμα» / «Πρόβλεψη».
+- Filter bars use `filterBar(st, build, onReset)` (03-components): it adds the
+  «↺ Καθαρισμός φίλτρων» button, greyed out while the filters are at their defaults.
 - `autoScroll(strip)` (01-core) = endless self-scrolling strip with mouse drag,
   pause on hover/focus/off-screen, none under reduced motion (home ticker).
 - Chart colours (`--accent`/`--neg` per theme in app.css) were validated with

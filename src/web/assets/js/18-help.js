@@ -8,13 +8,13 @@ function cloudHelp() {
     h('ul', null,
       h('li', null, h('b', null, 'Ενημέρωση τώρα:'), ' στο github.com, στο repo → Actions → «Site» → Run workflow → Run workflow.'),
       h('li', null, h('b', null, 'Μηνύματα της φόρμας:'), ' console.firebase.google.com → Firestore Database → contact_messages.'),
-      h('li', null, h('b', null, 'Αλλαγές στο site:'), ' τις βλέπεις πρώτα στο δοκιμαστικό site, πάντα στο ίδιο link: gbl-predictor-test.web.app (με κίτρινη λωρίδα). Ανεβαίνουν στο κανονικό μόνο όταν πεις «ναι».')),
+      h('li', null, h('b', null, 'Αλλαγές στο site:'), ' τις βλέπετε πρώτα στο δοκιμαστικό site, πάντα στο ίδιο link: gbl-predictor-test.web.app (με κίτρινη λωρίδα). Ανεβαίνουν στο κανονικό μόνο όταν πείτε «ναι».')),
     h('p', null, 'Σε αυτή την εφαρμογή, το ', h('span', {class: 'kbd'}, '⟳ Ανανέωση'), ' φέρνει τα δεδομένα που ενημέρωσε το GitHub, ώστε εφαρμογή και site να δείχνουν ακριβώς τα ίδια.'));
 }
 
 function publicHelp() {
   return [
-    pageBanner(T('Οδηγίες', 'Help'), T('Τι θα βρεις σε κάθε σελίδα και πώς να χρησιμοποιήσεις το site.', 'How to use the site')),
+    pageBanner(T('Οδηγίες', 'Help'), T('Τι θα βρείτε σε κάθε σελίδα και πώς να χρησιμοποιήσετε το site.', 'How to use the site')),
     h('section', {class: 'panel howto'}, sectionHead(T('Ενημέρωση', 'Updates')),
       h('p', null, T('Κάθε μέρα ελέγχει για νέα αποτελέσματα και αγώνες. Όταν χρειάζεται, ενημερώνει τα αποτελέσματα και καταγράφει προβλέψεις πριν από το τζάμπολ.', 'The site checks daily for new results and fixtures, then records predictions for upcoming games.'))),
     siteGuide(),
@@ -22,9 +22,9 @@ function publicHelp() {
 }
 
 function siteGuide() {
-  return h('section', {class: 'panel howto'}, sectionHead(T('Τι θα βρεις', 'What you\'ll find')),
+  return h('section', {class: 'panel howto'}, sectionHead(T('Τι θα βρείτε', 'What you\'ll find')),
     h('dl', {class: 'glossary'},
-      ...[[url('home'), T('Αρχική', 'Home'), T('Η επόμενη αγωνιστική, οι επιτυχίες σε προβλέψεις υψηλής πιθανότητας, η βαθμολογία και τα τελευταία αποτελέσματα.', 'The next round, the high-confidence hits, the standings and the latest results.')],
+      ...[[url('home'), T('Αρχική', 'Home'), T('Η επόμενη αγωνιστική, τα μεγάλα φαβορί που κέρδισαν, η βαθμολογία και τα τελευταία αποτελέσματα.', 'The next round, the strong favourites that won, the standings and the latest results.')],
         [url('predictions'), T('Προβλέψεις', 'Predictions'), T('Καρτέλες: Επόμενη αγωνιστική, ιστορικό με φίλτρα, 🔥 επιτυχίες, όλοι οι αγώνες.', 'Tabs: next round, history with filters, 🔥 hits, all games.')],
         [url('standings'), T('Βαθμολογία', 'Standings'), T('Πλήρης πίνακας με ταξινόμηση, Elo και η εξέλιξή του.', 'The full sortable table, Elo and how it has moved.')],
         [url('teams'), T('Ομάδες', 'Teams'), T('Σελίδα για κάθε ομάδα: επισκόπηση, αποτελέσματα, πρόγραμμα.', 'A page for every team: overview, results, schedule.')],
@@ -32,7 +32,7 @@ function siteGuide() {
         [url('model'), T('Μοντέλο', 'Model'), T('Απόδοση, ο οδηγός με όλους τους δείκτες, και πώς δουλεύει.', 'Performance, the guide to every metric, and how it works.')],
       ].flatMap(([href, title, text]) => [h('dt', null, h('a', {class: 'tlink', href}, h('span', {class: 'tname'}, title))), h('dd', null, text)]),
       h('dt', null, 'EN / ΕΛ'), h('dd', null, T('Το κουμπί πάνω δεξιά (στο κινητό: Μενού → English) ανοίγει την ίδια σελίδα στα αγγλικά.', 'The button at the top right (on phones: Menu → Ελληνικά) opens the same page in Greek.')),
-      h('dt', null, T('Η ομάδα μου', 'My team')), h('dd', null, T('Το μενού πάνω δεξιά τονίζει την ομάδα σας παντού. Το ◐ αλλάζει ανάμεσα σε σκοτεινό και φωτεινό θέμα.', 'The menu at the top right highlights your team everywhere. ◐ switches between the dark and light themes.')),
+      h('dt', null, T('Η ομάδα σας', 'Your team')), h('dd', null, T('Το μενού πάνω δεξιά τονίζει την ομάδα σας παντού. Το ◐ αλλάζει ανάμεσα σε σκοτεινό και φωτεινό θέμα.', 'The menu at the top right highlights your team everywhere. ◐ switches between the dark and light themes.')),
     ));
 }
 
