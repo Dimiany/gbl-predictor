@@ -56,13 +56,13 @@ function shareBar(text) {
     ? btn('button', 'native', T('Κοινοποίηση…', 'Share…'), 'share', {type: 'button', onclick: () => navigator.share({title: document.title, text, url: link}).catch(() => {})})
     : null;
   return h('div', {class: 'share-bar', role: 'group', 'aria-label': T('Κοινοποίηση', 'Share')},
-    h('span', {class: 'share-label', 'aria-hidden': 'true'}, T('Κοινοποίηση', 'Share')),
+    h('span', {class: 'share-label', 'aria-hidden': 'true'}, T('Κοινοποίηση:', 'Share:')),
+    copy,
     native,
     btn('a', 'viber', 'Viber', 'viber', {href: `viber://forward?text=${enc(`${text} ${link}`)}`}),
     out('wa', 'WhatsApp', `https://wa.me/?text=${enc(`${text} ${link}`)}`),
     out('fb', 'Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(link)}`),
-    out('x', 'X', `https://x.com/intent/post?text=${enc(text)}&url=${enc(link)}`),
-    copy);
+    out('x', 'X', `https://x.com/intent/post?text=${enc(text)}&url=${enc(link)}`));
 }
 
 // ---------------------------------------------------------------- metric info & KPI tiles
