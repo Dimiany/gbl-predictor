@@ -315,11 +315,9 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   history (#33), standings data-scope note (#34), Greek/English copy polish with polite
   plural wording and plainer metric explanations (#35), GBL description on /about
   (#36, #38, #39).
-- **Open: PR #37** — «πρόβλεψη TipOff» label in the schedule.
-- **Open: draft PR #31 `experiment/next`** — Monte Carlo season simulation
-  (`/standings/projections`) and the installable app (manifest + service worker), live on
-  the test site only. Before merging, the user must confirm the league format assumed in
-  `config.PLAYOFF_SPOTS` (8) and `RELEGATION_SPOTS` (1). Start the next session there.
+- Season simulation (`/standings/projections`) and the installable app (manifest + service
+  worker), first built in PR #31, rebased onto main on 29/11/2026. The user confirmed
+  `config.PLAYOFF_SPOTS` 8 and `RELEGATION_SPOTS` 1 (29/11/2026).
 - `gh` (GitHub CLI) is installed and logged in as `Dimiany` on the original machine, so
   Claude opens and merges PRs itself. On a new machine: `winget install GitHub.cli`, then
   `gh auth login` (the user does the browser step).
@@ -382,7 +380,7 @@ Offer these when the user asks "what next". Ask before starting any of them.
   news summary, injury hints from news (user approves before they count),
   weekly report. A live "ask the model" chat needs a server (Blaze plan: ask).
 - Model: Monte Carlo season simulation (title / playoff / relegation odds) — **built on
-  `experiment/next`, PR #31, waiting for the user**: `src/simulate.py` plays the remaining
+  29/11/2026, playoffs 8 / relegation 1 confirmed by the user**: `src/simulate.py` plays the remaining
   fixtures `SIM_RUNS` times with margins ~ N(predicted margin, walk-forward RMSE), ranks by
   win % then point difference, and feeds `data["projection"]` into Βαθμολογία →
   «Πιθανότητες σεζόν». Also on that branch: the installable app (PWA) —
