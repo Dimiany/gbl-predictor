@@ -16,27 +16,52 @@ function pageBanner(title, sub, extra, crumb) {
 }
 
 // ---------------------------------------------------------------- share
-/** Share buttons for the current page: the phone's own share sheet where there is one,
- *  Viber, WhatsApp, Facebook, X and copy link. Plain links to each app's public share
- *  address: no scripts, no cookies, nothing loaded from them until the visitor clicks. */
+/** 24x24 icons for the share row: [stroke paths, fill paths]. Brand marks simplified. */
+const SHARE_ICONS = {
+  share: [['M12 15V3', 'M7.5 7.5 12 3l4.5 4.5', 'M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'], []],
+  viber: [['M7.5 3h9A4.5 4.5 0 0 1 21 7.5v5a4.5 4.5 0 0 1-4.5 4.5H12l-4.2 3.6V17h-.3A4.5 4.5 0 0 1 3 12.5v-5A4.5 4.5 0 0 1 7.5 3z', 'M13.4 7.3a2.6 2.6 0 0 1 2.3 2.3', 'M13.4 5.2a4.6 4.6 0 0 1 4.4 4.4'],
+    [['M9.1 7.6c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .4.7 1.2 1.6 2 2.8 2.6.1.1.3.1.4-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .9-.7 1.8-1.7 1.8-2.9-.1-6.6-3.6-6.7-6.6 0-1 .8-1.9 1.5-1.9z', 'translate(-0.8 1.4) scale(.82)']]],
+  wa: [['M3.6 20.4l1.2-4.3A8.6 8.6 0 1 1 8 19.3z'],
+    ['M9.1 7.6c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.1-.1.3 0 .4.7 1.2 1.6 2 2.8 2.6.1.1.3.1.4-.1l.6-.7c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .9-.7 1.8-1.7 1.8-2.9-.1-6.6-3.6-6.7-6.6 0-1 .8-1.9 1.5-1.9z']],
+  fb: [[], ['M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z']],
+  x: [[], ['M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.8-6.3L5.4 21H2.3l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z']],
+  link: [['M9.5 14.5l5-5', 'M8.2 11.3l-2 2a3.5 3.5 0 0 0 5 5l2-2', 'M15.8 12.7l2-2a3.5 3.5 0 0 0-5-5l-2 2'], []],
+  done: [['M5 12.5l4.5 4.5L19 7.5'], []],
+};
+function shareIcon(name) {
+  const svg = s('svg', {viewBox: '0 0 24 24', width: 17, height: 17, 'aria-hidden': 'true', focusable: 'false'});
+  const [strokes, fills] = SHARE_ICONS[name];
+  strokes.forEach(d => s('path', {d, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, svg));
+  fills.forEach(f => { const [d, transform] = Array.isArray(f) ? f : [f]; s('path', {d, fill: 'currentColor', ...(transform ? {transform} : {})}, svg); });
+  return svg;
+}
+
+/** Share row for the current page: small round icon buttons (the phone's own share sheet
+ *  where there is one, Viber, WhatsApp, Facebook, X, copy link), named in a tooltip.
+ *  Plain links to each app's public share address: nothing of theirs loads before a click. */
 function shareBar(text) {
   const link = (BRAND.url || location.origin) + location.pathname, enc = encodeURIComponent;
-  const out = (label, href, cls) => h('a', {class: `share-btn ${cls}`, href, target: '_blank', rel: 'noopener'}, label);
-  const copy = h('button', {type: 'button', class: 'share-btn', onclick: async () => {
+  const btn = (tag, cls, label, icon, props) => h(tag, {class: `share-btn ${cls}`, title: label, 'aria-label': label, ...props}, shareIcon(icon));
+  const out = (cls, label, href) => btn('a', cls, label, cls, {href, target: '_blank', rel: 'noopener'});
+  const copy = btn('button', 'link', T('Αντιγραφή συνδέσμου', 'Copy link'), 'link', {type: 'button', onclick: async () => {
     try {
       await navigator.clipboard.writeText(link);
+      copy.replaceChildren(shareIcon('done'));
+      copy.classList.add('copied');
       showToast(T('Ο σύνδεσμος αντιγράφηκε.', 'Link copied.'), 'good', 2500);
+      setTimeout(() => { copy.replaceChildren(shareIcon('link')); copy.classList.remove('copied'); }, 2500);
     } catch { showToast(link, null, 8000); }
-  }}, T('Αντιγραφή συνδέσμου', 'Copy link'));
+  }});
   const native = navigator.share
-    ? h('button', {type: 'button', class: 'share-btn share-native', onclick: () => navigator.share({title: document.title, text, url: link}).catch(() => {})}, T('Κοινοποίηση…', 'Share…'))
+    ? btn('button', 'native', T('Κοινοποίηση…', 'Share…'), 'share', {type: 'button', onclick: () => navigator.share({title: document.title, text, url: link}).catch(() => {})})
     : null;
-  return h('div', {class: 'share-bar', role: 'group', 'aria-label': T('Κοινοποίηση της σελίδας', 'Share this page')},
+  return h('div', {class: 'share-bar', role: 'group', 'aria-label': T('Κοινοποίηση', 'Share')},
+    h('span', {class: 'share-label', 'aria-hidden': 'true'}, T('Κοινοποίηση', 'Share')),
     native,
-    h('a', {class: 'share-btn viber', href: `viber://forward?text=${enc(`${text} ${link}`)}`}, 'Viber'),
-    out('WhatsApp', `https://wa.me/?text=${enc(`${text} ${link}`)}`, 'wa'),
-    out('Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(link)}`, 'fb'),
-    out('X', `https://x.com/intent/post?text=${enc(text)}&url=${enc(link)}`, 'x'),
+    btn('a', 'viber', 'Viber', 'viber', {href: `viber://forward?text=${enc(`${text} ${link}`)}`}),
+    out('wa', 'WhatsApp', `https://wa.me/?text=${enc(`${text} ${link}`)}`),
+    out('fb', 'Facebook', `https://www.facebook.com/sharer/sharer.php?u=${enc(link)}`),
+    out('x', 'X', `https://x.com/intent/post?text=${enc(text)}&url=${enc(link)}`),
     copy);
 }
 
