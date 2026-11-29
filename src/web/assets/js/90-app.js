@@ -225,6 +225,9 @@ if (location.hash.startsWith('#/')) {
 }
 
 // ---------------------------------------------------------------- boot
+// Installable app with an offline copy (sw.js): public site only. The desktop app must
+// never cache, or Refresh would show stale pages.
+if (PUBLIC && location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 // Phones fire 'resize' when the address bar hides or shows while scrolling: redraw (and
 // replay the animations) only when the width really changed.
 let resizeTimer, drawnWidth = innerWidth;
