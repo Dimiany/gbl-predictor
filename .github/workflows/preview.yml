@@ -24,7 +24,9 @@ permissions:
 
 jobs:
   preview:
-    if: vars.FIREBASE_PROJECT_ID != ''
+    # Dependabot PRs get no Firebase access (GitHub's rule for bot PRs): CI tests them,
+    # the test site is skipped.
+    if: vars.FIREBASE_PROJECT_ID != '' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
