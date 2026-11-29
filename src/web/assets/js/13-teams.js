@@ -81,7 +81,7 @@ pages.team = ({name, tab}) => {
       kpi('Elo', String(r.elo), T(`${signed(r.elo - 1500)} από τον μέσο όρο`, `${signed(r.elo - 1500)} from the average`), {info: 'elo', count: {to: r.elo}}),
       kpi(T('Πόντοι / αγώνα', 'Points / game'), r.gp ? (r.pf / r.gp).toFixed(1) : '–', r.gp ? T(`δέχεται ${(r.pa / r.gp).toFixed(1)}`, `allows ${(r.pa / r.gp).toFixed(1)}`) : '', r.gp ? {count: {to: r.pf / r.gp, dec: 1}} : {}),
       kpi(T('Έδρα · Εκτός', 'Home · Away'), `${r.hw}-${r.hl} · ${r.aw}-${r.al}`, T('νίκες-ήττες', 'wins-losses')),
-      kpi(T('Προβλέψεις για την ομάδα', 'Predictions for this team'), withPick.length ? `${okN}/${withPick.length}` : '–', T(`σωστοί νικητές · 🔥 ${hitsN} επιτυχίες σε προβλέψεις υψηλής πιθανότητας`, `winners called · 🔥 ${hitsN} high-confidence hits`), {info: 'acc'}))),
+      kpi(T('Προβλέψεις για την ομάδα', 'Predictions for this team'), withPick.length ? `${okN}/${withPick.length}` : '–', T(`σωστοί νικητές · 🔥 ${hitsN} μεγάλα φαβορί που κέρδισαν`, `winners called · 🔥 ${hitsN} strong favourites that won`), {info: 'acc'}))),
     compareTeamPanel(name, tab),
     tabs('team', [
       {key: 'overview', label: T('Επισκόπηση', 'Overview'), render: () => [h('div', {class: 'grid-2'},

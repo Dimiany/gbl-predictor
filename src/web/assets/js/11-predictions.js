@@ -91,7 +91,7 @@ function hitsTab() {
       kpi(T('🔥 Επιτυχίες ≥80%', '🔥 Hits ≥80%'), String(hits.length), T(`από ${conf.length} προβλέψεις με πιθανότητα ≥80% (${conf.length ? pct(hits.length / conf.length) : '–'})`, `of ${conf.length} predictions at ≥80% probability (${conf.length ? pct(hits.length / conf.length) : '–'})`), {gold: true, info: 'hit', count: {to: hits.length}}),
       kpi(T('🎯 Ακριβείς διαφορές', '🎯 Accurate margins'), String(sharp.length), T(`σωστός νικητής και διαφορά έως ${SHARP_POINTS} πόντους`, `right winner and margin within ±${SHARP_POINTS} points`), {count: {to: sharp.length}, info: 'mae'}),
       kpi(T('Υψηλότερη πιθανότητα', 'Highest probability'), hits.length ? pctProb(favProb(hits[0].pick)) : '–', hits.length ? `${tn(hits[0].home)} – ${tn(hits[0].away)}, ${dayLabel(hits[0].d)}` : '')),
-    hits.length ? h('div', {class: 'hof'}, hits.map(hofCard)) : h('p', {class: 'empty'}, T('Δεν υπάρχει ακόμη επιτυχία σε πρόβλεψη υψηλής πιθανότητας.', 'No high-confidence hits yet.')),
+    hits.length ? h('div', {class: 'hof'}, hits.map(hofCard)) : h('p', {class: 'empty'}, T('Κανένα φαβορί με 80%+ δεν έχει κερδίσει ακόμα.', 'No favourite at 80%+ has won yet.')),
     sharp.length ? h('section', {class: 'panel'}, sectionHead(T('🎯 Ακριβείς διαφορές', '🎯 Accurate margins'), T(`σωστός νικητής και διαφορά έως ${SHARP_POINTS} πόντους`, `the winner was right and the margin was within ${SHARP_POINTS} points`)), resultsTable(sharp)) : null,
   ];
 }

@@ -247,7 +247,7 @@ function predCard(p) {
     {text: T(`Το μοντέλο εκτιμά ότι η ομάδα ${tn(p.w)} έχει περίπου ${Math.round(Math.max(hp, ap) / 10)} στις 10 πιθανότητες να κερδίσει.`,
       `The model gives ${tn(p.w)} about a ${Math.round(Math.max(hp, ap) / 10)} in 10 chance of winning.`)},
     {text: T(`Προβλεπόμενη διαφορά ${signed(p.margin)} για τον γηπεδούχο (±${p.band})`, `Predicted margin ${signed(p.margin)} for the home team (±${p.band})`)},
-    {text: T(`Elo μόνο του: ${tn(p.home)} ${Math.round(p.p_elo * 100)}%`, `Elo alone: ${tn(p.home)} ${Math.round(p.p_elo * 100)}%`)},
+    {text: T(`Μόνο με το Elo: ${tn(p.home)} ${Math.round(p.p_elo * 100)}%`, `Elo alone: ${tn(p.home)} ${Math.round(p.p_elo * 100)}%`)},
   ]);
   return tilt(h('article', {class: 'card' + (isFocus(p.home, p.away) ? ' is-focus' : '')},
     h('div', {class: 'card-when'}, h('span', null, `${dayLabel(p.d)} · ${p.t || '–'}`), confBadge(Math.max(p.p, 1 - p.p))),
@@ -335,7 +335,7 @@ function hero(p) {
     h('div', {class: 'eyebrow'}, h('span', {class: 'live-dot'}), `Stoiximan GBL · ${season}`),
     h('h1', null, nr.length ? T(`${roundNo}η αγωνιστική`, `Round ${roundNo}`) : `Basket League ${season}`),
     h('p', {class: 'hero-sub'}, nr.length
-      ? `${nextRoundDates()} · ${nGames(nr.length)} · ` + T(`προβλέψεις με το μοντέλο ${M.version}`, `predictions by model ${M.version}`)
+      ? `${nextRoundDates()} · ${nGames(nr.length)}`
       : T(`Ενημέρωση ${D.updated}`, `Updated ${D.updated}`)),
     h('div', {class: 'hero-cta'}, h('a', {class: 'btn btn-cta', href: url('predictions')}, T('Όλες οι προβλέψεις →', 'All predictions →')), h('a', {class: 'btn btn-ghost', href: url('model')}, T('Πώς δουλεύει', 'How it works'))),
     h('div', {class: 'hero-stats'},

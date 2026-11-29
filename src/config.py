@@ -165,7 +165,7 @@ TEAM_NAMES_EL: dict[str, str] = {
     "Aris": "Άρης",
     "Doxa Lefkadas": "Δόξα Λευκάδας",
     "Iraklis": "Ηρακλής",
-    "Kolossos Rodou": "Κολοσσός",
+    "Kolossos Rodou": "ΚΑΕ Κολοσσός H Hotels",
     "Maroussi": "Μαρούσι",
     "Mykonos": "Μύκονος",
     "Olympiacos": "Ολυμπιακός",

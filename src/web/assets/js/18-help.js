@@ -24,7 +24,7 @@ function publicHelp() {
 function siteGuide() {
   return h('section', {class: 'panel howto'}, sectionHead(T('Τι θα βρείτε', 'What you\'ll find')),
     h('dl', {class: 'glossary'},
-      ...[[url('home'), T('Αρχική', 'Home'), T('Η επόμενη αγωνιστική, οι επιτυχίες σε προβλέψεις υψηλής πιθανότητας, η βαθμολογία και τα τελευταία αποτελέσματα.', 'The next round, the high-confidence hits, the standings and the latest results.')],
+      ...[[url('home'), T('Αρχική', 'Home'), T('Η επόμενη αγωνιστική, τα μεγάλα φαβορί που κέρδισαν, η βαθμολογία και τα τελευταία αποτελέσματα.', 'The next round, the strong favourites that won, the standings and the latest results.')],
         [url('predictions'), T('Προβλέψεις', 'Predictions'), T('Καρτέλες: Επόμενη αγωνιστική, ιστορικό με φίλτρα, 🔥 επιτυχίες, όλοι οι αγώνες.', 'Tabs: next round, history with filters, 🔥 hits, all games.')],
         [url('standings'), T('Βαθμολογία', 'Standings'), T('Πλήρης πίνακας με ταξινόμηση, Elo και η εξέλιξή του.', 'The full sortable table, Elo and how it has moved.')],
         [url('teams'), T('Ομάδες', 'Teams'), T('Σελίδα για κάθε ομάδα: επισκόπηση, αποτελέσματα, πρόγραμμα.', 'A page for every team: overview, results, schedule.')],

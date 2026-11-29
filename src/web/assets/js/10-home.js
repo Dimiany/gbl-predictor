@@ -56,7 +56,7 @@ pages.home = () => {
       kpi(T('Μέση απόκλιση διαφοράς', 'Average margin error'), `${M.margin_mae}`, T(`πόντοι · συνολικού σκορ: ${M.total_mae} πόντοι`, `points · total score: ${M.total_mae} points`), {info: 'mae', count: {to: M.margin_mae, dec: 1}}))),
     nextRoundSection(),
     hits.length ? h('section', null,
-      sectionHead(T('🔥 Επιτυχίες υψηλής πιθανότητας', '🔥 High-confidence hits'), T(`${hits.length} επιτυχημένες προβλέψεις με πιθανότητα ≥80%`, `${hits.length} successful predictions at ≥80% probability`), h('a', {href: url('predictions', 'hits')}, T('Όλες →', 'All →'))),
+      sectionHead(T('🔥 Μεγάλα φαβορί που κέρδισαν', '🔥 Strong favourites that won'), T(`${hits.length} επιτυχημένες προβλέψεις με πιθανότητα ≥80%`, `${hits.length} successful predictions at ≥80% probability`), h('a', {href: url('predictions', 'hits')}, T('Όλες →', 'All →'))),
       h('div', {class: 'hof'}, hits.slice(0, 6).map(hofCard))) : null,
     h('div', {class: 'grid-2'},
       h('section', {class: 'panel'}, sectionHead(T('Βαθμολογία', 'Standings'), season, h('a', {href: url('standings')}, T('Πλήρης →', 'Full table →'))), standingsTable(true)),

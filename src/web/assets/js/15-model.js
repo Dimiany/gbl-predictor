@@ -45,11 +45,11 @@ function howTab() {
       ].map(([icon, title, text]) => h('div', {class: 't-step'}, h('div', {class: 't-ico', 'aria-hidden': 'true'}, icon), h('h3', null, title), h('p', null, text)))),
     h('div', {class: 'grid-2-even'},
       h('section', {class: 'panel howto'}, sectionHead(T('Γιατί τόσο απλό;', 'Why so simple?')),
-        h('p', null, T('Με ~180 αγώνες ιστορικού, τα πολύπλοκα μοντέλα «αποστηθίζουν» τον θόρυβο. Σε δοκιμή σε όλο το ιστορικό, το gradient boosting έβγαλε τις χειρότερες πιθανότητες, ενώ η απλή εξίσωση έφτασε τον καλύτερο συνδυασμό.', 'With ~180 games of history, complex models memorise the noise. Tested across the whole history, gradient boosting gave the worst probabilities, while the simple equation gave the best balance.')),
+        h('p', null, T('Με ~180 αγώνες ιστορικού, τα πολύπλοκα μοντέλα «αποστηθίζουν» τον θόρυβο. Σε δοκιμή σε όλο το ιστορικό, το gradient boosting έβγαλε τις χειρότερες πιθανότητες, ενώ η απλή εξίσωση έδωσε τις πιο αξιόπιστες πιθανότητες.', 'With ~180 games of history, complex models memorise the noise. Tested across the whole history, gradient boosting gave the worst probabilities, while the simple equation gave the most reliable probabilities.')),
         h('p', null, T('Επίσης, επειδή το σκορ και η πιθανότητα βγαίνουν από την ίδια διαφορά, δεν μπορούν ποτέ να διαφωνούν για τον νικητή.', 'And because the score and the probability come from the same margin, they can never disagree about the winner.'))),
       h('section', {class: 'panel howto'}, sectionHead(T('Εκδόσεις μοντέλου', 'Model versions')),
         h('dl', {class: 'glossary'},
-          h('dt', null, M.version), h('dd', null, T('Γραμμικό μοντέλο διαφοράς πόντων, από 05/10/2026.', 'Linear point-margin model, since 5 Oct 2026.')),
+          h('dt', null, M.version), h('dd', null, T('Γραμμικό μοντέλο διαφοράς πόντων, από 07/10/2026.', 'Linear point-margin model, since 7 Oct 2026.')),
           h('dt', null, 'ensemble-v1'), h('dd', null, T('Gradient boosting + Elo, μέχρι 05/10/2026. Οι προβλέψεις του μένουν στο ιστορικό με αυτή την ετικέτα.', 'Gradient boosting + Elo, until 5 Oct 2026. Its predictions stay in the history under this label.'))))),
   ];
 }

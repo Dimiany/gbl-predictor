@@ -151,7 +151,7 @@ EN_NAV_PAGES: list[tuple[str, str]] = [
 ]
 EN_PAGE_LABELS: dict[str, str] = {**dict(EN_NAV_PAGES), "help": "Help"}
 EN_TAB_LABELS: dict[str, dict[str, str]] = {
-    "predictions": {"history": "History", "hits": "High-confidence hits", "all": "All games"},
+    "predictions": {"history": "History", "hits": "Strong favourites that won", "all": "All games"},
     "model": {"metrics": "Metrics guide", "how": "How it works"},
     "team": {"results": "Results", "schedule": "Schedule"},
 }
@@ -248,7 +248,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         ),
         page(
             page_path("predictions", "hits"),
-            "Επιτυχίες σε προβλέψεις υψηλής πιθανότητας",
+            "Μεγάλα φαβορί που κέρδισαν",
             "Αγώνες όπου το μοντέλο εκτίμησε πιθανότητα νίκης 80% και πάνω για το φαβορί και εκείνο κέρδισε.",
         ),
         page(
@@ -371,7 +371,7 @@ def english_pages(data: dict) -> list[Page]:
         ),
         page(
             path("predictions", "hits"),
-            "High-confidence Prediction Hits",
+            "Strong Favourites That Won",
             "Games where the model assigned the favourite an 80% or higher chance of winning and the favourite won.",
         ),
         page(
