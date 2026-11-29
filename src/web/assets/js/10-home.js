@@ -54,8 +54,8 @@ const STORIES = [
     text: () => T('Οι πιθανότητες είναι εκτιμήσεις, όχι βεβαιότητες: ένα 80% σημαίνει ότι περίπου 1 στις 5 φορές το φαβορί θα χάσει. Το TipOff δεν είναι σε καμία περίπτωση συμβουλή στοιχηματισμού.',
       'Probabilities are estimates, not certainties: 80% means the favourite will lose about 1 time in 5. TipOff is in no way betting advice.')},
   {icon: '🧭', title: () => T('Ανοιχτή μέθοδος', 'An open method'),
-    text: () => T('Δεν κρύβουμε πώς δουλεύει. Στη σελίδα «Μοντέλο πρόβλεψης» εξηγούμε βήμα βήμα από πού βγαίνει κάθε αριθμός.',
-      'We don’t hide how it works. The Prediction model page explains, step by step, where every number comes from.'),
+    text: () => T('Στη σελίδα «Μοντέλο πρόβλεψης» εξηγείται βήμα βήμα πώς βγαίνει κάθε αριθμός. Δεν αποτελεί σε καμία περίπτωση προτροπή για στοιχηματισμό ή «άχαστο» μοντέλο.',
+      'The Prediction model page explains, step by step, how every number is produced. It is in no way an encouragement to bet, nor a model that can’t lose.'),
     link: () => [url('model', 'how'), T('Πώς δουλεύει →', 'How it works →')]},
 ];
 
