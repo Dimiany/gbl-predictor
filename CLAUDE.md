@@ -325,7 +325,7 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   `.fit-1..3`) instead of trusting fixed breakpoints.
 - Team colours (experiment, 30/11/2026, branch `experiment/team-colours`): `data.team_colour`
   reads the main hue of each official crest (`config.TEAM_COLOUR_OVERRIDES` fixes Panathinaikos:
-  green, to be confirmed by the user); `D.colours` → `tintStyle()` tints team/match banners
+  green, confirmed by the user 30/11/2026); `D.colours` → `tintStyle()` tints team/match banners
   (`.banner.tinted`, black-and-white crests glow silver), team tiles get a coloured top edge.
   `morph(el, team)` gives a crest a view-transition name so it glides between /teams and the
   team page. Plans for AI news/absences, a chatbot and a donate button: `docs/PLAN.md`.
