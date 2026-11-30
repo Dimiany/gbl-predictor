@@ -15,6 +15,7 @@ import base64
 import hashlib
 import math
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -365,6 +366,39 @@ def _team_logos() -> dict[str, str]:
     return out
 
 
+@lru_cache(maxsize=64)
+def team_colour(team: str) -> str | None:
+    """The main colour of a team's official crest ("#c8102e"), for tinting its pages.
+
+    The most common saturated hue among the crest's opaque pixels, averaged. Black, white
+    and grey crests (PAOK) have none: the site then keeps its own colours.
+    """
+    import colorsys
+
+    from PIL import Image
+
+    if team in cfg.TEAM_COLOUR_OVERRIDES:
+        return cfg.TEAM_COLOUR_OVERRIDES[team]
+    path = crest_file(team)
+    if not path.exists():
+        return None
+    img = Image.open(path).convert("RGBA").resize((64, 64))
+    bins: dict[int, list[tuple[int, int, int]]] = {}
+    for r, g, b, a in img.getdata():
+        if a < 200:
+            continue
+        hue, sat, val = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        if sat >= 0.4 and val >= 0.25:
+            bins.setdefault(int(hue * 24) % 24, []).append((r, g, b))
+    if not bins:
+        return None
+    pixels = max(bins.values(), key=len)
+    if len(pixels) < 40:  # a few coloured dots on a black-and-white crest
+        return None
+    r, g, b = (round(sum(p[i] for p in pixels) / len(pixels)) for i in range(3))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
 def _prediction_dict(p: Prediction, elo: dict[str, float]) -> dict:
     d = pd.to_datetime(p.date, dayfirst=True)
     return {
@@ -475,7 +509,8 @@ def build_dashboard(
         ],
         "contact_email": cfg.CONTACT_EMAIL,
         "site": site_settings(),
-        "logos": _team_logos(),
+        "logos": (logos := _team_logos()),
+        "colours": {t: c for t in logos if (c := team_colour(t))},
         "league_logo": _image_data_uri(cfg.LEAGUE_LOGO_URL),
         "brand": {
             "name": cfg.SITE_NAME,

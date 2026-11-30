@@ -21,6 +21,14 @@ const SHARP_POINTS = 3;
 
 const STANDING = Object.fromEntries(D.standings.map(r => [r.team, r]));
 const TEAMS = D.standings.map(r => r.team);
+/** Team colour from its crest (data.team_colour), or null for black-and-white crests. */
+const teamColour = team => (D.colours || {})[team] || null;
+/** style for a banner tinted with one or two team colours (.banner.tinted in app.css). */
+function tintStyle(a, b = a) {
+  // Black-and-white crests (PAOK) glow silver.
+  const c1 = teamColour(a) || '#aab2c5', c2 = teamColour(b) || '#aab2c5';
+  return `--c1:${c1};--c2:${c2}`;
+}
 const LOGOS = D.logos || {};
 const season = D.season;
 const played = D.games;
@@ -218,6 +226,13 @@ function outcome(g) {
   if (!pk) return null;
   const ok = pk.w === winnerOf(g), prob = favProb(pk), err = marginErr(pk, g.hs, g.as);
   return {ok, prob, err, hit: ok && prob >= HIT_THRESHOLD, sharp: ok && err <= SHARP_POINTS};
+}
+
+/** The same crest on two pages (team tile -> team banner) glides between them on navigation
+ *  (View Transitions). Only for elements a page shows once per team. */
+function morph(el, team) {
+  if (el) el.style.viewTransitionName = `crest-${slugOf(team)}`;
+  return el;
 }
 
 function crest(team, size = 20) {

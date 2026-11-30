@@ -156,6 +156,12 @@ TEAM_NAMES_EN: dict[str, str] = {
     "Promitheas Vikos Cola": "Promitheas VIKOS COLA",
     "Vikos Falcons Ioanninon": "Vikos Falcons Ioannina",
 }
+# Team colours tint the team and match pages. They are read from each official crest
+# (data.team_colour); this overrides a crest whose main colour isn't the club's (Panathinaikos:
+# an orange ball around the green clover). Claude's choice, 30/11/2026: confirm with the user.
+TEAM_COLOUR_OVERRIDES: dict[str, str] = {
+    "Panathinaikos": "#0b8a3e",
+}
 # Team names as the Greek edition shows them (29/11/2026, from the user's official
 # table, without the sponsors). Addresses and data keep the canonical names.
 TEAM_NAMES_EL: dict[str, str] = {

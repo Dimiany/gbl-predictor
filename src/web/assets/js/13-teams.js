@@ -17,10 +17,10 @@ pages.teams = () => [
     h('p', {class: 'foot-note'}, T('Οι ομάδες εδώ είναι ταξινομημένες κατά Elo. Δεν είναι η θέση τους στη βαθμολογία: αυτή φαίνεται με μικρά γράμματα σε κάθε κάρτα και στη σελίδα Βαθμολογία.',
       'Teams are ranked by Elo here. Their league positions appear on each card and on the Standings page.'))),
   h('div', {class: 'team-grid'}, [...D.standings].sort((a, b) => b.elo - a.elo).map((r, i) => {
-    const tile = h('a', {class: 'team-tile' + (r.team === state.focus ? ' is-focus' : ''), href: teamHref(r.team)},
+    const tile = h('a', {class: 'team-tile' + (r.team === state.focus ? ' is-focus' : ''), href: teamHref(r.team), style: teamColour(r.team) ? `--team:${teamColour(r.team)}` : null},
       h('div', {class: 'tile-top'}, h('span', {class: 'tile-elo'}, h('small', null, `#${i + 1} Elo`), ' ', String(r.elo)),
         h('span', {class: 'muted small'}, T(`${ordinal(r.pos)} στη βαθμολογία`, `${ordinal(r.pos)} in the table`))),
-      h('div', {class: 'tile-name'}, crest(r.team, 40), h('span', null, tn(r.team))),
+      h('div', {class: 'tile-name'}, morph(crest(r.team, 40), r.team), h('span', null, tn(r.team))),
       h('div', {class: 'tile-row'}, h('span', null, `${r.w}-${r.l} · ${signed(r.diff)}`), formChips(r.form)));
     tile.addEventListener('pointermove', e => { const b = tile.getBoundingClientRect(); tile.style.setProperty('--mx', `${e.clientX - b.left}px`); });
     return tile;
@@ -69,10 +69,10 @@ pages.team = ({name, tab}) => {
   const hitsN = withPick.filter(g => outcome(g).hit).length;
   const remaining = D.upcoming.filter(u => u.home === name || u.away === name).length;
   return [
-    h('section', {class: 'banner'}, h('div', {class: 'banner-inner'},
+    h('section', {class: 'banner tinted', style: tintStyle(name)}, h('div', {class: 'banner-inner'},
       h('div', null,
         h('div', {class: 'crumb'}, h('a', {href: url('teams')}, T('Ομάδες', 'Teams')), ' / ', tn(name)),
-        h('div', {class: 'team-banner-row'}, crest(name, 68),
+        h('div', {class: 'team-banner-row'}, morph(crest(name, 68), name),
           h('div', null, h('div', {class: 'eyebrow'}, `Greek Basketball League · ${season}`), h('h1', null, tn(name)),
             h('p', {class: 'hero-sub'}, T(`${r.pos}ος στη βαθμολογία · ${r.w}-${r.l} · σερί ${streakGr(r.streak)}`, `${ordinal(r.pos)} in the standings · ${r.w}-${r.l} · streak ${r.streak}`))))),
       h('button', {class: 'btn btn-outline', type: 'button', onclick: () => setFocus(name), disabled: name === state.focus},

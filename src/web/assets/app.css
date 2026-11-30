@@ -149,6 +149,8 @@ h3{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:-.01em}
    and the phone tab bar stay put. Browsers without it use main.enter below. */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 .tabbar{view-transition-name:tabbar}
+::view-transition-group(*){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-group(root){animation-duration:.2s}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .reveal.in{opacity:1;transform:none}
 main.enter{animation:pagein .35s ease-out both}
@@ -196,6 +198,21 @@ main.enter{animation:pagein .35s ease-out both}
   background:radial-gradient(closest-side,rgba(62,190,223,.32),transparent 70%) 80% 10%/60% 60% no-repeat,
              radial-gradient(closest-side,rgba(0,51,255,.35),transparent 70%) 10% 90%/50% 50% no-repeat;
   animation:aurora 14s ease-in-out infinite alternate}
+/* Team pages and match pages wear the teams' colours (from their crests, data.team_colour):
+   home on the left, away on the right, over the same navy. */
+@supports (color:color-mix(in srgb,red,blue)){
+  .banner.tinted::after{
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--c1) 55%,transparent),transparent 72%) 0% 20%/60% 80% no-repeat,
+               radial-gradient(closest-side,color-mix(in srgb,var(--c2) 55%,transparent),transparent 72%) 100% 30%/60% 80% no-repeat}
+  .banner.tinted{background:linear-gradient(120deg,#050a26 0%,color-mix(in srgb,var(--c1) 22%,#0b1647) 50%,color-mix(in srgb,var(--c2) 26%,#0b1647) 100%)}
+  .team-tile[style*="--team"]{box-shadow:inset 0 3px 0 var(--team),var(--shadow)}
+  .team-tile[style*="--team"]::before{background:radial-gradient(400px 120px at var(--mx,50%) -20%,color-mix(in srgb,var(--team) 35%,transparent),transparent 60%)}
+}
+/* Mouse only: a soft light follows the pointer across cards (--mx/--my set in 90-app.js). */
+@media (hover:hover) and (pointer:fine){
+  .kpi:hover,.card:hover,.story-body:hover{
+    background:radial-gradient(260px circle at var(--mx,50%) var(--my,0px),var(--accent-wash),transparent 70%),var(--sheen),var(--surface-1)}
+}
 @keyframes aurora{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-4%,3%) rotate(4deg)}100%{transform:translate(3%,-2%) rotate(-3deg)}}
 .banner-inner{max-width:1240px;margin:0 auto;padding:36px clamp(16px,4vw,40px) 38px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;position:relative}
 .round-box{display:flex;flex-direction:column;gap:3px;padding:14px 20px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);color:#fff;transition:background .2s,transform .2s}

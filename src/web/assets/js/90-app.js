@@ -78,6 +78,25 @@ function route(scrollTop, viewTransition = false) {
   applyMeta(r.page === 'notfound' ? T(`Η σελίδα δεν βρέθηκε · ${BRAND.name}`, `Page not found · ${BRAND.name}`) : `${r.name ? tn(r.name) : BRAND.name} · ${BRAND.name}`);
   afterRender(app);
   if (scrollTop) window.scrollTo({top: 0, behavior: 'instant'});
+  settleSections(++routeId);
+}
+
+/** Sections below the fold start skipped (content-visibility:auto in app.css) with a
+ *  520px placeholder height, so the first paint is fast. Left like that, the page grows as
+ *  the visitor scrolls (home on a phone: 6,700 -> 10,100 px) and dragging the scrollbar
+ *  with a finger keeps jumping back. So once the page is quiet, draw them one per idle
+ *  slot: the page reaches its real height long before anyone gets down there. */
+let routeId = 0;
+function settleSections(id) {
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 60));
+  let rest = null;
+  const next = () => {
+    if (!rest) rest = [...app.children].filter(el => getComputedStyle(el).contentVisibility === 'auto');
+    if (id !== routeId || !rest.length) return;
+    rest.shift().style.contentVisibility = 'visible';
+    idle(next, {timeout: 400});
+  };
+  setTimeout(() => idle(next, {timeout: 400}), 1200);
 }
 
 // ---------------------------------------------------------------- header
@@ -276,4 +295,15 @@ function fitHeader() {
 }
 fitHeader();
 document.fonts?.ready.then(fitHeader);
+
+// Cards catch a soft light under the mouse (app.css, hover devices only).
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest?.('.kpi, .card, .story-body');
+    if (!card) return;
+    const b = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - b.left}px`);
+    card.style.setProperty('--my', `${e.clientY - b.top}px`);
+  }, {passive: true});
+}
 route(false);
