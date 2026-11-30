@@ -318,7 +318,7 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
   (`cards.py`) and `assets/og-card.jpg`.
 - Match pages: the share buttons sit under the prediction (or the result) with the caption
   «Μοιράσου αυτή την πρόβλεψη!», not in the banner (user's call, 30/11/2026).
-- Performance rules (30/11/2026, Lighthouse TBT 0.95 s → ~0.6 s): endless CSS animations
+- Performance rules (30/11/2026, Lighthouse TBT 0.95 s → ~0.6 s; `settleSections` in 90-app.js draws the skipped sections one per idle slot after load so the page height stops growing, otherwise dragging the scrollbar on a phone kept jumping back): endless CSS animations
   move only `transform`/`opacity` (never box-shadow, background-position, left); no layout
   reads (offsetLeft, scrollLeft) inside requestAnimationFrame loops (`autoScroll`); top-level
   sections use `content-visibility:auto`. The header measures itself (`fitHeader`,
