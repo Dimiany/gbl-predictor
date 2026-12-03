@@ -189,6 +189,11 @@ def team_name(team: str, lang: str = "el") -> str:
     return names.get(team, team)
 
 
+# Home court of each team: team -> (arena, town), for the match pages' schema.org
+# location. Filled only with names the user confirms; a team without one gets no location.
+TEAM_VENUES: dict[str, tuple[str, str]] = {}
+
+
 SITE_URL: str = "https://tipoff.gr"
 # Cloudflare Web Analytics (29/11/2026, user's account): cookieless visit counts, so no
 # consent banner. Live site only. The token is public by design (it ships in every page).

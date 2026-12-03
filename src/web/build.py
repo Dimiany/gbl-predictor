@@ -18,7 +18,7 @@ from src.prediction_log import append_predictions, load_log
 from src.sync import safe_sync
 from src.web.cards import write_match_cards
 from src.web.data import build_dashboard
-from src.web.render import ASSETS_DIR, ICON_FILES, render_site, site_pages
+from src.web.render import ASSETS_DIR, ICON_FILES, page_lastmods, render_site, site_pages
 
 
 def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
@@ -66,8 +66,10 @@ def update_site(sync: bool = True, log: bool = True, pull: bool = False) -> str:
         data, preds = build_dashboard(bundle)
     out_dir = cfg.DASHBOARD_FILE.parent
     pages = write_pages(out_dir, render_site(data))
-    addresses = [p.path for p in site_pages(data) + site_pages(data, lang="en")]
-    write_site_files(out_dir, paths=addresses)
+    el = [p.path for p in site_pages(data)]
+    en = [p.path for p in site_pages(data, lang="en")]
+    lastmod = page_lastmods(data, el) | page_lastmods(data, en, "en")
+    write_site_files(out_dir, paths=el + en, lastmod=lastmod)
     write_match_cards(out_dir, data)
     lines.append(f"Site written: {pages} pages ({len(preds)} next-round prediction(s)).")
     return "\n".join(lines)
@@ -155,12 +157,18 @@ def write_pages(out_dir: Path, files: dict[str, str]) -> int:
     return sum(name.endswith(".html") for name in files)
 
 
-def write_site_files(out_dir: Path, mode: str | None = None, paths: Iterable[str] = ("/",)) -> None:
+def write_site_files(
+    out_dir: Path,
+    mode: str | None = None,
+    paths: Iterable[str] = ("/",),
+    lastmod: dict[str, str] | None = None,
+) -> None:
     """Files the hosting serves next to the pages: crests, icons, share card, robots, sitemap.
 
     The live site invites search engines (robots.txt + sitemap.xml listing every
-    address under SITE_URL); preview builds forbid crawling, on top of their
-    noindex header.
+    address under SITE_URL, with the day each page last changed when ``lastmod``
+    knows it; fixed pages get none rather than a date that isn't true); preview
+    builds forbid crawling, on top of their noindex header.
     """
     mode = mode or cfg.SITE_MODE
     shutil.copytree(cfg.CRESTS_DIR, out_dir / cfg.CRESTS_DIR.name, dirs_exist_ok=True)
@@ -174,10 +182,11 @@ def write_site_files(out_dir: Path, mode: str | None = None, paths: Iterable[str
     else:
         robots = "User-agent: *\nDisallow: /\n"
     (out_dir / "robots.txt").write_text(robots, encoding="utf-8")
-    today = pd.Timestamp.now().strftime("%Y-%m-%d")
+    lastmod = lastmod or {}
     urls = "".join(
         f"  <url><loc>{cfg.SITE_URL}{'/' if path == '/' else path}</loc>"
-        f"<lastmod>{today}</lastmod><changefreq>daily</changefreq></url>\n"
+        + (f"<lastmod>{lastmod[path]}</lastmod>" if path in lastmod else "")
+        + "</url>\n"
         for path in paths
     )
     (out_dir / "sitemap.xml").write_text(

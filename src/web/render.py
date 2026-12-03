@@ -18,7 +18,7 @@ import hashlib
 import html
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pandas as pd
@@ -251,7 +251,7 @@ def _fav_pct(p: float) -> int:
     return max(1, min(99, int(max(p, 1 - p) * 100 + 0.5)))
 
 
-def match_page(m: dict, league: str, lang: str = "el") -> Page:
+def match_page(m: dict, league: str, lang: str = "el", data: dict | None = None) -> Page:
     """Title, description and SportsEvent data of one match page."""
     home, away = cfg.team_name(m["home"], lang), cfg.team_name(m["away"], lang)
     day = f"{m['d'][8:10]}/{m['d'][5:7]}/{m['d'][:4]}"
@@ -291,23 +291,56 @@ def match_page(m: dict, league: str, lang: str = "el") -> Page:
             f" φαβορί {fav} με {_fav_pct(pick['p'])}%. {league}."
         )
     start = pd.Timestamp(f"{m['d']} {m['t'] or '00:00'}").tz_localize(cfg.SITE_TIMEZONE)
+    image = f"{match_card_file(m, lang)}?v={_card_version(m)}"
     event = {
         "@type": "SportsEvent",
         "name": f"{home} – {away}",
+        "description": description,
         "sport": "Basketball",
         "startDate": start.isoformat() if m["t"] else m["d"],
-        "homeTeam": {"@type": "SportsTeam", "name": home},
-        "awayTeam": {"@type": "SportsTeam", "name": away},
+        "eventStatus": "https://schema.org/EventScheduled",
+        "image": f"{cfg.SITE_URL}/{image}",
+        "homeTeam": team_ld(m["home"], data or {}, lang),
+        "awayTeam": team_ld(m["away"], data or {}, lang),
         "superEvent": {"@type": "SportsEvent", "name": league},
         "url": cfg.SITE_URL + match_path(m["d"], m["home"], m["away"], lang),
     }
+    venue = cfg.TEAM_VENUES.get(m["home"])
+    if venue:  # (name, town): Google's event results need a place
+        event["location"] = {
+            "@type": "Place",
+            "name": venue[0],
+            "address": {
+                "@type": "PostalAddress",
+                "addressLocality": venue[1],
+                "addressCountry": "GR",
+            },
+        }
     return Page(
         match_path(m["d"], m["home"], m["away"], lang),
         f"{title} · {cfg.SITE_NAME}",
         description,
         ld=event,
-        image=f"{match_card_file(m, lang)}?v={_card_version(m)}",
+        image=image,
     )
+
+
+def _abs(path: str) -> str:
+    return cfg.SITE_URL + ("/" if path == "/" else path)
+
+
+def team_ld(team: str, data: dict, lang: str = "el") -> dict:
+    """schema.org SportsTeam of one team (its page, and both sides of a match)."""
+    out = {
+        "@type": "SportsTeam",
+        "name": cfg.team_name(team, lang),
+        "sport": "Basketball",
+        "url": _abs(page_path("team", team=team, lang=lang)),
+    }
+    logo = data.get("logos", {}).get(team, "")
+    if logo.startswith("/"):
+        out["logo"] = cfg.SITE_URL + logo
+    return out
 
 
 def match_labels(data: dict, lang: str = "el") -> dict[str, str]:
@@ -468,11 +501,14 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
         # No article before the name: ο ΠΑΟΚ, η ΑΕΚ, το Περιστέρι differ in gender.
         shown = cfg.team_name(team)
         pages += [
-            page(
-                page_path("team", team=team),
-                f"{shown}: αποτελέσματα, πρόγραμμα, προβλέψεις",
-                f"{shown} στη {league}: ρεκόρ, φόρμα, Elo και οι προβλέψεις του "
-                "μοντέλου για τους επόμενους αγώνες.",
+            replace(
+                page(
+                    page_path("team", team=team),
+                    f"{shown}: αποτελέσματα, πρόγραμμα, προβλέψεις",
+                    f"{shown} στη {league}: ρεκόρ, φόρμα, Elo και οι προβλέψεις του "
+                    "μοντέλου για τους επόμενους αγώνες.",
+                ),
+                ld=team_ld(team, data),
             ),
             page(
                 page_path("team", "results", team),
@@ -486,7 +522,7 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
                 f"{shown}: οι επόμενοι αγώνες στη {league}.",
             ),
         ]
-    pages += [match_page(m, league) for m in season_matches(data)]
+    pages += [match_page(m, league, data=data) for m in season_matches(data)]
     if lang == "en":
         return english_pages(data)
     return pages
@@ -585,10 +621,13 @@ def english_pages(data: dict) -> list[Page]:
     for team in teams:
         shown = cfg.TEAM_NAMES_EN.get(team, team)
         pages += [
-            page(
-                path("team", team=team),
-                f"{shown}: Results, Schedule and Predictions",
-                f"{shown} in the {league}: record, form, Elo rating and model predictions for upcoming games.",
+            replace(
+                page(
+                    path("team", team=team),
+                    f"{shown}: Results, Schedule and Predictions",
+                    f"{shown} in the {league}: record, form, Elo rating and model predictions for upcoming games.",
+                ),
+                ld=team_ld(team, data, "en"),
             ),
             page(
                 path("team", "results", team),
@@ -601,7 +640,7 @@ def english_pages(data: dict) -> list[Page]:
                 f"Upcoming {shown} fixtures in the {league}.",
             ),
         ]
-    pages += [match_page(m, league, "en") for m in season_matches(data)]
+    pages += [match_page(m, league, "en", data) for m in season_matches(data)]
     return pages
 
 
@@ -745,6 +784,348 @@ def share_meta(page: Page, mode: str | None, lang: str = "el") -> str:
     return "\n".join(tags)
 
 
+# --- Page content as plain HTML ---------------------------------------------------------
+# The JS draws every page, so without it a page was one heading and one sentence. These
+# write the same facts (tables, predictions, results) into the HTML, with links: search
+# engines read them on their first visit, and every match page is linked from its teams,
+# the schedule and the game lists. Inside the invisible .ssr block that the JS replaces.
+
+
+def _day(iso: str) -> str:
+    return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}"
+
+
+def _link(href: str, text: str) -> str:
+    return f'<a href="{html.escape(href, quote=True)}">{html.escape(text)}</a>'
+
+
+def _list(items: list[str]) -> str:
+    return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>" if items else ""
+
+
+def _table(head: list[str], rows: list[list]) -> str:
+    """Cells are HTML already (escape text before)."""
+    if not rows:
+        return ""
+    th = "".join(f"<th>{html.escape(h)}</th>" for h in head)
+    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
+    return f"<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>"
+
+
+def _section(title: str, inner: str) -> str:
+    return f"<section><h2>{html.escape(title)}</h2>{inner}</section>" if inner else ""
+
+
+class _Content:
+    """The plain-HTML content of one language's pages (lookups built once per page)."""
+
+    def __init__(self, data: dict, lang: str):
+        self.data, self.lang = data, lang
+        self.season = data.get("season")
+        self.matches = {match_slug(m["d"], m["home"], m["away"]): m for m in season_matches(data)}
+        # Every standings field filled, so partial data (tests, a new season) still renders.
+        blank = {"gp": 0, "w": 0, "l": 0, "pf": 0, "pa": 0, "diff": 0, "elo": "–", "form": []}
+        self.rows = {
+            r["team"]: {**blank, "pos": i, **r}
+            for i, r in enumerate(data.get("standings", []), start=1)
+        }
+        self.teams = {slug(team): team for team in self.rows}
+
+    def t(self, el: str, en: str) -> str:
+        return en if self.lang == "en" else el
+
+    def name(self, team: str) -> str:
+        return cfg.team_name(team, self.lang)
+
+    def team(self, team: str, tab: str | None = None) -> str:
+        return _link(page_path("team", tab, team, self.lang), self.name(team))
+
+    def game(self, d: str, home: str, away: str, middle: str = "–") -> str:
+        """ "ΠΑΟΚ 96–83 ΑΕΚ", a link to the match page when the game has one."""
+        text = f"{self.name(home)} {middle} {self.name(away)}"
+        if match_slug(d, home, away) in self.matches:
+            return _link(match_path(d, home, away, self.lang), text)
+        return html.escape(text)
+
+    def resolve(self, path: str) -> tuple[str, str | None, object]:
+        """Address -> (page, tab, subject): ("team", "results", "PAOK"), ("match", None, m)."""
+        parts = [p for p in path.strip("/").split("/") if p]
+        if parts[:1] == ["en"]:
+            parts = parts[1:]
+        if not parts:
+            return "home", None, None
+        page = next((k for k, v in PAGE_SLUGS.items() if v and v == parts[0]), "")
+        rest = parts[1:]
+        if page == "matches":
+            return "match", None, self.matches.get(rest[0] if rest else "")
+        if page == "teams" and rest:
+            tab = next((k for k, v in TAB_SLUGS["team"].items() if v == "/".join(rest[1:])), None)
+            return "team", tab, self.teams.get(rest[0])
+        tab = next((k for k, v in TAB_SLUGS.get(page, {}).items() if v == "/".join(rest)), None)
+        return page, tab, None
+
+    # -- sections ---------------------------------------------------------------------
+    def next_round(self) -> str:
+        items = []
+        for p in self.data.get("next", []):
+            when = _day(p["d"]) + (f" {p['t']}" if p.get("t") else "")
+            fav, pct = self.name(p["w"]), _fav_pct(p["p"])
+            pick = self.t(
+                f"πρόβλεψη {p['phs']}–{p['pas']}, φαβορί {fav} με {pct}%",
+                f"prediction {p['phs']}–{p['pas']}, {fav} favourite at {pct}%",
+            )
+            items.append(f"{when}: {self.game(p['d'], p['home'], p['away'])}: {html.escape(pick)}")
+        return _section(
+            self.t("Προβλέψεις επόμενης αγωνιστικής", "Next round predictions"), _list(items)
+        )
+
+    def standings(self) -> str:
+        rows = [
+            [
+                r["pos"],
+                self.team(r["team"]),
+                r["gp"],
+                r["w"],
+                r["l"],
+                f"{r['pf']}–{r['pa']}",
+                f"{r['diff']:+d}",
+                r["elo"],
+            ]
+            for r in self.rows.values()
+        ]
+        head = self.t("# Ομάδα Αγ Ν Η Πόντοι Διαφορά Elo", "# Team GP W L Points Diff Elo").split()
+        return _section(
+            self.t(f"Βαθμολογία {self.season}", f"Standings {self.season}"), _table(head, rows)
+        )
+
+    def projections(self) -> str:
+        proj = self.data.get("projection") or {}
+        rows = [
+            [
+                self.team(r["team"]),
+                f"{r['title'] * 100:.1f}%",
+                f"{r['playoffs'] * 100:.1f}%",
+                f"{r['relegation'] * 100:.1f}%",
+                f"{r['exp_w']:.1f}–{r['exp_l']:.1f}",
+            ]
+            for r in proj.get("teams", [])
+        ]
+        head = (
+            ["Team", "Title", "Playoffs", "Relegation", "Expected W–L"]
+            if self.lang == "en"
+            else ["Ομάδα", "Τίτλος", "Πλέι-οφ", "Υποβιβασμός", "Αναμενόμενο ρεκόρ"]
+        )
+        runs = proj.get("runs", 0)
+        title = self.t(f"Πιθανότητες από {runs} προσομοιώσεις", f"Chances from {runs} simulations")
+        return _section(title, _table(head, rows))
+
+    def elo_ranking(self) -> str:
+        ranked = sorted(self.rows.values(), key=lambda r: -r["elo"] if r["elo"] != "–" else 0)
+        items = [
+            f"#{i} {self.team(r['team'])}: Elo {r['elo']}, {r['w']}-{r['l']}, "
+            + html.escape(
+                self.t(f"θέση {r['pos']} στη βαθμολογία", f"position {r['pos']} in the table")
+            )
+            for i, r in enumerate(ranked, start=1)
+        ]
+        return _section(
+            self.t("Οι ομάδες με σειρά δύναμης (Elo)", "Teams by strength (Elo)"), _list(items)
+        )
+
+    def pick_text(self, pick: dict | None, winner: str | None = None, label: bool = True) -> str:
+        if not pick:
+            return ""
+        text = f"{pick['phs']}–{pick['pas']}"
+        if label:
+            text = self.t("πρόβλεψη ", "prediction ") + text
+        if winner:
+            right = pick["w"] == winner
+            text += self.t(
+                " (σωστός νικητής)" if right else " (λάθος νικητής)",
+                " (right winner)" if right else " (wrong winner)",
+            )
+        return text
+
+    def results(self, games: list[dict], title: str) -> str:
+        items = []
+        for g in sorted(games, key=lambda g: g["d"], reverse=True):
+            winner = g["home"] if g["hs"] > g["as"] else g["away"]
+            pick = self.pick_text(g.get("pick"), winner)
+            score = self.game(g["d"], g["home"], g["away"], f"{g['hs']}–{g['as']}")
+            items.append(f"{_day(g['d'])}: {score}" + (f", {html.escape(pick)}" if pick else ""))
+        return _section(title, _list(items))
+
+    def season_games(self, team: str | None = None) -> list[dict]:
+        return [
+            g
+            for g in self.data.get("games", [])
+            if g.get("s") == self.season and team in (None, g["home"], g["away"])
+        ]
+
+    def schedule(self, team: str | None = None, limit: int | None = None) -> str:
+        games = [u for u in self.data.get("upcoming", []) if team in (None, u["home"], u["away"])]
+        items = [
+            _day(u["d"])
+            + (f" {u['t']}" if u.get("t") else "")
+            + ": "
+            + self.game(u["d"], u["home"], u["away"])
+            for u in games[:limit]
+        ]
+        return _section(self.t("Επόμενοι αγώνες", "Upcoming games"), _list(items))
+
+    def log(self, rows: list[dict], title: str) -> str:
+        items = []
+        for r in sorted(rows, key=lambda r: r["d"], reverse=True):
+            line = f"{_day(r['d'])}: {self.game(r['d'], r['home'], r['away'])}: "
+            text = self.t(f"πρόβλεψη {r['phs']}–{r['pas']}", f"prediction {r['phs']}–{r['pas']}")
+            if r.get("ahs") is not None:
+                text += self.t(", αποτέλεσμα ", ", result ") + f"{r['ahs']}–{r['aas']}"
+                text += self.t(" ✓" if r.get("ok") else " ✗", " ✓" if r.get("ok") else " ✗")
+            if r.get("retro"):
+                text += self.t(" (αναδρομική)", " (retroactive)")
+            items.append(line + html.escape(text))
+        return _section(title, _list(items))
+
+    def team_summary(self, team: str) -> str:
+        r = self.rows.get(team)
+        if not r:
+            return ""
+        form = " ".join(self.t({"W": "Ν", "L": "Η"}.get(f, f), f) for f in r.get("form", []))
+        w, lost = r["w"], r["l"]
+        text = self.t(
+            f"{self.name(team)}: {w} {'νίκη' if w == 1 else 'νίκες'}, "
+            f"{lost} {'ήττα' if lost == 1 else 'ήττες'}, θέση {r['pos']} στη βαθμολογία, "
+            f"πόντοι {r['pf']}–{r['pa']} ({r['diff']:+d}), Elo {r['elo']}, φόρμα {form}.",
+            f"{self.name(team)}: {w} {'win' if w == 1 else 'wins'}, "
+            f"{lost} {'loss' if lost == 1 else 'losses'}, position {r['pos']} in the table, "
+            f"points {r['pf']}–{r['pa']} ({r['diff']:+d}), Elo {r['elo']}, form {form}.",
+        )
+        return f"<p>{html.escape(text)}</p>"
+
+    def match(self, m: dict) -> str:
+        home, away = m["home"], m["away"]
+        parts = []
+        pick = m.get("pick")
+        if m["played"]:
+            winner = home if m["hs"] > m["as"] else away
+            line = (
+                self.t("Αποτέλεσμα: ", "Result: ")
+                + f"{self.name(home)} {m['hs']}–{m['as']} {self.name(away)}"
+            )
+            if pick:
+                line += (
+                    ". "
+                    + self.t("Πρόβλεψη TipOff: ", "TipOff prediction: ")
+                    + self.pick_text(pick, winner, label=False)
+                )
+            parts.append(f"<p>{html.escape(line)}.</p>")
+        elif pick:
+            fav, pct = self.name(pick["w"]), _fav_pct(pick["p"])
+            line = self.t(
+                f"Πρόβλεψη TipOff: {self.name(home)} {pick['phs']}–{pick['pas']} {self.name(away)},"
+                f" φαβορί {fav} με {pct}%.",
+                f"TipOff prediction: {self.name(home)} {pick['phs']}–{pick['pas']} {self.name(away)},"
+                f" {fav} favourite at {pct}%.",
+            )
+            parts.append(f"<p>{html.escape(line)}</p>")
+        today = "".join(self.team_summary(t) for t in (home, away))
+        parts.append(_section(self.t("Οι δύο ομάδες σήμερα", "Both teams today"), today))
+        links = _list([self.team(home), self.team(away)])
+        meetings = [g for g in self.data.get("games", []) if {g["home"], g["away"]} == {home, away}]
+        parts.append(self.results(meetings, self.t("Όλες οι αναμετρήσεις τους", "Every meeting")))
+        parts.append(_section(self.t("Ομάδες", "Teams"), links))
+        return "".join(parts)
+
+    def model(self) -> str:
+        m = self.data.get("model") or {}
+        if not m.get("n_test"):
+            return ""
+        text = self.t(
+            f"Σε {m['n_test']} αγώνες που δεν είχε δει το μοντέλο: σωστός νικητής στο "
+            f"{m['acc'] * 100:.0f}%, log-loss {m['ll']}, Brier {m['brier']}, μέσο λάθος στη "
+            f"διαφορά πόντων {m['margin_mae']} και στο σύνολο πόντων {m['total_mae']}. "
+            f"Μόνο με το Elo: {m['elo_acc'] * 100:.0f}% και log-loss {m['elo_ll']}.",
+            f"On {m['n_test']} games the model had not seen: right winner in "
+            f"{m['acc'] * 100:.0f}%, log loss {m['ll']}, Brier {m['brier']}, average error of "
+            f"{m['margin_mae']} points on the margin and {m['total_mae']} on the total. "
+            f"Elo alone: {m['elo_acc'] * 100:.0f}% and log loss {m['elo_ll']}.",
+        )
+        return f"<p>{html.escape(text)}</p>"
+
+    # -- pages ------------------------------------------------------------------------
+    def render(self, path: str) -> str:
+        page, tab, subject = self.resolve(path)
+        log = self.data.get("log", [])
+        if page == "home":
+            return self.next_round() + self.standings()
+        if page == "predictions" and tab == "next":
+            return self.next_round()
+        if page == "predictions" and tab == "history":
+            return self.log(log, self.t("Όλες οι προβλέψεις", "Every prediction"))
+        if page == "predictions" and tab == "hits":
+            hits = [
+                r
+                for r in log
+                if r.get("ok") and not r.get("retro") and max(r["p"], 1 - r["p"]) >= 0.8
+            ]
+            return self.log(
+                hits,
+                self.t("Φαβορί 80% και πάνω που κέρδισαν", "Favourites at 80% or more that won"),
+            )
+        if page == "predictions" and tab == "all":
+            return self.results(
+                self.season_games(), self.t(f"Αγώνες {self.season}", f"Games {self.season}")
+            )
+        if page == "standings":
+            return self.projections() if tab == "projections" else self.standings()
+        if page == "teams" and subject is None:
+            return self.elo_ranking()
+        if page == "schedule":
+            return self.next_round() + self.schedule()
+        if page == "model" and tab == "performance":
+            return self.model()
+        if page == "team" and subject:
+            played = self.results(
+                self.season_games(subject),
+                self.t(f"Αποτελέσματα {self.season}", f"Results {self.season}"),
+            )
+            if tab == "results":
+                return played
+            if tab == "schedule":
+                return self.schedule(subject)
+            return self.team_summary(subject) + self.schedule(subject, 5) + played
+        if page == "match" and subject:
+            return self.match(subject)
+        return ""
+
+    def lastmod(self, path: str) -> str | None:
+        """When the page's content last changed (sitemap <lastmod>); None for fixed pages."""
+        page, tab, subject = self.resolve(path)
+        last_game = self.data.get("last_game")
+        logged = max((r.get("at", "")[:10] for r in self.data.get("log", [])), default="")
+        newest = max(filter(None, [last_game, logged]), default=None)
+        if page == "match" and subject:
+            return subject["d"] if subject["played"] else newest
+        if page == "team" and subject and tab == "results":
+            return max((g["d"] for g in self.season_games(subject)), default=None)
+        if page in ("home", "predictions", "schedule", "team"):
+            return newest
+        if page in ("standings", "teams") or (page == "model" and tab == "performance"):
+            return last_game
+        return None
+
+
+def page_content(data: dict, path: str, lang: str = "el") -> str:
+    """The page's facts as plain HTML (see _Content); empty for text-only pages."""
+    return _Content(data, lang).render(path)
+
+
+def page_lastmods(data: dict, paths: list[str], lang: str = "el") -> dict[str, str]:
+    """Address -> yyyy-mm-dd of its last change, for the sitemap (fixed pages left out)."""
+    content = _Content(data, lang)
+    return {p: d for p in paths if (d := content.lastmod(p))}
+
+
 def render_page(
     data: dict,
     page: Page,
@@ -771,7 +1152,8 @@ def render_page(
         labels = address_labels([r["team"] for r in data.get("standings", [])], lang)
     found = page.path not in (NOT_FOUND_PATH, EN_NOT_FOUND_PATH)
     heading = html.escape(page.title.removesuffix(f" · {name}"))
-    intro = f'<div class="ssr"><h1>{heading}</h1><p>{html.escape(page.description)}</p></div>'
+    body = page_content(data, page.path, lang) if found else ""
+    intro = f'<div class="ssr"><h1>{heading}</h1><p>{html.escape(page.description)}</p>{body}</div>'
     language_url = other_language_path(page.path, lang)
     other = "el" if lang == "en" else "en"
 
