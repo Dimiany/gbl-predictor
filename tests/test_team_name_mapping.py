@@ -46,3 +46,11 @@ def test_canonicalize_returns_none_for_unknown_name():
 def test_canonicalize_returns_canonical_for_known_name():
     mapping = {"AEK Athens": "AEK"}
     assert canonicalize("AEK Athens", mapping) == "AEK"
+
+
+def test_canonicalize_accepts_our_own_canonical_name():
+    # 30/11/2026 the API started sending "Doxa Lefkadas" (our name) instead of "Lefkadas".
+    mapping = {"Lefkadas": "Doxa Lefkadas", "AEK Athens": "AEK"}
+    assert canonicalize("Doxa Lefkadas", mapping) == "Doxa Lefkadas"
+    assert canonicalize("Lefkadas", mapping) == "Doxa Lefkadas"
+    assert canonicalize("Lefkada", mapping) is None  # still unknown, still reported

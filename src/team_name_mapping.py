@@ -62,5 +62,11 @@ def canonicalize(api_name: str, mapping: dict[str, str]) -> str | None:
     it forces the caller to decide what to do with unknown names — usually
     "collect them and show the user so they can add a row to the CSV".
     Silent fallback would mask the problem.
+
+    A name that already IS one of our canonical names passes through: the API
+    renamed "Lefkadas" to "Doxa Lefkadas" (30/11/2026), our own name for the
+    team, and sync dropped all 18 of its fixtures as unmapped.
     """
-    return mapping.get(api_name)
+    if api_name in mapping:
+        return mapping[api_name]
+    return api_name if api_name in mapping.values() else None
