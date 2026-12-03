@@ -692,3 +692,118 @@ def test_match_pages_share_their_own_image(tmp_path):
     assert write_match_cards(tmp_path, data) == 2  # Greek + English
     with Image.open(tmp_path / "og" / "en" / "matches" / "2026-12-05-aek-paok.jpg") as img:
         assert img.size == (1200, 630)
+
+
+SEO_DATA = {
+    "season": "2026/27",
+    "last_game": "2026-11-22",
+    "standings": [
+        {
+            "team": "PAOK",
+            "gp": 1,
+            "w": 1,
+            "l": 0,
+            "pf": 90,
+            "pa": 80,
+            "diff": 10,
+            "elo": 1600,
+            "pos": 1,
+            "form": ["W"],
+        },
+        {
+            "team": "AEK",
+            "gp": 1,
+            "w": 0,
+            "l": 1,
+            "pf": 80,
+            "pa": 90,
+            "diff": -10,
+            "elo": 1500,
+            "pos": 2,
+            "form": ["L"],
+        },
+    ],
+    "games": [
+        {
+            "d": "2026-11-22",
+            "s": "2026/27",
+            "home": "PAOK",
+            "away": "AEK",
+            "hs": 90,
+            "as": 80,
+            "pick": {"phs": 85, "pas": 80, "p": 0.7, "w": "PAOK"},
+        },
+    ],
+    "next": [
+        {
+            "d": "2026-12-05",
+            "t": "16:00",
+            "home": "AEK",
+            "away": "PAOK",
+            "phs": 80,
+            "pas": 84,
+            "p": 0.4,
+            "w": "PAOK",
+        },
+    ],
+    "upcoming": [{"d": "2026-12-05", "t": "16:00", "home": "AEK", "away": "PAOK"}],
+    "log": [
+        {
+            "d": "2026-12-05",
+            "home": "AEK",
+            "away": "PAOK",
+            "phs": 80,
+            "pas": 84,
+            "p": 0.4,
+            "w": "PAOK",
+            "at": "2026-11-29 19:51:19",
+            "retro": False,
+            "ahs": None,
+        }
+    ],
+    "logos": {"PAOK": "/crests/paok.webp"},
+}
+
+
+def test_pages_carry_their_content_in_the_html():
+    # Crawlers read the facts without running the JS, and reach every match page by links.
+    from src.web.render import page_content
+
+    team = page_content(SEO_DATA, "/teams/paok")
+    assert "1 νίκη, 0 ήττες" in team
+    assert 'href="/matches/2026-11-22-paok-aek"' in team  # played game
+    assert 'href="/matches/2026-12-05-aek-paok"' in team  # next round
+    standings = page_content(SEO_DATA, "/en/standings", "en")
+    assert 'href="/en/teams/paok"' in standings and "<table>" in standings
+    match = page_content(SEO_DATA, "/matches/2026-11-22-paok-aek")
+    assert "Αποτέλεσμα: ΠΑΟΚ 90–80 ΑΕΚ. Πρόβλεψη TipOff: 85–80 (σωστός νικητής)." in match
+    assert page_content(SEO_DATA, "/about") == ""
+    assert page_content({"season": "2026/27"}, "/teams/nobody") == ""
+    page = render_html(SEO_DATA)
+    assert "<h2>Βαθμολογία 2026/27</h2>" in page  # the home page carries the table
+
+
+def test_team_and_match_pages_describe_teams_for_search():
+    pages = {p.path: p for p in site_pages(SEO_DATA)}
+    assert pages["/teams/paok"].ld["@type"] == "SportsTeam"
+    assert pages["/teams/paok"].ld["logo"] == f"{cfg.SITE_URL}/crests/paok.webp"
+    event = pages["/matches/2026-11-22-paok-aek"].ld
+    assert event["homeTeam"]["url"] == f"{cfg.SITE_URL}/teams/paok"
+    assert "location" not in event  # no venue until the user confirms one
+
+
+def test_sitemap_dates_only_what_changed(tmp_path):
+    from src.web.render import page_lastmods
+
+    paths = [p.path for p in site_pages(SEO_DATA)]
+    dates = page_lastmods(SEO_DATA, paths)
+    assert dates["/matches/2026-11-22-paok-aek"] == "2026-11-22"
+    assert dates["/matches/2026-12-05-aek-paok"] == "2026-11-29"  # the prediction was logged
+    assert dates["/standings"] == "2026-11-22"
+    assert "/about" not in dates  # fixed text: no made-up date
+    build.write_site_files(
+        tmp_path, mode="live", paths=["/", "/about"], lastmod={"/": "2026-11-29"}
+    )
+    sitemap = (tmp_path / "sitemap.xml").read_text()
+    assert f"<loc>{cfg.SITE_URL}/</loc><lastmod>2026-11-29</lastmod>" in sitemap
+    assert f"<loc>{cfg.SITE_URL}/about</loc></url>" in sitemap
