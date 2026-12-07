@@ -76,3 +76,10 @@ fixture_date,home,away,predicted_home_score,predicted_away_score,predicted_winne
 05/12/2026,Aris,Vikos Falcons Ioanninon,96,75,Aris,0.9546,2026-11-29 19:51:19,margin-v3
 06/12/2026,Mykonos,Panathinaikos,71,88,Panathinaikos,0.0851,2026-12-06 05:25:07,margin-v3
 06/12/2026,Doxa Lefkadas,Olympiacos,74,89,Olympiacos,0.1138,2026-12-06 05:25:07,margin-v3
+12/12/2026,Kolossos Rodou,Aris,81,85,Aris,0.3575,2026-12-07 05:45:33,margin-v3
+12/12/2026,Promitheas Vikos Cola,Mykonos,79,81,Mykonos,0.4449,2026-12-07 05:45:33,margin-v3
+12/12/2026,AS Karditsas Iaponiki,Maroussi,86,79,AS Karditsas Iaponiki,0.7113,2026-12-07 05:45:33,margin-v3
+12/12/2026,Peristeri,AEK,86,78,Peristeri,0.7491,2026-12-07 05:45:33,margin-v3
+13/12/2026,Olympiacos,PAOK,81,80,Olympiacos,0.5273,2026-12-07 05:45:33,margin-v3
+13/12/2026,Panathinaikos,Iraklis,90,76,Panathinaikos,0.8728,2026-12-07 05:45:33,margin-v3
+13/12/2026,Vikos Falcons Ioanninon,Doxa Lefkadas,81,83,Doxa Lefkadas,0.4258,2026-12-07 05:45:33,margin-v3
