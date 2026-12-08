@@ -789,7 +789,13 @@ def test_team_and_match_pages_describe_teams_for_search():
     assert pages["/teams/paok"].ld["logo"] == f"{cfg.SITE_URL}/crests/paok.webp"
     event = pages["/matches/2026-11-22-paok-aek"].ld
     assert event["homeTeam"]["url"] == f"{cfg.SITE_URL}/teams/paok"
-    assert "location" not in event  # no venue until the user confirms one
+    # Search Console 08/12/2026: location + startDate required on every Event it finds.
+    assert event["location"]["name"] == "Γήπεδο ΠΑΟΚ"
+    assert event["location"]["address"]["addressCountry"] == "GR"
+    assert event["startDate"] and event["endDate"]
+    assert "superEvent" not in event  # a nested Event would need its own date and place
+    assert event["organizer"]["name"] == "Greek Basketball League"
+    assert event["performer"] == [event["homeTeam"], event["awayTeam"]]
 
 
 def test_sitemap_dates_only_what_changed(tmp_path):

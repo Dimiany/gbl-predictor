@@ -298,24 +298,26 @@ def match_page(m: dict, league: str, lang: str = "el", data: dict | None = None)
         "description": description,
         "sport": "Basketball",
         "startDate": start.isoformat() if m["t"] else m["d"],
+        # A basketball game lasts about two hours; without a tip-off time, the day itself.
+        "endDate": (start + pd.Timedelta(hours=2)).isoformat() if m["t"] else m["d"],
         "eventStatus": "https://schema.org/EventScheduled",
         "image": f"{cfg.SITE_URL}/{image}",
         "homeTeam": team_ld(m["home"], data or {}, lang),
         "awayTeam": team_ld(m["away"], data or {}, lang),
-        "superEvent": {"@type": "SportsEvent", "name": league},
+        # The league as organizer, not as a nested SportsEvent: Google validates every
+        # Event it finds, and a season has no single date or place (Search Console, 08/12).
+        "organizer": {"@type": "SportsOrganization", "name": "Greek Basketball League"},
         "url": cfg.SITE_URL + match_path(m["d"], m["home"], m["away"], lang),
     }
+    event["performer"] = [event["homeTeam"], event["awayTeam"]]
+    # Google requires a location. Until the user confirms the arenas (TEAM_VENUES), the
+    # true fact we have: the home team's court, in Greece.
     venue = cfg.TEAM_VENUES.get(m["home"])
-    if venue:  # (name, town): Google's event results need a place
-        event["location"] = {
-            "@type": "Place",
-            "name": venue[0],
-            "address": {
-                "@type": "PostalAddress",
-                "addressLocality": venue[1],
-                "addressCountry": "GR",
-            },
-        }
+    court = venue[0] if venue else (f"{home} home court" if en else f"Γήπεδο {home}")
+    address = {"@type": "PostalAddress", "addressCountry": "GR"}
+    if venue:
+        address["addressLocality"] = venue[1]
+    event["location"] = {"@type": "Place", "name": court, "address": address}
     return Page(
         match_path(m["d"], m["home"], m["away"], lang),
         f"{title} · {cfg.SITE_NAME}",
