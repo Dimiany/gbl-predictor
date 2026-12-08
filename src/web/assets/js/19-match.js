@@ -33,7 +33,7 @@ function scoreBoxes(g) {
 pages.match = ({key}) => {
   const {g, p} = MATCHES.get(key);
   const m = g || p, home = m.home, away = m.away;
-  const when = [fullDate(m.d), p?.t, roundOf(m.d).label].filter(Boolean).join(' · ');
+  const when = [fullDate(m.d), p?.t, roundOf(m.d).label, venueOf(home) && `📍 ${venueOf(home)}`].filter(Boolean).join(' · ');
   const meetings = played.filter(x => x !== g && ((x.home === home && x.away === away) || (x.home === away && x.away === home)));
   const shareText = p
     ? T(`${tn(home)} – ${tn(away)}: πρόβλεψη TipOff ${p.phs}–${p.pas}, ${tn(p.w)} ${pctProb(favProb(p))}`,
