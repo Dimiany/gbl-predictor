@@ -140,6 +140,8 @@ const T = (el, en) => ENGLISH ? en : el;
 const TEAM_NAMES = D.team_names || {};
 /** A team's name as shown on the page. */
 const tn = t => TEAM_NAMES[t] || t;
+/** A team's home arena, "arena, town" in the page's language ('' if not confirmed yet). */
+const venueOf = t => (D.venues || {})[t] || '';
 /** [team, shown name] for team pickers, sorted by the shown name. */
 /** Dictionary order for the page's language: ignores case and accents (Άρης ~ Αρης). */
 const collate = (a, b) => a.localeCompare(b, ENGLISH ? 'en' : 'el', {sensitivity: 'base'});

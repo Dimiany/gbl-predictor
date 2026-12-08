@@ -777,6 +777,8 @@ def test_pages_carry_their_content_in_the_html():
     assert 'href="/en/teams/paok"' in standings and "<table>" in standings
     match = page_content(SEO_DATA, "/matches/2026-11-22-paok-aek")
     assert "Αποτέλεσμα: ΠΑΟΚ 90–80 ΑΕΚ. Πρόβλεψη TipOff: 85–80 (σωστός νικητής)." in match
+    assert "Γήπεδο: PAOK Sports Arena, Πυλαία, Θεσσαλονίκη." in match
+    assert "Έδρα: PAOK Sports Arena, Πυλαία, Θεσσαλονίκη." in team
     assert page_content(SEO_DATA, "/about") == ""
     assert page_content({"season": "2026/27"}, "/teams/nobody") == ""
     page = render_html(SEO_DATA)
@@ -826,3 +828,11 @@ def test_sitemap_dates_only_what_changed(tmp_path):
     sitemap = (tmp_path / "sitemap.xml").read_text()
     assert f"<loc>{cfg.SITE_URL}/</loc><lastmod>2026-11-29</lastmod>" in sitemap
     assert f"<loc>{cfg.SITE_URL}/about</loc></url>" in sitemap
+
+
+def test_venues_reach_the_page_data_in_each_language():
+    from src.web.render import venue_names
+
+    assert venue_names("el")["PAOK"] == "PAOK Sports Arena, Πυλαία, Θεσσαλονίκη"
+    assert venue_names("en")["Iraklis"] == "Ivanofeio Sports Arena, Thessaloniki"
+    assert set(venue_names("el")) == set(cfg.TEAM_VENUES)

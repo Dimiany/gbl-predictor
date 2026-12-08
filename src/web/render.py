@@ -344,6 +344,11 @@ def team_ld(team: str, data: dict, lang: str = "el") -> dict:
     return out
 
 
+def venue_names(lang: str = "el") -> dict[str, str]:
+    """Team -> "arena, town" in the page's language (config.TEAM_VENUES), for the JS."""
+    return {t: ", ".join(v[lang]) for t, v in cfg.TEAM_VENUES.items() if lang in v}
+
+
 def match_labels(data: dict, lang: str = "el") -> dict[str, str]:
     """Match address -> "ΠΑΟΚ – ΑΕΚ", for the breadcrumbs."""
     return {
@@ -1001,12 +1006,19 @@ class _Content:
             f"{lost} {'loss' if lost == 1 else 'losses'}, position {r['pos']} in the table, "
             f"points {r['pf']}–{r['pa']} ({r['diff']:+d}), Elo {r['elo']}, form {form}.",
         )
+        venue = cfg.TEAM_VENUES.get(team, {}).get(self.lang)
+        if venue:
+            text += self.t(" Έδρα: ", " Home arena: ") + ", ".join(venue) + "."
         return f"<p>{html.escape(text)}</p>"
 
     def match(self, m: dict) -> str:
         home, away = m["home"], m["away"]
         parts = []
         pick = m.get("pick")
+        venue = cfg.TEAM_VENUES.get(home, {}).get(self.lang)
+        if venue:
+            place = self.t("Γήπεδο: ", "Venue: ") + ", ".join(venue) + "."
+            parts.append(f"<p>{html.escape(place)}</p>")
         if m["played"]:
             winner = home if m["hs"] > m["as"] else away
             line = (
@@ -1284,6 +1296,7 @@ def render_site(data: dict) -> dict[str, str]:
             **data,
             "lang": "el",
             "team_names": cfg.TEAM_NAMES_EL,
+            "venues": venue_names("el"),
             "routes": route_table(pages),
         }
     )
@@ -1294,6 +1307,7 @@ def render_site(data: dict) -> dict[str, str]:
             "lang": "en",
             "brand": en_brand,
             "team_names": cfg.TEAM_NAMES_EN,
+            "venues": venue_names("en"),
             "routes": route_table(en_pages, lang="en"),
         }
     )
