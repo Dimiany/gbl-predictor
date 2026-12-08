@@ -233,7 +233,9 @@ Elo toward 1500 (`ELO_SEASON_CARRYOVER = 0.75`). Standings rank within a season.
 - Match pages (29/11/2026, SEO): `/matches/<yyyy-mm-dd>-<home>-<away>` (and `/en/...`) for
   this season's played games and the next round only (`render.season_matches`, JS `MATCHES`;
   same rule both sides). Each has its own title/description and a schema.org SportsEvent
-  (`Page.ld`). The page (19-match.js): the prediction card + both teams today, or result vs
+  (`Page.ld`; Search Console 08/12/2026: league = `organizer`, never a nested `superEvent`;
+  `location` = the home arena from `config.TEAM_VENUES` (el/en, names from the user
+  08/12/2026, Olympiacos and AEK both at SUNEL Arena), else «Γήπεδο <ομάδα>»). The page (19-match.js): the prediction card + both teams today, or result vs
   prediction once played, then every meeting in the data. Share buttons in the banner
   (`shareBar`: native share sheet, Viber, WhatsApp, Facebook, X, copy link; plain links only).
   Each match page has its own share image (`src/web/cards.py`, Pillow, 1200x630 JPEG, Greek

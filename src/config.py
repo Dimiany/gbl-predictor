@@ -189,9 +189,61 @@ def team_name(team: str, lang: str = "el") -> str:
     return names.get(team, team)
 
 
-# Home court of each team: team -> (arena, town), for the match pages' schema.org
-# location. Filled only with names the user confirms; a team without one gets no location.
-TEAM_VENUES: dict[str, tuple[str, str]] = {}
+# Home court of each team, for the match pages' schema.org location (Google requires one):
+# team -> {lang: (arena, town)}. Names confirmed by the user (08/12/2026); a team without
+# an entry gets the generic "home court of <team>, Greece".
+TEAM_VENUES: dict[str, dict[str, tuple[str, str]]] = {
+    "AEK": {"el": ("SUNEL Arena", "Άνω Λιόσια"), "en": ("SUNEL Arena", "Ano Liosia")},
+    "AS Karditsas Iaponiki": {
+        "el": ("Νέο Κλειστό Γυμναστήριο «Ι. Μπουρούσης»", "Καρδίτσα"),
+        "en": ("New Indoor Hall “I. Bourousis”", "Karditsa"),
+    },
+    "Aris": {
+        "el": ("Αλεξάνδρειο Μέλαθρο «Νίκος Γκάλης»", "Θεσσαλονίκη"),
+        "en": ("Alexandreio Melathron “Nick Galis”", "Thessaloniki"),
+    },
+    "Doxa Lefkadas": {
+        "el": ("Δημοτικό Κλειστό Γυμναστήριο Λευκάδας", "Λευκάδα"),
+        "en": ("Lefkada Municipal Indoor Hall", "Lefkada"),
+    },
+    "Iraklis": {
+        "el": ("Ιβανώφειο", "Θεσσαλονίκη"),
+        "en": ("Ivanofeio Sports Arena", "Thessaloniki"),
+    },
+    "Kolossos Rodou": {
+        "el": ("Βενετόκλειο", "Ρόδος"),
+        "en": ("Venetokleio Indoor Hall", "Rhodes"),
+    },
+    "Maroussi": {
+        "el": ("Κλειστό Γυμναστήριο Αγίου Θωμά", "Μαρούσι"),
+        "en": ("Agios Thomas Indoor Hall", "Marousi"),
+    },
+    "Mykonos": {
+        "el": ("Κλειστό Γυμναστήριο Άνω Μεράς «Π. Χανιώτη»", "Μύκονος"),
+        "en": ("Ano Mera Indoor Hall “P. Chaniotis”", "Mykonos"),
+    },
+    "Olympiacos": {"el": ("SUNEL Arena", "Άνω Λιόσια"), "en": ("SUNEL Arena", "Ano Liosia")},
+    "PAOK": {
+        "el": ("PAOK Sports Arena", "Πυλαία, Θεσσαλονίκη"),
+        "en": ("PAOK Sports Arena", "Pylaia, Thessaloniki"),
+    },
+    "Panathinaikos": {
+        "el": ("Telekom Center Athens", "Μαρούσι"),
+        "en": ("Telekom Center Athens", "Marousi"),
+    },
+    "Peristeri": {
+        "el": ("Κλειστό Γυμναστήριο «Α. Παπανδρέου»", "Περιστέρι"),
+        "en": ("“A. Papandreou” Sports Indoor Hall", "Peristeri"),
+    },
+    "Promitheas Vikos Cola": {
+        "el": ("Κλειστό Γυμναστήριο «Δημήτρης Τόφαλος»", "Πάτρα"),
+        "en": ("“Dimitris Tofalos” Arena", "Patras"),
+    },
+    "Vikos Falcons Ioanninon": {
+        "el": ("Κλειστό Γυμναστήριο Ιωαννίνων «Σιδέρης Καραδήμας»", "Ιωάννινα"),
+        "en": ("Ioannina Indoor Hall “Sideris Karadimas”", "Ioannina"),
+    },
+}
 
 
 SITE_URL: str = "https://tipoff.gr"
