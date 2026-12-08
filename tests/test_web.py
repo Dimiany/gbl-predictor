@@ -790,12 +790,25 @@ def test_team_and_match_pages_describe_teams_for_search():
     event = pages["/matches/2026-11-22-paok-aek"].ld
     assert event["homeTeam"]["url"] == f"{cfg.SITE_URL}/teams/paok"
     # Search Console 08/12/2026: location + startDate required on every Event it finds.
-    assert event["location"]["name"] == "Γήπεδο ΠΑΟΚ"
+    assert event["location"]["name"] == "PAOK Sports Arena"
+    assert event["location"]["address"]["addressLocality"] == "Πυλαία, Θεσσαλονίκη"
     assert event["location"]["address"]["addressCountry"] == "GR"
     assert event["startDate"] and event["endDate"]
     assert "superEvent" not in event  # a nested Event would need its own date and place
     assert event["organizer"]["name"] == "Greek Basketball League"
     assert event["performer"] == [event["homeTeam"], event["awayTeam"]]
+
+
+def test_every_venue_has_both_languages_and_a_known_team():
+    from src.web.render import match_page
+
+    for team, venue in cfg.TEAM_VENUES.items():
+        assert team in cfg.TEAM_NAMES_EL, team  # canonical name, exact
+        assert set(venue) == {"el", "en"} and all(all(v) for v in venue.values()), team
+    m = {"d": "2026-12-05", "t": "", "home": "Nobody", "away": "PAOK", "played": False}
+    m["pick"] = {"w": "PAOK", "phs": 70, "pas": 80, "p": 0.3}
+    place = match_page(m, "Greek Basketball League", "en").ld["location"]
+    assert place["name"] == "Nobody home court" and "addressLocality" not in place["address"]
 
 
 def test_sitemap_dates_only_what_changed(tmp_path):

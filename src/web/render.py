@@ -310,9 +310,8 @@ def match_page(m: dict, league: str, lang: str = "el", data: dict | None = None)
         "url": cfg.SITE_URL + match_path(m["d"], m["home"], m["away"], lang),
     }
     event["performer"] = [event["homeTeam"], event["awayTeam"]]
-    # Google requires a location. Until the user confirms the arenas (TEAM_VENUES), the
-    # true fact we have: the home team's court, in Greece.
-    venue = cfg.TEAM_VENUES.get(m["home"])
+    # Google requires a location: the confirmed arena (TEAM_VENUES), else the home court.
+    venue = cfg.TEAM_VENUES.get(m["home"], {}).get(lang)
     court = venue[0] if venue else (f"{home} home court" if en else f"Γήπεδο {home}")
     address = {"@type": "PostalAddress", "addressCountry": "GR"}
     if venue:
