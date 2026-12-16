@@ -278,9 +278,11 @@ def test_save_contact_message_appends_rows_with_header(tmp_path: Path):
     assert rows[0]["message"] == "γεια, σας\nνέα γραμμή"  # commas/newlines survive
 
 
-def test_save_contact_message_requires_name_email_and_message(tmp_path: Path):
+def test_save_contact_message_requires_email_and_message(tmp_path: Path):
+    assert (
+        save_contact_message({"email": "a@b.gr", "message": "x"}, tmp_path / "m.csv")["name"] == ""
+    )
     for payload in (
-        {"name": "  ", "email": "a@b.gr", "message": "x"},
         {"name": "x", "email": "a@b.gr", "message": ""},
         {"name": "x", "message": "x"},
         {"name": "x", "email": "not-an-email", "message": "x"},
@@ -313,7 +315,10 @@ def test_cloudflare_analytics_only_on_the_live_site():
         return render_html({"season": "2026/27", "games": [], "site": {"mode": mode}})
 
     live = page("live")
-    assert f'src="{cfg.CLOUDFLARE_BEACON_URL}"' in live and cfg.CLOUDFLARE_ANALYTICS_TOKEN in live
+    assert f'src="{cfg.CLOUDFLARE_BEACON_URL}"' not in live
+    assert (
+        f'data-url="{cfg.CLOUDFLARE_BEACON_URL}"' in live and cfg.CLOUDFLARE_ANALYTICS_TOKEN in live
+    )
     assert "script-src 'self' https://static.cloudflareinsights.com;" in live
     assert "https://cloudflareinsights.com" in live
     for mode in ("preview", "local"):
@@ -609,7 +614,9 @@ def test_overdue_fixtures_flags_games_whose_result_never_arrived(tmp_path):
 
 def test_bundle_touches_storage_only_through_the_safe_wrapper():
     # Blocked storage must never leave the page empty (bug hunt #12).
-    assert bundle_js().count("localStorage.") == 2
+    js = bundle_js()
+    wrapper = js.split("const store = (() => {", 1)[1].split("})();", 1)[0]
+    assert js.count("localStorage.") == wrapper.count("localStorage.") == 3
 
 
 def test_update_site_renders_the_log_it_just_wrote(tmp_path, monkeypatch):

@@ -8,7 +8,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function validMessage(m) {
-      return m.keys().hasOnly(['name', 'email', 'topic', 'message', 'created'])
+      return m.keys().hasOnly(['name', 'email', 'topic', 'message', 'created', 'queuedAt'])
         && m.keys().hasAll(['name', 'email', 'topic', 'message', 'created'])
         && m.name is string && m.name.size() > 0 && m.name.size() <= 80
         && m.email is string && m.email.size() <= 120 && m.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
@@ -20,7 +20,9 @@ service cloud.firestore {
     // contact_messages = the live site; test_contact_messages = preview links.
     match /{collection}/{id} {
       allow create: if collection in ['contact_messages', 'test_contact_messages']
-        && validMessage(request.resource.data);
+        && validMessage(request.resource.data)
+        && (!('queuedAt' in request.resource.data)
+            || (collection == 'contact_messages' && request.resource.data.queuedAt == request.time));
     }
   }
 }

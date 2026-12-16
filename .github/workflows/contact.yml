@@ -1,0 +1,42 @@
+name: Contact mail
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: tipoff-contact-mail
+  cancel-in-progress: false
+
+jobs:
+  forward:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        id: auth
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: Forward queued contact submissions
+        env:
+          CONTACT_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          GBL_CONTACT_EMAIL: ${{ vars.GBL_CONTACT_EMAIL }}
+          SMTP_SENDER: ${{ vars.TIPOFF_SMTP_SENDER }}
+          TIPOFF_SMTP_PASSWORD: ${{ secrets.TIPOFF_SMTP_PASSWORD }}
+        run: |
+          if [ -z "$TIPOFF_SMTP_PASSWORD" ]; then
+            echo "::warning::Mail delivery paused until TIPOFF_SMTP_PASSWORD is configured."
+            exit 0
+          fi
+          python3 scripts/forward_contacts.py
