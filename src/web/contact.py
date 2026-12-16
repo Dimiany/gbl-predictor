@@ -27,8 +27,8 @@ def save_contact_message(payload: dict, path: Path = cfg.CONTACT_MESSAGES_CSV) -
     keeps commas and newlines inside messages intact.
     """
     row = {k: str(payload.get(k) or "").strip()[:limit] for k, limit in MAX_LEN.items()}
-    if not row["name"] or not row["email"] or not row["message"]:
-        raise ContactError("Όνομα, email και μήνυμα είναι υποχρεωτικά.")
+    if not row["email"] or not row["message"]:
+        raise ContactError("Email και μήνυμα είναι υποχρεωτικά.")
     if not EMAIL_RE.fullmatch(row["email"]):
         raise ContactError("Το email δεν φαίνεται σωστό.")
     row = {"received_at": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"), **row}

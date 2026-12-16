@@ -121,3 +121,29 @@ jobs:
         # Last step, so a stale-data alarm never blocks the publish above.
         if: github.event_name == 'schedule'
         run: python scripts/check_health.py
+
+  retention:
+    if: github.event_name == 'schedule' && vars.FIREBASE_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v2
+        id: auth
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: Remove expired closed messages and spam
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          CONTACT_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python scripts/contact_retention.py --apply

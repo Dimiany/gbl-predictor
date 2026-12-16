@@ -167,6 +167,7 @@ const store = (() => {
   const mem = {};
   return {
     get: k => { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+    remove: k => { delete mem[k]; try { localStorage.removeItem(k); } catch { /* memory only */ } },
     set: (k, v) => { mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch { /* memory only */ } },
   };
 })();

@@ -226,6 +226,7 @@ if (SITE.mode === 'preview') {
       col(T('Μοντέλο', 'Model'), [[url('model'), T('Απόδοση', 'Performance')], [url('model', 'metrics'), T('Οδηγός δεικτών', 'Metrics guide')], [url('model', 'how'), T('Πώς δουλεύει', 'How it works')], [url('predictions', 'hits'), T('🔥 Επιτυχίες ≥80%', '🔥 Hits ≥80%')]]),
       col(T('Βοήθεια', 'Help'), [[url('help'), T('Οδηγίες', 'Help')], [url('about'), T('Σχετικά', 'About')], [url('contact'), T('Επικοινωνία', 'Contact')]])),
     h('div', {class: 'foot-bottom'},
+      privacyLinks(),
       h('p', {class: 'foot-disclaimer'},
         T(`Οι προβλέψεις του ${BRAND.name} είναι αποτέλεσμα μαθηματικών υπολογισμών και στατιστικών αλγορίθμων· ένας τρόπος να διαβάσουμε το παιχνίδι μέσα από τους αριθμούς. `,
           `${BRAND.name}'s predictions come from mathematical calculations and statistical algorithms: a way to read the game through the numbers. `),
@@ -307,3 +308,4 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   }, {passive: true});
 }
 route(false);
+initPrivacy();

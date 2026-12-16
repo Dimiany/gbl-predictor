@@ -125,6 +125,8 @@ PAGE_SLUGS: dict[str, str] = {
     "model": "model",
     "about": "about",
     "contact": "contact",
+    "privacy": "privacy",
+    "terms": "terms",
     "help": "help",
     # One page per game: /matches/2026-12-05-paok-promitheas-vikos-cola (no index page).
     "matches": "matches",
@@ -155,7 +157,12 @@ NAV_PAGES: list[tuple[str, str]] = [
     ("about", "Σχετικά"),
     ("contact", "Επικοινωνία"),
 ]
-PAGE_LABELS: dict[str, str] = {**dict(NAV_PAGES), "help": "Οδηγίες"}
+PAGE_LABELS: dict[str, str] = {
+    **dict(NAV_PAGES),
+    "help": "Οδηγίες",
+    "privacy": "Πολιτική Απορρήτου",
+    "terms": "Όροι Χρήσης",
+}
 #: Short names of the tabs that have their own address (breadcrumbs).
 TAB_LABELS: dict[str, dict[str, str]] = {
     "predictions": {"history": "Ιστορικό", "hits": "Επιτυχίες", "all": "Όλοι οι αγώνες"},
@@ -173,7 +180,12 @@ EN_NAV_PAGES: list[tuple[str, str]] = [
     ("about", "About"),
     ("contact", "Contact"),
 ]
-EN_PAGE_LABELS: dict[str, str] = {**dict(EN_NAV_PAGES), "help": "Help"}
+EN_PAGE_LABELS: dict[str, str] = {
+    **dict(EN_NAV_PAGES),
+    "help": "Help",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+}
 EN_TAB_LABELS: dict[str, dict[str, str]] = {
     "predictions": {"history": "History", "hits": "Strong favourites that won", "all": "All games"},
     "standings": {"projections": "Season projections"},
@@ -493,6 +505,16 @@ def site_pages(data: dict, lang: str = "el") -> list[Page]:
             "καταγράφεται πριν από τον αγώνα.",
         ),
         page(
+            page_path("privacy"),
+            "Πολιτική Απορρήτου",
+            "Πώς διαχειριζόμαστε τα μηνύματα, τα στατιστικά και τις επιλογές απορρήτου σας στο TipOff.",
+        ),
+        page(
+            page_path("terms"),
+            "Όροι Χρήσης",
+            "Χρήση προβλέψεων, δεδομένων και περιεχομένου του TipOff.",
+        ),
+        page(
             page_path("contact"),
             "Επικοινωνία",
             f"Στείλτε μας μήνυμα για προτάσεις, διορθώσεις ή συνεργασίες με το {name}.",
@@ -618,6 +640,12 @@ def english_pages(data: dict) -> list[Page]:
             f"What {name} is, how it works, and why each prediction is recorded before tip-off.",
         ),
         page(
+            path("privacy"),
+            "Privacy Policy",
+            "How TipOff handles your messages, site analytics and privacy choices.",
+        ),
+        page(path("terms"), "Terms of Use", "Using TipOff predictions, data and content."),
+        page(
             path("contact"),
             "Contact",
             f"Contact {name} with suggestions, corrections or partnership enquiries.",
@@ -697,7 +725,9 @@ def analytics_tag(mode: str | None) -> str:
     if mode != "live" or not cfg.CLOUDFLARE_ANALYTICS_TOKEN:
         return ""
     beacon = html.escape(json.dumps({"token": cfg.CLOUDFLARE_ANALYTICS_TOKEN}), quote=True)
-    tag = f'<script defer src="{cfg.CLOUDFLARE_BEACON_URL}" data-cf-beacon="{beacon}"></script>'
+    tag = (
+        f'<meta name="tipoff-analytics" content="{beacon}" data-url="{cfg.CLOUDFLARE_BEACON_URL}">'
+    )
     return "\n" + tag
 
 
