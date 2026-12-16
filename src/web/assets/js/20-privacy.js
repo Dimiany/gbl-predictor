@@ -49,11 +49,11 @@ function initPrivacy() {
   };
   const button = (value, label) => h('button', {type:'button', class:'btn', onclick:() => choose(value)}, label);
   privacyBox = h('aside', {class:'privacy-box', 'aria-labelledby':'privacy-title', hidden:!!privacyChoice()},
-    h('h2', {id:'privacy-title'}, T('Στατιστικά επισκεψιμότητας','Site analytics')),
-    h('p', null, T('Με την άδειά σας, το Cloudflare μετρά τις επισκέψεις και την ταχύτητα των σελίδων. Μπορείτε να αλλάξετε επιλογή στο κάτω μέρος κάθε σελίδας. ',
-      'With your permission, Cloudflare measures visits and page speed. You can change your choice in the footer. '),
+    h('h2', {id:'privacy-title'}, T('Να μετρήσουμε την επίσκεψή σας;','May we count your visit?')),
+    h('p', null, T('Έτσι βλέπουμε ποιες σελίδες έχουν τη μεγαλύτερη κίνηση και ποιες αργούν να ανοίξουν. Μπορείτε να αλλάξετε γνώμη ανά πάσα στιγμή. ',
+      'This helps us see which pages are popular and which load slowly. You can change your mind at any time. '),
       h('a', {href:url('privacy'), onclick:() => { privacyBox.hidden = true; }}, T('Πολιτική Απορρήτου','Privacy Policy'))),
-    h('div', null, button('no', T('Απόρριψη','Reject')), button('yes', T('Αποδοχή','Accept'))));
+    h('div', null, button('no', T('Όχι','No')), button('yes', T('Ναι','Yes'))));
   document.querySelector('.viz-root').append(privacyBox);
   function refreshChoice() {
     if (beaconLoaded && privacyChoice() !== 'yes') location.reload();
@@ -73,60 +73,88 @@ function initPrivacy() {
   loadStatistics();
 }
 
-function legalSection(title, ...content) {
-  return h('section', null, h('h2', null, title), h('p', null, ...content));
+function legalParagraph(el, en) {
+  return h('p', null, T(el, en));
+}
+
+function legalSection(el, en, ...paragraphs) {
+  return h('section', null, h('h2', null, T(el, en)), ...paragraphs);
 }
 const legalDate = T('Τελευταία ενημέρωση 16 Δεκεμβρίου 2026','Last updated 16 December 2026');
-const contactLink = () => h('a', {href:url('contact')}, T('Επικοινωνία','Contact'));
+const contactLink = () => h('a', {href:url('contact')}, T('φόρμα επικοινωνίας','contact form'));
+const privacyEmail = () => D.contact_email
+  ? h('a', {href:'mailto:' + D.contact_email}, D.contact_email)
+  : contactLink();
 
 pages.privacy = () => [
   pageBanner(T('Πολιτική Απορρήτου','Privacy Policy'), legalDate),
   h('article', {class:'panel legal'},
-    legalSection(T('Ποιος διαχειρίζεται τα στοιχεία σας','Who handles your data'),
-      T('Η πολιτική αφορά τον δημόσιο ιστότοπο TipOff. Για θέματα προσωπικών δεδομένων χρησιμοποιήστε τη φόρμα ', 'This policy covers the public TipOff website. For privacy requests use '), contactLink(), '. ',
-      D.privacy_controller && h('strong', null, T('Υπεύθυνος επεξεργασίας', 'Data controller') + ' · ' + D.privacy_controller),
-      D.contact_email && [' · ', h('a', {href:'mailto:' + D.contact_email}, D.contact_email)]),
-    legalSection(T('Όταν μας γράφετε','When you contact us'),
-      T('Χρειαζόμαστε το email σας για να απαντήσουμε και το μήνυμα για να εξετάσουμε το αίτημα. Χωρίς αυτά η φόρμα δεν αποστέλλεται. Καταγράφουμε επίσης το θέμα, τον χρόνο αποστολής και, αν θέλετε, το όνομά σας. Δεν στέλνουμε διαφημίσεις. Αποφύγετε ευαίσθητα στοιχεία και πληροφορίες για τρίτους.',
-        'We need your email to reply and your message to handle the request. Both are required to submit the form. We also record the topic, submission time and, if you wish, your name. We do not send marketing emails. Avoid sensitive details and information about others.')),
-    legalSection(T('Γιατί χρησιμοποιούμε τα δεδομένα','Why we use data'),
-      T('Έχουμε έννομο συμφέρον να απαντάμε σε αιτήματα, να παρέχουμε τον ιστότοπο και να αποτρέπουμε κατάχρηση (άρθρο 6 παρ. 1 στ΄ ΓΚΠΔ). Για αιτήματα άσκησης δικαιωμάτων τηρούμε τις νομικές μας υποχρεώσεις (γ΄). Τα προαιρετικά στατιστικά βασίζονται στη συγκατάθεσή σας (α΄). Οι αθλητικές προβλέψεις αφορούν αγώνες και δεν λαμβάνουμε αυτοματοποιημένες αποφάσεις για εσάς.',
-        'Our legitimate interests are answering requests, delivering the site and preventing abuse (GDPR Article 6(1)(f)). We handle rights requests to meet legal obligations (c). Optional analytics rely on your consent (a). Our predictions concern games. We do not make automated decisions about you.')),
-    legalSection(T('Πρόσβαση και χρόνος διατήρησης','Access and retention'),
-      T('Πρόσβαση στα μηνύματα έχουν οι εξουσιοδοτημένοι διαχειριστές και οι πάροχοι που υποστηρίζουν την υπηρεσία. Διατηρούμε τα μηνύματα και τις απαντήσεις email όσο το αίτημα είναι ανοιχτό και για έξι μήνες μετά το κλείσιμο. Διαγράφουμε τα ανεπιθύμητα εντός 30 ημερών από τον χαρακτηρισμό τους. Εξαιρούνται στοιχεία που ο νόμος απαιτεί να κρατήσουμε για περισσότερο.',
-        'Authorised administrators and service providers supporting the site can access messages. We keep messages and email replies while a request is open and for six months after closure. We delete spam within 30 days of classification, subject to any legal duty to retain information longer.')),
-    legalSection(T('Φιλοξενία και διαβιβάσεις','Hosting and transfers'),
-      T('Η Google φιλοξενεί το TipOff μέσω Firebase Hosting και διατηρεί διευθύνσεις IP για μερικούς μήνες για ασφάλεια και ανάλυση χρήσης. Τα μηνύματα αποθηκεύονται στο Cloud Firestore στην ΕΕ. Το GitHub Actions προωθεί τα νέα μηνύματα της δημόσιας φόρμας στο γραμματοκιβώτιο του TipOff μέσω Papaki. Τα αντίγραφα email ακολουθούν τις ίδιες προθεσμίες διαγραφής. Οι πάροχοι ενδέχεται να επεξεργάζονται δεδομένα εκτός του Ευρωπαϊκού Οικονομικού Χώρου, μεταξύ άλλων στις ΗΠΑ. Οι όροι των παρόχων προβλέπουν, ανάλογα με τη διαβίβαση, αποφάσεις επάρκειας ή τυποποιημένες συμβατικές ρήτρες της Ευρωπαϊκής Επιτροπής. Για πληροφορίες ή αντίγραφο των σχετικών εγγυήσεων, επικοινωνήστε μαζί μας. ',
-        'Google hosts TipOff via Firebase Hosting and retains IP addresses for several months for security and usage analysis. Messages are stored in Cloud Firestore in the EU. GitHub Actions forwards new live submissions to the TipOff mailbox via Papaki. Email copies follow the same retention schedule. Providers may process data outside the European Economic Area, including in the US. Their terms describe reliance on adequacy decisions or European Commission standard contractual clauses, depending on the transfer. Contact us for details or a copy of the relevant safeguards. '),
-      h('a', {href:'https://firebase.google.com/support/privacy'}, 'Firebase Privacy'), ' · ',
-      h('a', {href:'https://cloud.google.com/terms/data-processing-addendum/'}, 'Google Cloud DPA'), ' · ',
-      h('a', {href:'https://www.cloudflare.com/cloudflare-customer-dpa/'}, 'Cloudflare DPA'), ' · ',
-      h('a', {href:'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'}, 'GitHub Privacy')),
-    legalSection(T('Cookies και αποθήκευση στη συσκευή','Cookies and device storage'),
-      T('Μετά την αποστολή, ένα απαραίτητο cookie (tipoff-last-message) κρατά την ώρα για ένα λεπτό ώστε να περιορίζουμε επαναλαμβανόμενα μηνύματα. Ο φυλλομετρητής θυμάται τις επιλογές σας για εμφάνιση, ομάδα και μέγεθος πίνακα και κρατά τοπικά αντίγραφα δημόσιων σελίδων για χρήση χωρίς σύνδεση. Μπορείτε να τα αφαιρέσετε με διαγραφή των δεδομένων του ιστοτόπου.',
-        'After submission an essential cookie (tipoff-last-message) stores the time for one minute to limit repeat submissions. Your browser remembers your theme, team and table size choices and caches public pages for offline use. Clear site data to remove them.')),
-    legalSection(T('Προαιρετικά στατιστικά','Optional analytics'),
-      T('Μόνο αν συμφωνήσετε, το Cloudflare Web Analytics λαμβάνει στοιχεία για τη σελίδα, την απόδοση, τον φυλλομετρητή, το λειτουργικό σύστημα και τη χώρα, χωρίς cookies ανάλυσης. Έχουμε πρόσβαση σε στατιστικά έξι μηνών. Η επιλογή σας ισχύει για 180 ημέρες και ανανεώνεται όταν επιλέξετε ξανά. Η άρνηση δεν περιορίζει τη χρήση. Μπορείτε να ανακαλέσετε τη συγκατάθεση για το μέλλον ανά πάσα στιγμή. ',
-        'Only if you agree, Cloudflare Web Analytics receives page, performance, browser, operating system and country information without analytics cookies. We can access six months of statistics. Your choice on this device is valid for 180 days or until you choose again. Refusing has no effect on access. You can withdraw consent at any time for future processing. '),
-      h('a', {href:'https://developers.cloudflare.com/web-analytics/data-metrics/core-web-vitals/'}, 'Cloudflare Web Analytics')),
-    PUBLIC && privacyButton(),
-    legalSection(T('Τα δικαιώματά σας','Your rights'),
-      T('Μπορείτε να ζητήσετε πρόσβαση, αντίγραφο, διόρθωση, διαγραφή, περιορισμό ή φορητότητα, όπου εφαρμόζεται. Απαντάμε κατά κανόνα εντός ενός μήνα. Η ανάκληση δεν επηρεάζει τη νομιμότητα της προηγούμενης επεξεργασίας. ',
-        'You can request access, a copy, correction, erasure, restriction or portability where applicable. We normally respond within one month. Withdrawal does not affect the lawfulness of earlier processing. '),
-      h('strong', null, T('Μπορείτε να εναντιωθείτε στην επεξεργασία βάσει έννομου συμφέροντος για λόγους που αφορούν την κατάστασή σας. ', 'You may object to processing based on legitimate interests for reasons relating to your situation. ')),
-      contactLink(), ' · ', h('a', {href:'https://www.dpa.gr/'}, T('Καταγγελία στην Αρχή Προστασίας Δεδομένων','Complain to the Hellenic Data Protection Authority'))))
+    legalSection('Όταν μπαίνετε στο TipOff', 'When you visit TipOff',
+      legalParagraph('Μπορείτε να δείτε τις προβλέψεις, τα αποτελέσματα και τη βαθμολογία χωρίς να ανοίξετε λογαριασμό ή να μας δώσετε το email σας.',
+        'You can check predictions, scores and standings without creating an account or giving us your email address.'),
+      legalParagraph('Η Google φιλοξενεί το TipOff μέσω του Firebase Hosting. Για να εντοπίζει τυχόν κατάχρηση και να μετρά τη χρήση της υπηρεσίας, κρατά τη διεύθυνση IP της σύνδεσής σας για μερικούς μήνες.',
+        'Google hosts TipOff through Firebase Hosting. It keeps your IP address for a few months to detect abuse and measure service usage.')),
+    legalSection('Τι μαθαίνουμε από τις επισκέψεις', 'What visits tell us',
+      legalParagraph('Πόσοι διαβάζουν την ανάλυση ενός αγώνα; Αργεί να ανοίξει η βαθμολογία στο κινητό; Τα στατιστικά μάς βοηθούν να απαντάμε σε τέτοιες ερωτήσεις. Εσείς επιλέγετε αν θα μετρήσουμε την επίσκεψή σας. Ό,τι κι αν επιλέξετε, έχετε πρόσβαση σε όλες τις σελίδες.',
+        'How many people read a match preview? Do the standings load slowly on phones? Analytics help us answer questions like these. You decide whether we count your visit. Every page is available either way.'),
+      h('p', null, T('Αν συμφωνήσετε, το ', 'If you agree, '),
+        h('a', {href:'https://developers.cloudflare.com/web-analytics/data-metrics/core-web-vitals/'}, 'Cloudflare Web Analytics'),
+        T(' καταγράφει ποια σελίδα ανοίξατε, πόσο γρήγορα φόρτωσε, τη χώρα, το πρόγραμμα περιήγησης και το λειτουργικό σύστημα. Για αυτές τις μετρήσεις δεν χρησιμοποιεί cookies. Μπορούμε να δούμε τα στατιστικά των τελευταίων έξι μηνών.',
+          ' records the page you opened, its loading speed, your country, browser and operating system. It uses no cookies for these measurements. We can view the last six months of statistics.')),
+      legalParagraph('Η συσκευή σας θυμάται την επιλογή σας για 180 ημέρες. Μπορείτε να αλλάξετε γνώμη οποιαδήποτε στιγμή από τις «Ρυθμίσεις απορρήτου». Αν ανακαλέσετε τη συγκατάθεσή σας, σταματάμε τις νέες μετρήσεις. Η ανάκληση δεν επηρεάζει τη νομιμότητα των προηγούμενων μετρήσεων.',
+        'Your device remembers your choice for 180 days. You can change it at any time in Privacy settings. Withdrawing consent stops new measurements and does not affect the lawfulness of earlier ones.'),
+      PUBLIC && privacyButton()),
+    legalSection('Τι θυμάται η συσκευή σας', 'What your device remembers',
+      legalParagraph('Για να βρίσκετε το TipOff όπως το αφήσατε, το πρόγραμμα περιήγησης αποθηκεύει την ομάδα που επιλέξατε, το θέμα εμφάνισης και πόσες γραμμές θέλετε να βλέπετε στους πίνακες. Κρατά επίσης αντίγραφα δημόσιων σελίδων για να τις διαβάζετε χωρίς σύνδεση. Μπορείτε να τα αφαιρέσετε αν διαγράψετε τα δεδομένα του TipOff από το πρόγραμμα περιήγησης.',
+        'Your browser saves your team, colour theme and preferred number of table rows. It also keeps copies of public pages for offline reading. You can remove these by clearing TipOff site data in your browser.'),
+      legalParagraph('Αφού στείλετε μήνυμα, ένα cookie με το όνομα tipoff-last-message κρατά την ώρα αποστολής για ένα λεπτό. Έτσι περιορίζουμε τις επαναλαμβανόμενες αποστολές.',
+        'After you send a message, a cookie called tipoff-last-message remembers the time for one minute to limit repeat submissions.')),
+    legalSection('Όταν μας γράφετε', 'When you write to us',
+      legalParagraph('Στη φόρμα ζητάμε το μήνυμά σας και ένα email για να σας απαντήσουμε. Αυτά τα δύο πεδία είναι απαραίτητα. Το όνομά σας είναι προαιρετικό. Μαζί με το μήνυμα κρατάμε το θέμα και την ώρα αποστολής. Δεν χρησιμοποιούμε το email σας για διαφημίσεις.',
+        'The form requires your message and an email address so we can reply. Your name is optional. We also save the topic and the time you sent the message. We never use your email for advertising.'),
+      legalParagraph('Το μήνυμά σας αποθηκεύεται στο Cloud Firestore της Google στην Ευρωπαϊκή Ένωση. Το GitHub Actions στέλνει ένα αντίγραφο στο email του TipOff μέσω της Papaki. Πρόσβαση έχουν μόνο όσοι διαχειρίζονται την επικοινωνία του TipOff και οι πάροχοι που τη διευκολύνουν, στον βαθμό που χρειάζεται.',
+        'Google stores your message in Cloud Firestore in the EU. GitHub Actions sends a copy to the TipOff inbox through Papaki. Access is limited to the people who handle TipOff correspondence and the providers who need it to deliver these services.')),
+    legalSection('Πότε διαγράφουμε τα μηνύματα', 'When we delete messages',
+      legalParagraph('Κρατάμε την αλληλογραφία μας όσο ασχολούμαστε με το θέμα σας και για έξι μήνες μετά, σε περίπτωση που χρειαστεί να επανέλθουμε. Αυτό ισχύει και για τα αντίγραφα στο email. Αν χαρακτηρίσουμε ένα μήνυμα ανεπιθύμητο, το διαγράφουμε μέσα σε 30 ημέρες. Κρατάμε στοιχεία για περισσότερο χρόνο μόνο αν το απαιτεί ο νόμος.',
+        'We keep our correspondence while we work on your request and for six months afterwards in case we need to follow up. This includes email copies. We delete messages within 30 days of marking them as spam. We only keep information longer if the law requires it.')),
+    legalSection('Σε ποια νομική βάση στηριζόμαστε', 'Our legal basis',
+      legalParagraph('Για να λειτουργεί το TipOff με ασφάλεια, να περιορίζουμε την κατάχρηση και να απαντάμε στα μηνύματά σας, στηριζόμαστε στο έννομο συμφέρον μας. Για τα προαιρετικά στατιστικά ζητάμε τη συγκατάθεσή σας. Όταν ασκείτε τα δικαιώματά σας, έχουμε νομική υποχρέωση να εξετάσουμε το αίτημά σας (άρθρο 6 παρ. 1 στ΄, α΄ και γ΄ του ΓΚΠΔ αντίστοιχα).',
+        'We rely on our legitimate interests to run TipOff securely, prevent abuse and reply to messages. We ask for consent for optional analytics. We have a legal obligation to handle requests about your rights (GDPR Article 6(1)(f), (a) and (c) respectively).')),
+    legalSection('Πού γίνεται η επεξεργασία', 'Where processing takes place',
+      legalParagraph('Ορισμένοι πάροχοι μπορεί να επεξεργάζονται δεδομένα και εκτός του Ευρωπαϊκού Οικονομικού Χώρου, μεταξύ άλλων στις ΗΠΑ. Ανάλογα με τη χώρα και την υπηρεσία, οι όροι τους προβλέπουν αποφάσεις επάρκειας ή τυποποιημένες συμβατικές ρήτρες της Ευρωπαϊκής Επιτροπής. Μπορείτε να μας ζητήσετε αντίγραφο των σχετικών εγγυήσεων.',
+        'Some providers may process data outside the European Economic Area, including in the US. Depending on the country and service, their terms refer to adequacy decisions or European Commission standard contractual clauses. You can ask us for a copy of the relevant safeguards.'),
+      h('p', null, T('Περισσότερες πληροφορίες από τους παρόχους μας', 'More from our providers'), ' · ',
+        h('a', {href:'https://firebase.google.com/support/privacy'}, 'Firebase'), ' · ',
+        h('a', {href:'https://cloud.google.com/terms/data-processing-addendum/'}, 'Google Cloud'), ' · ',
+        h('a', {href:'https://www.cloudflare.com/cloudflare-customer-dpa/'}, 'Cloudflare'), ' · ',
+        h('a', {href:'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'}, 'GitHub'))),
+    legalSection('Πώς μπορείτε να ασκήσετε τα δικαιώματά σας', 'How to exercise your rights',
+      h('p', null, D.privacy_controller && T(`Υπεύθυνος για την επεξεργασία των δεδομένων σας στο TipOff είναι ο ${D.privacy_controller}. `, `${D.privacy_controller} is the data controller for TipOff. `),
+        T('Για οποιαδήποτε ερώτηση ή αίτημα, γράψτε μας εδώ', 'For questions or requests, contact us here'), ' · ', privacyEmail(), '. ',
+        T('Συνήθως απαντάμε μέσα σε έναν μήνα.', 'We normally reply within one month.')),
+      legalParagraph('Μπορείτε να μάθετε ποια στοιχεία σας κρατάμε, να πάρετε αντίγραφο και να ζητήσετε να διορθώσουμε τυχόν λάθη. Όπου το προβλέπει ο νόμος, μπορείτε επίσης να ζητήσετε διαγραφή, περιορισμό της χρήσης ή μεταφορά των δεδομένων σας.',
+        'You can ask what information we hold about you, get a copy and have mistakes corrected. Where applicable, you can also ask us to delete your data, restrict its use or transfer it.'),
+      h('p', null, h('strong', null, T('Δικαίωμα εναντίωσης. ', 'Right to object. ')),
+        T('Όταν βασιζόμαστε στο έννομο συμφέρον μας, μπορείτε να αντιταχθείτε στη χρήση των στοιχείων σας για λόγους που αφορούν τη δική σας περίπτωση.',
+          'When we rely on our legitimate interests, you may object to our use of your data on grounds relating to your circumstances.')),
+      h('p', null, T('Έχετε επίσης το δικαίωμα να υποβάλετε καταγγελία στην ', 'You also have the right to lodge a complaint with the '),
+        h('a', {href:'https://www.dpa.gr/'}, T('Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα','Hellenic Data Protection Authority')), '.')))
 ];
 
 pages.terms = () => [
   pageBanner(T('Όροι Χρήσης','Terms of Use'), legalDate),
   h('article', {class:'panel legal'},
-    legalSection(T('Προβλέψεις και αποτελέσματα','Predictions and results'),
-      T('Το TipOff παρέχει στατιστικές εκτιμήσεις για ενημέρωση. Οι πιθανότητες δεν εγγυώνται αποτέλεσμα και δεν αποτελούν στοιχηματικές συμβουλές. Δεδομένα και ώρες αγώνων ενδέχεται να αλλάξουν ή να περιέχουν λάθη. Ελέγχετε το επίσημο πρόγραμμα πριν οργανώσετε την παρουσία σας στο γήπεδο.',
-        'TipOff provides statistical estimates for information. Probabilities do not guarantee results and are not betting advice. Data and tip-off times can change or contain errors. Check the official schedule before travelling.')),
-    legalSection(T('Κοινοποίηση και δικαιώματα','Sharing and rights'),
-      T('Μπορείτε να μοιράζεστε συνδέσμους και κάρτες αγώνων με αναφορά στο TipOff. Τα σήματα και τα λογότυπα ανήκουν στους δικαιούχους τους. Σεβαστείτε τα δικαιώματα των δημιουργών και τις άδειες του λογισμικού. Όταν ανοίγετε εξωτερική υπηρεσία κοινοποίησης, ισχύει η δική της πολιτική απορρήτου.',
-        'You may share links and match cards with credit to TipOff. Trademarks and logos belong to their owners. Respect creators’ rights and software licences. External sharing services have their own privacy policies.')),
-    legalSection(T('Υπεύθυνη χρήση','Responsible use'),
-      T('Μην επιχειρείτε να διακόψετε τη λειτουργία της υπηρεσίας, να αποκτήσετε μη εξουσιοδοτημένη πρόσβαση ή να στείλετε ανεπιθύμητα μηνύματα. Οι όροι δεν περιορίζουν δικαιώματα που σας παρέχει υποχρεωτικά ο νόμος. Για διορθώσεις ή ερωτήσεις επιλέξτε ',
-        'Do not disrupt the service, seek unauthorised access or send spam. These terms do not limit your mandatory legal rights. For corrections or questions visit '), contactLink(), '.'))
+    legalSection('Πώς να διαβάζετε τις προβλέψεις', 'Reading our predictions',
+      legalParagraph('Όταν δίνουμε σε μια ομάδα 70% πιθανότητα νίκης, υπάρχει ακόμα 30% πιθανότητα να χάσει. Οι προβλέψεις του TipOff είναι στατιστικές εκτιμήσεις και δεν αποτελούν συμβουλές για στοίχημα.',
+        'When we give a team a 70% chance of winning, there is still a 30% chance it will lose. TipOff predictions are statistical estimates and do not constitute betting advice.')),
+    legalSection('Πρόγραμμα και αποτελέσματα', 'Fixtures and results',
+      legalParagraph('Οι ώρες των αγώνων μπορεί να αλλάξουν και κάποιες ενημερώσεις να εμφανιστούν με καθυστέρηση. Αν σκοπεύετε να πάτε στο γήπεδο, ελέγξτε πρώτα το επίσημο πρόγραμμα.',
+        'Tip-off times can change and updates may take time to appear. If you plan to attend a game, check the official schedule before you leave.'),
+      h('p', null, T('Είδατε λάθος σε κάποιο σκορ ή στην ώρα ενός αγώνα; Γράψτε μας στη ', 'Spotted a mistake in a score or tip-off time? Let us know through our '), contactLink(), '.')),
+    legalSection('Όταν μοιράζεστε μια πρόβλεψη', 'Sharing a prediction',
+      legalParagraph('Μπορείτε να μοιράζεστε συνδέσμους και κάρτες αγώνων αναφέροντας το TipOff ως πηγή. Τα σήματα και τα λογότυπα ανήκουν στους δικαιούχους τους. Για το λογισμικό ισχύουν οι αντίστοιχες άδειες χρήσης. Αν ανοίξετε μια άλλη εφαρμογή για να μοιραστείτε κάτι, εκεί ισχύει η δική της πολιτική απορρήτου.',
+        'You can share links and match cards with credit to TipOff. Trademarks and logos belong to their owners. Software is subject to its respective licences. If you open another app to share something, its privacy policy applies there.')),
+    legalSection('Χρήση της ιστοσελίδας', 'Using the site',
+      legalParagraph('Δεν επιτρέπονται η αποστολή ανεπιθύμητων μηνυμάτων, οι προσπάθειες πρόσβασης χωρίς άδεια ή η παρεμπόδιση της λειτουργίας του TipOff. Οι όροι αυτοί δεν περιορίζουν τα δικαιώματα που σας εξασφαλίζει ο νόμος.',
+        'Please do not send spam, attempt unauthorised access or interfere with the operation of TipOff. These terms do not limit your statutory rights.')))
 ];
