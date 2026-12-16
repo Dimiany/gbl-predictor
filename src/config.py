@@ -136,6 +136,7 @@ LAST_SYNC_FILE: Path = DATA_DIR / ".last_sync"
 CONTACT_MESSAGES_CSV: Path = DATA_DIR / "contact_messages.csv"
 # Optional address for the Contact page's mailto fallback when the page is
 # opened as a plain file. Empty = no address is published on the page.
+PRIVACY_CONTROLLER: str = os.getenv("PRIVACY_CONTROLLER", "")
 CONTACT_EMAIL: str = os.getenv("GBL_CONTACT_EMAIL", "")
 # Local-only port for scripts/serve.py (the Refresh button's backend).
 SERVE_PORT: int = 8765

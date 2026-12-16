@@ -43,11 +43,12 @@ async function sendMessage(msg) {
   // documents:commit lets the server stamp `created` (rules require created == request.time).
   const base = `projects/${fs.project}/databases/(default)/documents`;
   const fields = Object.fromEntries(Object.entries(msg).filter(([, v]) => v).map(([k, v]) => [k, {stringValue: v}]));
+  const stamps = SITE.mode === 'live' ? ['created', 'queuedAt'] : ['created'];
   const res = await fetch(`https://firestore.googleapis.com/v1/${base}:commit?key=${encodeURIComponent(fs.key)}`, {
     method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({writes: [{
       update: {name: `${base}/${fs.collection}/${crypto.randomUUID()}`, fields},
-      updateTransforms: [{fieldPath: 'created', setToServerValue: 'REQUEST_TIME'}],
+      updateTransforms: stamps.map(fieldPath => ({fieldPath, setToServerValue: 'REQUEST_TIME'})),
       currentDocument: {exists: false},
     }]})});
   if (!res.ok) throw new Error(res.status === 403 ? T('το μήνυμα δεν στάλθηκε. Ελέγξτε τα πεδία και δοκιμάστε ξανά.', 'the message was not sent. Check the fields and try again.') : T(`σφάλμα δικτύου ${res.status}`, `network error ${res.status}`));
@@ -103,6 +104,7 @@ pages.contact = () => {
     h('div'), field(T('Μήνυμα *', 'Message *'), message)),
   h('label', {class: 'hp-field', 'aria-hidden': 'true'}, T('Αφήστε το κενό', 'Leave this empty'), trap),
   h('p', {class:'privacy-note'}, T('Χρησιμοποιούμε τα στοιχεία σας για να χειριστούμε το αίτημά σας και να σας απαντήσουμε. Μη γράφετε ευαίσθητα δεδομένα. ', 'We use your details to handle your request and reply. Please avoid sensitive information. '),
+    SITE.mode === 'live' && T('Το μήνυμά σας προωθείται στο email του TipOff. ', 'Your message is forwarded to the TipOff inbox. '),
     h('a', {href:url('privacy'), target:'_blank', rel:'noopener'}, T('Πολιτική Απορρήτου', 'Privacy Policy'))),
   h('div', {style: 'margin-top:16px;display:flex;justify-content:flex-end'}, submit),
   PUBLIC ? null : h('p', {class: 'form-note'}, T('Το μήνυμα αποθηκεύεται μόνο σε αυτόν τον υπολογιστή.', 'The message is saved on this computer only.')));

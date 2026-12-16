@@ -44,6 +44,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      PRIVACY_CONTROLLER: ${{ vars.PRIVACY_CONTROLLER }}
+      GBL_CONTACT_EMAIL: ${{ vars.GBL_CONTACT_EMAIL }}
       GBL_SITE_MODE: live
       FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
       FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}

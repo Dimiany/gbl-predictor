@@ -507,6 +507,7 @@ def build_dashboard(
             }
             for f, d in zip(fixtures, dates, strict=True)
         ],
+        "privacy_controller": cfg.PRIVACY_CONTROLLER,
         "contact_email": cfg.CONTACT_EMAIL,
         "site": site_settings(),
         "logos": (logos := _team_logos()),
