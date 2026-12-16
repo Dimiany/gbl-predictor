@@ -793,6 +793,7 @@ a,button,select,summary{-webkit-tap-highlight-color:transparent}
 .legal{max-width:820px;margin:0 auto;padding:clamp(20px,4vw,48px);overflow-wrap:anywhere}
 .legal h2{font-size:clamp(18px,3vw,21px);margin:0 0 8px;line-height:1.3}
 .legal p{font-size:16px;line-height:1.75;color:var(--text-secondary);margin:0}
-.legal section+section,.legal button+section{margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
+.legal p+p{margin-top:12px}
+.legal section+section{margin-top:24px;padding-top:24px;border-top:1px solid var(--border)}
 .legal a,.privacy-box a,.privacy-note a,.legal .privacy-button{color:var(--accent-strong);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:720px){.privacy-box{bottom:calc(76px + env(safe-area-inset-bottom));right:12px;width:calc(100% - 24px);padding:16px}.privacy-links{display:grid;grid-template-columns:1fr 1fr;text-align:left}.privacy-links button{text-align:left}}

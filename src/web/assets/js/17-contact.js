@@ -103,8 +103,9 @@ pages.contact = () => {
   }}, h('div', {class: 'form-grid'}, field(T('Όνομα (προαιρετικό)', 'Name (optional)'), name), field(h('span', null, 'Email * ', h('small', {class: 'muted'}, T('(υποχρεωτικό πεδίο)', '(required)'))), email), field(T('Θέμα', 'Topic'), topic),
     h('div'), field(T('Μήνυμα *', 'Message *'), message)),
   h('label', {class: 'hp-field', 'aria-hidden': 'true'}, T('Αφήστε το κενό', 'Leave this empty'), trap),
-  h('p', {class:'privacy-note'}, T('Χρησιμοποιούμε τα στοιχεία σας για να χειριστούμε το αίτημά σας και να σας απαντήσουμε. Μη γράφετε ευαίσθητα δεδομένα. ', 'We use your details to handle your request and reply. Please avoid sensitive information. '),
-    SITE.mode === 'live' && T('Το μήνυμά σας προωθείται στο email του TipOff. ', 'Your message is forwarded to the TipOff inbox. '),
+  h('p', {class:'privacy-note'},
+    SITE.mode === 'live' && T('Το μήνυμά σας φτάνει στο email του TipOff. ', 'Your message goes to the TipOff inbox. '),
+    T('Θα χρησιμοποιήσουμε το email σας για να σας απαντήσουμε. Αποφύγετε ευαίσθητα στοιχεία, όπως πληροφορίες υγείας. ', 'We’ll use your email address to reply. Please leave out sensitive details such as health information. '),
     h('a', {href:url('privacy'), target:'_blank', rel:'noopener'}, T('Πολιτική Απορρήτου', 'Privacy Policy'))),
   h('div', {style: 'margin-top:16px;display:flex;justify-content:flex-end'}, submit),
   PUBLIC ? null : h('p', {class: 'form-note'}, T('Το μήνυμα αποθηκεύεται μόνο σε αυτόν τον υπολογιστή.', 'The message is saved on this computer only.')));
