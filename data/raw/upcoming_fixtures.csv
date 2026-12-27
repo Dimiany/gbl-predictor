@@ -13,20 +13,20 @@ fixture_date,fixture_time,matchday,home_team,away_team
 03/01/2027,17:00,,Doxa Lefkadas,Maroussi
 03/01/2027,17:30,,Aris,Iraklis
 03/01/2027,21:00,,Panathinaikos,Olympiacos
-09/01/2027,17:00,,Aris,AS Karditsas Iaponiki
+09/01/2027,15:00,,Mykonos,Iraklis
+09/01/2027,15:00,,Promitheas Vikos Cola,PAOK
 09/01/2027,17:00,,Doxa Lefkadas,AEK
-09/01/2027,17:00,,Mykonos,Iraklis
 09/01/2027,17:00,,Peristeri,Kolossos Rodou
-09/01/2027,17:00,,Promitheas Vikos Cola,PAOK
-10/01/2027,17:00,,Maroussi,Panathinaikos
-10/01/2027,17:00,,Olympiacos,Vikos Falcons Ioanninon
+09/01/2027,17:30,,Aris,AS Karditsas Iaponiki
+10/01/2027,13:00,,Olympiacos,Vikos Falcons Ioanninon
+10/01/2027,15:00,,Maroussi,Panathinaikos
+16/01/2027,15:00,,Iraklis,Doxa Lefkadas
+16/01/2027,16:00,,Mykonos,Maroussi
+16/01/2027,16:00,,Vikos Falcons Ioanninon,Aris
 16/01/2027,17:00,,AEK,PAOK
 16/01/2027,17:00,,AS Karditsas Iaponiki,Peristeri
-16/01/2027,17:00,,Iraklis,Doxa Lefkadas
-16/01/2027,17:00,,Mykonos,Maroussi
-16/01/2027,17:00,,Vikos Falcons Ioanninon,Aris
-17/01/2027,17:00,,Kolossos Rodou,Olympiacos
-17/01/2027,17:00,,Panathinaikos,Promitheas Vikos Cola
+17/01/2027,13:00,,Kolossos Rodou,Olympiacos
+17/01/2027,13:00,,Panathinaikos,Promitheas Vikos Cola
 23/01/2027,17:00,,AS Karditsas Iaponiki,Iraklis
 23/01/2027,17:00,,Maroussi,Aris
 23/01/2027,17:00,,Olympiacos,Doxa Lefkadas
